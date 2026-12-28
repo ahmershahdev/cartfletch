@@ -32,6 +32,7 @@ import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { parseLink, restoreDraft } from './session-data';
 import NativeInput from './components/NativeInput';
+import { requestJson } from './request';
 
 function CatalogImage({ source, accessibilityLabel, ...props }) {
   const [failedUri, setFailedUri] = useState(null);
@@ -157,24 +158,19 @@ function Marketplace() {
       headers['Content-Type'] = 'application/json';
       headers['X-CSRF-Token'] = session.current.csrf || '';
     }
-    let response;
+    let response, result;
     try {
-      response = await fetch(API + '/api' + path, {
+      ({ response, result } = await requestJson(API + '/api' + path, {
         method: data === undefined ? 'GET' : 'POST',
         headers,
         body: data === undefined ? undefined : JSON.stringify(data),
-      });
-    } catch {
+      }));
+    } catch (error) {
+      if (error instanceof SyntaxError) throw Error('Unable to read the server response.');
       setOffline(true);
       throw Error('Connection unavailable. Your confirmed bag is preserved.');
     }
     setOffline(false);
-    let result;
-    try {
-      result = await response.json();
-    } catch {
-      throw Error('Unable to read the server response.');
-    }
     if (!response.ok) {
       const error = Error(result.error || 'Request failed.');
       error.status = response.status;
