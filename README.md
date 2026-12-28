@@ -92,7 +92,9 @@ erDiagram
 
 ## Commerce and operations
 
-- Responsive glacier identity, a shoppable hero and a Three.js parcel, locally hosted fonts and generated product imagery, dark/light/system themes, accessible keyboard controls, custom selection and thin scrollbar.
+- 162 demo listings, including 30 studio designs in five finishes. Each variant has its own opening inventory and searchable short code. Active product viewers expire after 30 seconds.
+- Public offers and private codes with usage limits checked again in the order transaction. Admins can create or pause promotions in Growth.
+- Responsive glacier identity, a shoppable hero and a Three.js parcel, locally hosted fonts and generated product imagery, light and dark themes, accessible keyboard controls, custom selection and thin scrollbar.
 - Search by product, seller or barcode, category filters, sort, product details, saved finds, verified buyer reviews, guest and account shopping.
 - Server-owned integer-cent pricing, promotion, shipping calculation, idempotency keys, quote revisions, atomic stock deduction, orders, cancellation and return refunds.
 - Seller onboarding, catalog creation and publishing, inventory adjustment with version checks, seller-scoped fulfillment, staff invitations, support, review moderation and administrator activity log.
@@ -113,7 +115,7 @@ The integration suite starts a temporary isolated server and verifies public met
 
 ## Project references
 
-- [Wiki source and guides](docs/wiki/Home.md)
+- [GitHub Wiki](https://github.com/ahmershahdev/cartfletch/wiki) · [Wiki source](docs/wiki/Home.md) · [Shopping and promotions](docs/wiki/Shopping.md)
 
 - [Implemented architecture](docs/ARCHITECTURE.md)
 - [Design and media](docs/DESIGN.md)

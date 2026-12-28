@@ -4,6 +4,8 @@
 
 ## Try the marketplace
 
+[Browse finishes, check live activity and test coupons](Shopping.md)
+
 1. Follow the [local setup](../../README.md#run-locally) and open the storefront.
 2. Choose a marker on the glacier photo, add the item to your bag and complete a simulated checkout.
 3. Open Orders to inspect the receipt. For a seller workspace, create an account, verify it through the local mail outbox and open the seller section.

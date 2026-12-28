@@ -1,12 +1,14 @@
 ﻿# Product design and discoverability
 
-The folded blue parcel with lime tape ties the storefront to the native icon. Instrument Serif sets the collection headline, Manrope labels actions and DM Sans carries product details. The header keeps the system, light and dark appearance choices together. The footer links to departments, saved items, orders and support.
+The folded blue parcel with lime tape ties the storefront to the native icon. Instrument Serif sets the collection headline, Manrope labels actions and DM Sans carries product details. A single header row holds a three-by-three discovery menu and a light or dark torch toggle. The torch sweeps across the screen once. Reduced motion skips the sweep, wordmark animation and bag flight. The footer links to departments, saved items, orders and support.
 
 Each marker in the glacier photograph links to a catalog item. Keyboard focus reveals its name and price. The same items appear in the grid. A Three.js parcel appears below the photo and between the digits on missing pages. Its first animation stops within five seconds. Touch and reduced-motion settings keep it still. An SVG stands in when WebGL is unavailable.
 
 The glacier hero and all 12 matching cool-toned catalog images were generated for this synthetic product concept. There are no third-party product marks in the final generated catalog. Fonts are hosted locally under their included SIL Open Font License files in `public/fonts` and bundled with the native app. The SVG mark and native icon are original project assets.
 
 ## Visual references and decisions
+
+- [Awwwards e-commerce gallery](https://www.awwwards.com/websites/e-commerce/) informed the grouped discovery menu. The Studio edit lets shoppers compare specific finishes in a consistent camera view. The original Blender models were rendered in five finishes with Three.js.
 
 - [The Ecom Awards furniture and home design examples](https://www.theecomawards.com/journal/furniture-website-design-examples) informed the editorial typography, whitespace, and product imagery.
 - [Ecommier ecommerce design collection](https://ecommier.com/) informed the concise navigation and product-first hierarchy.
@@ -17,7 +19,7 @@ The visual references informed Cartfletch?s original brand and storefront layout
 
 ## Accessibility and interaction
 
-Keyboard-focus styles, form labels, descriptive placeholders, semantic headings, alt text, live status updates, reduced-motion handling, automatic/manual color theme, a custom thin scrollbar and text selection colors are implemented. Primary headings are non-selectable. The account page uses a single focused login, registration, or recovery flow. Password controls include an accessible visibility toggle, a strength indicator for new passwords, and a six-digit code entry with expiration and resend feedback. All select controls use the glacier palette, the native keyboard interface and animated customizable pickers where supported. The responsive commerce surfaces reflow into a two-column product grid and stacked checkout summary on small screens. Wishlist buttons reflect saved state with a filled heart, updated action label and persistent Save/Saved text on product details. Native uses system color preference, safe areas, touch-friendly actions, and an explicit camera permission prompt.
+Keyboard-focus styles, form labels, descriptive placeholders, semantic headings, alt text, live status updates, reduced-motion handling, explicit light and dark themes, a custom thin scrollbar and text selection colors are implemented. Primary headings are non-selectable. The account page uses a single focused login, registration, or recovery flow. Password controls include an accessible visibility toggle, a strength indicator for new passwords, and a six-digit code entry with expiration and resend feedback. All select controls use the glacier palette, the native keyboard interface and animated customizable pickers where supported. The responsive commerce surfaces reflow into a two-column product grid and stacked checkout summary on small screens. Wishlist buttons reflect saved state with a filled heart, updated action label and persistent Save/Saved text on product details. Native uses the saved light or dark preference, safe areas, touch-friendly actions, and an explicit camera permission prompt.
 
 ## Discoverability
 

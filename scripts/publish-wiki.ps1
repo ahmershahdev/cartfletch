@@ -17,6 +17,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $mapping = [ordered]@{
+    'docs/wiki/Shopping.md' = 'Shopping.md'
     'docs/wiki/Home.md' = 'Home.md'
     'docs/wiki/_Sidebar.md' = '_Sidebar.md'
     'docs/ROADMAP.md' = 'Roadmap.md'
@@ -48,7 +49,7 @@ if (-not $Push) {
     return
 }
 
-git -C $wikiClone add -- Home.md _Sidebar.md Roadmap.md Architecture.md Design.md Security.md Quality.md Research.md Release-Validation.md
+git -C $wikiClone add -- Shopping.md Home.md _Sidebar.md Roadmap.md Architecture.md Design.md Security.md Quality.md Research.md Release-Validation.md
 if ($LASTEXITCODE -ne 0) { throw 'Wiki staging failed.' }
 
 git -C $wikiClone diff --cached --quiet

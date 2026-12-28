@@ -1,6 +1,7 @@
 **Cartfletch**
 
 - [[Home]]
+- [[Shopping]]
 - [[Design]]
 - [[Research]]
 - [[Architecture]]
