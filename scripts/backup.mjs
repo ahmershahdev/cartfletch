@@ -41,7 +41,11 @@ for (const name of ['audit-chain.key', 'mfa-encryption.key', 'email-code.key', '
     },
   });
 }
-const check = new DatabaseSync(join(dest, 'cartfletch.sqlite'), { readOnly: true });
+const snapshot = join(dest, 'cartfletch.sqlite');
+const canonical = realpathSync(snapshot);
+if (canonical !== snapshot || !lstatSync(canonical).isFile())
+  throw Error('Unexpected backup file location.');
+const check = new DatabaseSync(canonical, { readOnly: true });
 try {
   if (check.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok')
     throw Error('Backup failed integrity check.');

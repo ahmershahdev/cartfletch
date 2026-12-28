@@ -1,11 +1,12 @@
 ﻿import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 const target = new URL(process.env.TEST_ORIGIN || 'http://127.0.0.1:3202');
 assert.ok(['127.0.0.1', 'localhost'].includes(target.hostname) && target.protocol === 'http:' &&
   target.port && !target.username && !target.password && target.pathname === '/' &&
   !target.search && !target.hash, 'Recovery tests require a loopback HTTP origin with an explicit port.');
-const origin = 'http://127.0.0.1:' + Number(target.port);
+const origin = new URL('http://127.0.0.1');
+origin.port = target.port;
 const container = process.env.TEST_CONTAINER || 'cartfletch-persistence-validation';
 assert.match(container, /^cartfletch-[a-z0-9_-]*validation(?:-[a-z0-9_-]+)?$/i);
 let session;
@@ -20,7 +21,11 @@ async function call(path, data, key) {
     ...(data ? { 'Content-Type': 'application/json', 'X-CSRF-Token': session.csrf } : {}),
     ...(key ? { 'Idempotency-Key': key } : {}),
   };
-  const response = await fetch(origin + '/api' + path, {
+  const endpoint = new URL('/api/', origin);
+  endpoint.pathname += path.slice(1).split('/').map(encodeURIComponent).join('/');
+  assert.equal(endpoint.origin, origin.origin);
+  assert.equal(endpoint.pathname, '/api' + path);
+  const response = await fetch(endpoint, {
     method: data ? 'POST' : 'GET',
     headers,
     body: data ? JSON.stringify(data) : undefined,
@@ -34,7 +39,7 @@ async function call(path, data, key) {
 async function ready() {
   for (let i = 0; i < 30; i++) {
     try {
-      const response = await fetch(origin + '/api/health', {
+      const response = await fetch(new URL('/api/health', origin), {
         headers: { Connection: 'close' },
         redirect: 'error', signal: AbortSignal.timeout(1500),
       });
