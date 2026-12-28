@@ -20,7 +20,7 @@ const map = createCoverageMap({});
 for (const file of readdirSync(output))
   if (!before.has(file) && file.endsWith('.json'))
     map.merge(JSON.parse(readFileSync(join(output, file), 'utf8')));
-for (const name of ['app.js', 'glacier.js']) {
+for (const name of ['app.js', 'glacier.js', 'admin.js', 'workspace.js', 'viewer.js']) {
   const file = resolve('public', name);
   if (!map.files().includes(file)) {
     const instrumenter = createInstrumenter({ esModules: true });

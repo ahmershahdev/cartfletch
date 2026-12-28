@@ -71,7 +71,7 @@ export const test = base.extend({
         addEventListener('pagehide', report);
         setInterval(report, 1000);
       });
-      await page.route(/\/(app|glacier)\.js(?:\?|$)/, async (route) => {
+      await page.route(/\/(app|glacier|admin|workspace|viewer)\.js(?:\?|$)/, async (route) => {
         const filename = resolve('public', new URL(route.request().url()).pathname.slice(1));
         await route.fulfill({
           contentType: 'text/javascript; charset=utf-8',

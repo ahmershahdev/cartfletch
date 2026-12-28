@@ -178,7 +178,7 @@ test('account, seller operations, product publishing and stock adjustment', asyn
   const edit = page.locator('#edit-product form');
   await edit.getByLabel('Visibility').selectOption('false');
   await edit.getByRole('button', { name: 'Save product' }).click();
-  await expect(page.getByText('Hidden', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-section=inventory] td').getByText('Hidden', {exact:true})).toBeVisible();
   await page.goto('/shop?q=' + encodeURIComponent('SKU-' + suffix));
   await expect(page.getByText('No matches yet.')).toBeVisible();
 });
