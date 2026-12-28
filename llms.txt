@@ -1,10 +1,18 @@
-# Cartfletch
+﻿# Cartfletch
 
-> Planned mobile-first marketplace and commerce operations. Current documentation describes intended features and verification.
+> An original mobile-first marketplace sandbox with thoughtful everyday products, independent seller operations, and simulated checkout.
 
-- [README](https://github.com/ahmershahdev/cartfletch/blob/main/README.md)
-- [Roadmap](https://github.com/ahmershahdev/cartfletch/blob/main/docs/ROADMAP.md)
-- [Architecture](https://github.com/ahmershahdev/cartfletch/blob/main/docs/ARCHITECTURE.md)
-- [Security](https://github.com/ahmershahdev/cartfletch/blob/main/docs/SECURITY-ENGINEERING.md)
-- [Quality](https://github.com/ahmershahdev/cartfletch/blob/main/docs/QUALITY.md)
-- [Design](https://github.com/ahmershahdev/cartfletch/blob/main/docs/DESIGN.md)
+## Public pages
+
+- [Home](https://cartfletch.ahmershah.dev/): curated products and marketplace introduction.
+- [Shop](https://cartfletch.ahmershah.dev/shop): searchable catalog with categories and price sorting.
+- [Technology](https://cartfletch.ahmershah.dev/shop?category=Technology)
+- [Living](https://cartfletch.ahmershah.dev/shop?category=Living)
+- [Style](https://cartfletch.ahmershah.dev/shop?category=Style)
+- [Everyday](https://cartfletch.ahmershah.dev/shop?category=Everyday)
+- [Sitemap](https://cartfletch.ahmershah.dev/sitemap.xml): current public product URLs.
+- [Extended public context](https://cartfletch.ahmershah.dev/llms-full.txt)
+
+## Important context
+
+Products and independent shops are synthetic demo data. Checkout and refunds are simulated, with no real payment collection. Product availability is determined by the current public catalog. Account, bag, orders, seller tools, support and administration are private application surfaces and are excluded from indexing.
