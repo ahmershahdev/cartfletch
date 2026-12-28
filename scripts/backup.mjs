@@ -4,14 +4,16 @@ import { dirname, resolve, join, basename, relative, isAbsolute, sep } from 'nod
 const source = resolve(process.env.DATABASE_PATH || 'runtime/cartfletch.sqlite');
 if (!existsSync(source)) throw Error('Database file does not exist. Set DATABASE_PATH.');
 const root = dirname(realpathSync(source));
-const requested = process.argv[2] ?? 'runtime/backups/' + new Date().toISOString().replaceAll(':', '-');
-if (!requested || requested.split(/[\\/]/).includes('..') || /[\0\r\n]/.test(requested))
-  throw Error('Choose a new backup directory without parent references.');
-const target = resolve(requested);
-if (existsSync(target)) throw Error('Choose a new backup destination.');
-const parent = dirname(target);
+const parent = resolve(process.env.BACKUP_ROOT || 'runtime/backups');
+const requested = process.argv[2] ?? new Date().toISOString().replaceAll(':', '-');
+const name = basename(requested);
+if (!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,119}$/.test(name) || name.endsWith('.') ||
+    (requested !== name && resolve(requested) !== join(parent, name)) ||
+    requested.split(/[\\/]/).includes('..'))
+  throw Error('Choose a backup name directly inside BACKUP_ROOT without parent references.');
 mkdirSync(parent, { recursive: true, mode: 0o700 });
-const dest = join(realpathSync(parent), basename(target));
+const dest = join(realpathSync(parent), name);
+if (existsSync(dest)) throw Error('Choose a new backup destination.');
 const media = resolve(process.env.MEDIA_PATH || join(root, 'media'));
 if (existsSync(media)) {
   const child = relative(realpathSync(media), dest);

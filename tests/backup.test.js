@@ -17,8 +17,8 @@ test('backup preserves data and media and refuses unsafe or existing destination
   mkdirSync(media);
   writeFileSync(join(media, 'sample.jpg'), 'synthetic');
   writeFileSync(join(root, 'audit-chain.key'), 'fixture');
-  const run = (target) => spawnSync(process.execPath, ['scripts/backup.mjs', target], {
-    env: { ...process.env, DATABASE_PATH: source, MEDIA_PATH: media },
+  const run = (target, parent = root) => spawnSync(process.execPath, ['scripts/backup.mjs', target], {
+    env: { ...process.env, DATABASE_PATH: source, MEDIA_PATH: media, BACKUP_ROOT: parent },
     encoding: 'utf8',
   });
   const target = join(root, 'snapshot');
@@ -31,6 +31,8 @@ test('backup preserves data and media and refuses unsafe or existing destination
   assert.equal(copy.prepare('SELECT qty FROM inventory').get().qty, 7);
   copy.close();
   assert.match(run(target).stderr, /new backup destination/);
-  assert.match(run(join(media, 'nested')).stderr, /inside the media/);
+  assert.match(run('nested', media).stderr, /inside the media/);
+  assert.match(run(join(tmpdir(), 'outside')).stderr, /BACKUP_ROOT/);
+  assert.match(run('file:backup').stderr, /BACKUP_ROOT/);
   assert.match(run(root + '/nested/../blocked').stderr, /parent references/);
 });
