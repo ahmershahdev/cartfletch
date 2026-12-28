@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Cartfletch",
+    "slug": "cartfletch",
+    "version": "1.0.0",
+    "scheme": "cartfletch",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "dev.ahmershah.cartfletch",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "dev.ahmershah.cartfletch",
+      "adaptiveIcon": {
+        "backgroundColor": "#a4d8ff",
+        "foregroundImage": "./assets/icon.png"
+      }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Cartfletch to scan product barcodes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications"
+    ]
+  }
+}
