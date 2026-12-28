@@ -1413,6 +1413,16 @@ const server = createServer(
           return send(req, res, 200, bytes, 'image/jpeg', 'public, max-age=0, must-revalidate');
         throw new Problem(404, 'Image not found.');
       }
+      if (path === '/vendor/purify.min.js') {
+        return send(
+          req,
+          res,
+          200,
+          readFileSync(resolve('node_modules/dompurify/dist/purify.min.js')),
+          MIME['.js'],
+          'public, max-age=0, must-revalidate',
+        );
+      }
       if (path === '/vendor/three.module.js' || path === '/vendor/three.core.js') {
         const moduleName = path.slice('/vendor/'.length);
         return send(
