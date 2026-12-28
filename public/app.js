@@ -29,7 +29,7 @@ const icon = (name) =>
   `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${name === 'heart' ? '<path d="M20.5 9c0 4.2-8.5 9-8.5 9S3.5 13.2 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2Z"/>' : name === 'plus' ? '<path d="M12 5v14M5 12h14"/>' : '<path d="M4 12h15m-6-6 6 6-6 6"/>'}</svg>`;
 let state,
   timer,
-  coupon = '',
+  coupon = location.pathname === '/cart' ? (new URLSearchParams(location.search).get('coupon') || '').slice(0,30) : '',
   queue = Promise.resolve(),
   operationsData,
   operationsTab = 'inventory',
@@ -160,7 +160,7 @@ function renderCard(p) {
   return `<article class="product-card"><div class="product-picture"><a href="/product/${html(p.id)}" aria-label="View ${html(p.name)}"><img src="/images/${html(p.image)}.jpg" alt="${html(p.name)}" width="440" height="440" loading="lazy"></a><button class="save-icon icon-button" data-save="${html(p.id)}" data-save-name="${html(p.name)}" aria-pressed="true" aria-label="Remove ${html(p.name)} from saved finds">${icon('heart')}</button></div><div class="card-meta"><div><p class="seller-name">${html(p.seller)}</p><h3><a href="/product/${html(p.id)}">${html(p.name)}</a></h3><p class="price">${money(p.price)}</p><button type="button" class="compare-link" data-compare="${html(p.id)}" aria-pressed="false">Compare</button></div><button class="quick-add" data-add="${html(p.id)}" aria-label="Add ${html(p.name)} to bag" ${p.stock ? '' : 'disabled'}>${icon('plus')}</button></div></article>`;
 }
 function priceSummary(cart, showCoupon = true) {
-  return `<div class="summary-row"><span>Subtotal</span><strong>${money(cart.subtotal)}</strong></div><div class="summary-row"><span>Shipping</span><strong>${cart.shipping ? money(cart.shipping) : 'Free'}</strong></div>${cart.discount ? `<div class="summary-row"><span>Discount</span><strong>−${money(cart.discount)}</strong></div>` : ''}<div class="summary-row"><span>Demo tax (5%)</span><strong>${money(cart.tax || 0)}</strong></div>${cart.couponError ? `<p class="error">${html(cart.couponError)}</p>` : ''}${showCoupon ? `<form class="inline-form" data-form="coupon"><input aria-label="Promo code" name="coupon" placeholder="Promo code" value="${html(coupon)}" maxlength="30"><button class="outline-button" type="submit">Apply</button></form>` : ''}<div class="summary-row total"><span>Total</span><strong>${money(cart.total)}</strong></div>`;
+  return `<div class="summary-row"><span>Subtotal</span><strong>${money(cart.subtotal)}</strong></div><div class="summary-row"><span>Shipping</span><strong>${cart.shipping ? money(cart.shipping) : 'Free'}</strong></div>${cart.discount ? `<div class="summary-row"><span>Discount</span><strong>−${money(cart.discount)}</strong></div>` : ''}<div class="summary-row"><span>Demo tax (5%)</span><strong>${money(cart.tax || 0)}</strong></div>${cart.couponError ? `<p class="error">${html(cart.couponError)}</p>` : ''}${showCoupon ? `<form class="inline-form" data-form="coupon"><input aria-label="Promo code" name="coupon" placeholder="Promo code" value="${html(coupon)}" maxlength="30"><button class="outline-button" type="submit">Apply</button></form><a href="/offers" class="text-link">Browse offers</a>` : ''}<div class="summary-row total"><span>Total</span><strong>${money(cart.total)}</strong></div>`;
 }
 function cartItems(items, editable = true) {
   return items
@@ -663,7 +663,9 @@ async function submitForm(form) {
     case 'coupon':
       coupon = data.coupon.trim().toUpperCase();
       await renderCart();
-      toast(coupon ? 'Promo code applied.' : 'Promo code removed.');
+      history.replaceState(null, '', '/cart');
+      if (state.cart.couponError) toast(state.cart.couponError, true);
+      else toast(coupon ? 'Promo code applied.' : 'Promo code removed.');
       break;
     case 'checkout': {
       checkoutData = data;
@@ -1172,7 +1174,7 @@ function enterpriseSections(d, user, tabs) {
       if (key === 'media')
         body = `<div class="panel"><h2>Upload product photo</h2><p class="form-note">JPEG, PNG or WebP, up to 3 MB. Each image is quarantined, decoded and sanitized before catalog use.</p>${ef('media-upload', (admin ? field('seller', 'Seller', 'Shop name', 'text', 'required') : '') + '<label>Product image<input name="file" type="file" accept="image/jpeg,image/png,image/webp" required></label>', 'Upload for scanning')}${ef('ops-refresh', '', 'Refresh scan status')}</div><div class="panel"><h2>Media library</h2>${listing(d.media, (m) => `<article class="ticket media-record">${m.status === 'approved' ? `<img src="/api/operations/media/${html(m.id)}" alt="${html(m.filename)}">` : ''}<div><h3>${html(m.filename)}</h3><p>${html(m.seller)}</p>${statusText(m.status)}<p>${html(m.reason || '')}</p>${m.status === 'failed' ? ef('media-retry', '', 'Retry scanner', `data-id="${html(m.id)}"`) : ''}</div></article>`)}</div>`;
       if (key === 'growth')
-        body = `<div class="panel"><h2>Create promotion</h2>${ef('promotion', field('code', 'Code', 'GLACIER15', 'text', 'required') + field('percent', 'Discount percent', '15', 'number', 'min="1" max="75" required') + field('minimum', 'Minimum subtotal in cents', '0', 'number', 'min="0" required') + field('maxUses', 'Maximum uses', '100', 'number', 'min="1" required') + field('perOwner', 'Uses per shopper', '1', 'number', 'min="1" required') + field('days', 'Duration in days', '30', 'number', 'min="1" max="365" required'), 'Create promotion')}${listing(c.promotions, (p) => `<article class="ticket"><h3>${html(p.code)} · ${p.percent}%</h3><p>${p.uses}/${p.max_uses} redeemed</p>${ef('promotion-status', `<input type="hidden" name="code" value="${html(p.code)}"><input type="hidden" name="active" value="${!p.active}">`, p.active ? 'Pause promotion' : 'Activate promotion')}</article>`)}</div><div class="panel"><h2>Send campaign</h2>${ef('campaign', field('title', 'Campaign title', 'Discover something new', 'text', 'required') + area('body', 'Message', 'Tell opted-in shoppers about your campaign') + selectField('category', 'Audience', [['', 'All opted-in shoppers'], 'Technology', 'Living', 'Style', 'Everyday']), 'Queue campaign')}${listing(c.campaigns, (p) => `<article class="ticket"><h3>${html(p.title)}</h3>${statusText(p.status)}<p>${p.recipient_count} recipients</p></article>`)}</div>`;
+        body = `<div class="panel"><h2>Create promotion</h2>${ef('promotion', field('code', 'Code', 'GLACIER15', 'text', 'required') + field('percent', 'Discount percent', '15', 'number', 'min="1" max="75" required') + field('minimum', 'Minimum subtotal in cents', '0', 'number', 'min="0" required') + field('maxUses', 'Maximum uses', '100', 'number', 'min="1" required') + field('perOwner', 'Uses per shopper', '1', 'number', 'min="1" required') + field('days', 'Duration in days', '30', 'number', 'min="1" max="365" required') + '<label><input type="checkbox" name="listed" value="yes"> Show on the public offers page</label>', 'Create promotion')}${listing(c.promotions, (p) => `<article class="ticket"><h3>${html(p.code)} · ${p.percent}%</h3><p>${p.uses}/${p.max_uses} redeemed · ${p.listed ? "Public" : "Private"}</p>${ef('promotion-status', `<input type="hidden" name="code" value="${html(p.code)}"><input type="hidden" name="active" value="${!p.active}">`, p.active ? 'Pause promotion' : 'Activate promotion')}</article>`)}</div><div class="panel"><h2>Send campaign</h2>${ef('campaign', field('title', 'Campaign title', 'Discover something new', 'text', 'required') + area('body', 'Message', 'Tell opted-in shoppers about your campaign') + selectField('category', 'Audience', [['', 'All opted-in shoppers'], 'Technology', 'Living', 'Style', 'Everyday']), 'Queue campaign')}${listing(c.campaigns, (p) => `<article class="ticket"><h3>${html(p.title)}</h3>${statusText(p.status)}<p>${p.recipient_count} recipients</p></article>`)}</div>`;
       if (key === 'accounts')
         body = `<div class="panel"><h2>Account access</h2>${listing(
           c.users.filter((u) => u.role !== 'admin'),
@@ -1312,6 +1314,7 @@ async function submitEnterprise(form, data, type) {
       data.eventId = form.dataset.eventId;
       data.qty = Number(data.qty || 1);
     }
+    if (type === 'promotion') data.listed = data.listed === 'yes';
     if (type === 'promotion')
       for (const k of ['percent', 'minimum', 'maxUses', 'perOwner', 'days'])
         data[k] = Number(data[k]);

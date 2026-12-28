@@ -2924,3 +2924,12 @@ select option {
   .lost-parcel { font-size: 25vw; }
   .lost-parcel > div { max-width: 180px; }
 }
+
+.passes { display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(min(100%,490px),1fr)); margin:32px 0 48px }
+.pass { color:#f6fbff; background:radial-gradient(circle at 15% 150%,#247893,#102741 68%); border-radius:18px; display:flex; flex-wrap:wrap; align-items:stretch }
+.pass>div { flex:1 1 210px; padding:30px; display:grid; gap:12px; align-content:center }
+.pass h2 { font:normal 68px/.98 'Instrument Serif',serif; margin:0; color:#d5ff88 }
+.pass span,.pass strong { font:600 12px monospace; letter-spacing:.09em; text-transform:uppercase }
+.pass strong { font-size:20px; overflow-wrap:anywhere }
+.pass>div+div { outline:1px dashed #a5d6ef80; outline-offset:-10px; text-align:center }
+.pass .button { color:#0d2539; background:#d9eeff }
