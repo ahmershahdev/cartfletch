@@ -284,7 +284,7 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
             <input name="q" type="search" placeholder="Try headphones" aria-label="Search the collection">
             <button class="button">Search</button>
           </form>
-          <nav aria-label="Browse departments">${links(url)}</nav>
+          <nav aria-label="Browse departments"><a href="/shop">Shop all</a>${categories.map(cat => `<a href="/shop?category=${cat}">${escape(cat)}</a>`).join('')}</nav>
           <a class="text-link" href="/support">Get help with an order ${icon('arrow')}</a>
         </div>
       </div>
