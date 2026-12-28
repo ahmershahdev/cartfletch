@@ -1,4 +1,5 @@
-﻿import { createServer } from 'node:http';
+﻿import { productPresence } from './presence.js';
+import { createServer } from 'node:http';
 import { randomBytes, randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
@@ -118,7 +119,9 @@ function limit(key, max, windowMs) {
   if (++entry.count > max)
     throw new Problem(429, 'Too many requests. Please try again in a minute.');
 }
+const viewers = productPresence();
 const GC = setInterval(() => {
+  viewers.expire();
   for (const [key, entry] of rate) if (entry.until <= Date.now()) rate.delete(key);
   store.inventory.expire();
   store.run('DELETE FROM sessions WHERE expires<=?', Date.now());
@@ -619,6 +622,10 @@ async function api(req, res, url) {
     }
   }
   const data = await body(req);
+  if (path === '/api/presence') {
+    requireThat(typeof data.product === 'string' && store.product(data.product), 404, 'Product not found.');
+    return json(req, res, { count: viewers.visit(data.product, s.owner) });
+  }
   if (path === '/api/preferences') return json(req, res, store.market.setPrefs(s.owner, data));
   if (path === '/api/notifications/read')
     return json(req, res, store.market.markRead(s.owner, data.id));

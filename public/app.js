@@ -96,6 +96,27 @@ const ready = getIdentity().catch((error) => {
   throw error;
 });
 ready.catch(() => {});
+const presence = $('[data-viewing]');
+if (presence) {
+  let pending = false;
+  async function heartbeat() {
+    if (document.hidden || pending) return;
+    pending = true;
+    try {
+      await ready;
+      const { count } = await api('/presence', { product: presence.dataset.viewing });
+      presence.hidden = !count;
+      presence.textContent = count === 1 ? '1 viewing now (you)' : count + ' viewing now, including you';
+    } catch {
+      presence.hidden = true;
+    } finally {
+      pending = false;
+    }
+  }
+  document.addEventListener('visibilitychange', heartbeat);
+  setInterval(heartbeat, 12000);
+  heartbeat();
+}
 function updateHeader() {
   if (!state) return;
   updateCompare();
