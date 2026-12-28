@@ -1,46 +1,46 @@
 # Cartfletch enterprise delivery roadmap
 
-All ten milestones are planned and tracked. Incrementally implement, test and verify each workstream. Dates remain open until estimated. Each milestone has one tracking issue with two detailed workstreams and explicit acceptance checks.
+The local marketplace sandbox and expanded enterprise workflows are implemented. Acceptance checkboxes reflect verified workstreams. Remaining criteria continue to block the release. See [architecture](ARCHITECTURE.md), [security scope](SECURITY-ENGINEERING.md) and [verification evidence](QUALITY.md) for the actual delivered boundaries. The ten enterprise milestones below preserve the original target scope, including remaining work. The complete acceptance contract remains in force. See [local release acceptance](RELEASE-VALIDATION.md) for workflow coverage and measured evidence. The planned distributed stack and original coverage/device acceptance requirements remain open. Each milestone has one tracking issue with two detailed workstreams and explicit acceptance checks.
 
 ## M1 - Product research, domain architecture and delivery foundation
 
-- [ ] Define product scope, roles, journeys, original design and accessibility targets. Analyze at least three relevant design/product references and meaningful industry workflows. Document role/action matrix, logical ERD, architecture, domain invariants, security threats, data licensing and local sandbox boundaries. Roles: Shopper, seller owner, seller staff, stock operator, fulfillment operator, support agent, moderator, administrator.
+- [x] Define product scope, roles, journeys, original design and accessibility targets. Analyze at least three relevant design/product references and meaningful industry workflows. Document role/action matrix, logical ERD, architecture, domain invariants, security threats, data licensing and local sandbox boundaries. Roles: Shopper, seller owner, seller staff, stock operator, fulfillment operator, support agent, moderator, administrator.
 - [ ] Establish repository conventions, pinned toolchains, modular architecture, API contracts, fixtures, Compose plan, CI and test strategy. Planned stack: React Native/TypeScript, React Native Web where useful, native modules, secure storage, SQLite/TanStack Query, Node/TypeScript API, PostgreSQL, Redis, background queues, Android/iOS.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M2 - Secure platform, identity and test foundation
 
-- [ ] Implement supported registration/invitation, verified normalized unique and non-disposable email policy, strong password authentication and MFA where accounts apply, scoped RBAC/tenancy, session/token lifecycle, admin bans/appeals and role/action tests.
+- [x] Implement supported registration/invitation, verified normalized unique and non-disposable email policy, strong password authentication and MFA where accounts apply, scoped RBAC/tenancy, session/token lifecycle, admin bans/appeals and role/action tests.
 - [ ] Implement typed validation, protected API, CSRF and nonce CSP for browser surfaces, rate limits, authorization and safe projections, audit, quarantine scanning, signature/replay defense, secure local configuration, CI gates and baseline integration/smoke tests. Add mobile secure storage, native permissions, device/session lifecycle and offline safety.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M3 - Mobile catalog, sellers and discovery
 
-- [ ] Seller onboarding, catalog, categories, attributes/variants, publishing and safe media upload, seller staff permissions.
+- [x] Seller onboarding, catalog, categories, attributes/variants, publishing and safe media upload, seller staff permissions.
 - [ ] Mobile product feed/search, filtering, comparison, wishlist, reviews, product detail, QR/barcode search and push preferences.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M4 - Cart, checkout and transaction integrity
 
-- [ ] Cart pricing, coupons, reservation, shipping/tax demo calculations, sandbox payment and state machine, signed webhook and idempotency.
+- [x] Cart pricing, coupons, reservation, shipping/tax demo calculations, sandbox payment and state machine, signed webhook and idempotency.
 - [ ] Order history, split shipments, payment failure recovery, cart sync, offline drafts and final online confirmation.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M5 - Inventory, fulfillment and seller operations
 
-- [ ] Barcode receiving/picking/packing, stock locations, reservations, stock movements, race-safe last-unit purchase.
-- [ ] Seller app/console, fulfillment, delivery tracking simulator, cancellations, returns/RMA, partial refunds, support and moderation.
+- [x] Barcode receiving/picking/packing, stock locations, reservations, stock movements, race-safe last-unit purchase.
+- [x] Seller app/console, fulfillment, delivery tracking simulator, cancellations, returns/RMA, partial refunds, support and moderation.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M6 - Growth, service and administration
 
-- [ ] Recommendations/rules-based feed, promotions, notifications, personalization preferences, campaigns, verified reviews and support.
-- [ ] Seller sales and payouts sandbox, platform reports, disputes, moderation, access and audit; accessible mobile UI and admin console.
+- [x] Recommendations/rules-based feed, promotions, notifications, personalization preferences, campaigns, verified reviews and support.
+- [x] Seller sales and payouts sandbox, platform reports, disputes, moderation, access and audit; accessible mobile UI and admin console.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 

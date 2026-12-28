@@ -1,45 +1,47 @@
-# Security engineering and threat model
+﻿# Security engineering
 
-Status: planned controls and release requirements. Implement and verify controls during each milestone, starting with identity and request boundaries in M2.
+Cartfletch implements a sandbox marketplace with a single persistent Node process and SQLite database. The OWASP ASVS and MASVS roadmap remains the target for a live deployment. This document describes the implemented controls and deployment prerequisites.
 
-## Security baseline
+| Boundary | Implemented control |
+|---|---|
+| Browser requests | Per-response nonce CSP, restrictive source policy, frame denial, nosniff, referrer and permissions policies, HSTS for HTTPS production origin |
+| Sessions | Random 256-bit tokens stored as SHA-256 digests, expiry, rotation on login/logout, HttpOnly SameSite cookies and Secure host-prefixed cookies in production |
+| CSRF | Random session-bound token, constant-time token check, configured same-origin validation, cross-site fetch rejection |
+| Native | Explicit bearer sessions, SecureStore credential and offline draft storage, HTTPS requirement for release, camera permission prompt |
+| Authentication | Normalized unique emails, email ownership verification before new account creation, scrypt password hashing, strength guidance and basic weak-password rejection, optional TOTP MFA, single-use hashed recovery codes and session revocation on password reset or factor change |
+| Authorization | Server-owned roles, target-account staff invitation acceptance, object ownership, seller scope, role-specific data projection |
+| Injection | Parameter-bound SQL statements, allowlisted sort expressions and catalog media, input length/type/range checks, HTML and structured-data escaping |
+| Traffic abuse | Bounded per-IP, account and session rate buckets, honeypot, optional Google reCAPTCHA v2/v3/adaptive verification, sensitive operation quotas, auth concurrency cap, payload/header limits, timeouts, max connection count and retry headers |
+| Integrity | SQL constraints, atomic transaction rollback, conditional stock updates, quote revision, scoped checkout idempotency, optimistic stock versions, signed webhook timestamp and deduplication |
+| Data exposure | Private responses and nonce-bearing HTML use no-store; public cache is revalidated; public LLM documents and sitemap exclude private data |
+| Audit | Append-only application event records for sensitive commerce and administration actions, with redacted projections |
 
-- Use OWASP ASVS 5.0 Level 2 as a traceable control baseline. Maintain a threat model with assets, trust boundaries, abuse cases, controls, residual risk, security test identifiers and evidence. Review OWASP API, web and generative-AI risks.
-- Validate requests at every boundary with typed schemas, field allowlists, strict size/depth limits and safe output encoding. Reject MongoDB operator injection, SQL injection if SQL is introduced, mass assignment, prototype pollution, template/command injection, path traversal, unsafe redirects, SSRF, XXE, XSS, CRLF, request smuggling and insecure deserialization. Allowlist query filters and projections to prevent overfetching private fields. Use parameterized queries and safe driver APIs.
-- Authenticate with verified, normalized, unique email and email ownership checks; disposable-domain detection with maintained policy/list, typo feedback and review path for false positives. Strong passwords (length, breached-password blocklist, no arbitrary forced rotation), Argon2id or an appropriately configured vetted password hasher, MFA and recovery codes, hashed expiring one-time verification/reset tokens, session revocation, secure HttpOnly SameSite cookies, rotation and replay defense. Avoid enumeration, brute-force lockout abuse and credential stuffing. Recovery and invite flows receive equal protection.
-- Enforce RBAC, tenant/object/field-level authorization and least privilege for services, owners and admins. Reject IDOR/BOLA, privilege escalation, stale access, cross-tenant query/cache leaks, and unauthorized GraphQL/API projections if applicable. Re-check permissions for every sensitive action.
-- Apply CSRF tokens and origin checking for cookie-authenticated mutations, nonce-based CSP (fresh per HTML response, no unsafe-inline/eval), HSTS when HTTPS is active, restrictive framing, MIME sniffing and referrer/permissions policy, CORS allowlists, HTTPS and secure cookie settings. Test headers and session handling. Local development has an explicitly isolated configuration.
-- Rate limits and throttling per IP/account/tenant/route, auth and sensitive operation quotas, payload/connection/request timeouts, concurrency and queue caps, slow-client protection, resource ceilings, backpressure and graceful 429/503; guard DoS, application-layer flooding and permanent denial-of-service (PDoS) scenarios such as destructive state changes or resource exhaustion. Never claim full DDoS immunity.
-- Record suspicious activity, temporary cooldowns/suspensions, reviewed permanent bans and scoped blocklists for accounts, tokens and abusive sources. Include reason, actor, duration, expiration, revocation and appeal/unban. Prevent evasion without collecting unnecessary PII. Enforce at API, sockets, background jobs and AI action boundaries.
-- Audit security and business events with actor, tenant, request ID, action, outcome, timestamp, policy decision and redacted before/after fields as appropriate. Tamper-evident append-only audit records; hash chain or signature with verification and restricted keys where integrity requirements warrant. Keep secrets and raw sensitive prompts out of logs.
-- Store secrets only in environment/secret stores, never in Git, images, frontend bundles or model artifacts. Use key rotation, short-lived scoped service credentials, secure random tokens and encryption in transit/at rest according to data risk. Verify HMAC or asymmetric digital signatures for webhooks and signed business artifacts, validate timestamps, prevent replay and use constant-time verification through established libraries.
-- Apply transactions, unique constraints, atomic conditional updates, optimistic versions, idempotency keys, outbox/inbox deduplication, lease expiry, and retry policies to preserve invariants under duplicate/out-of-order events, race conditions, timeouts and concurrent requests. Validate stale edits and compensation paths.
-- Keep public media and private objects separate. Upload to quarantine, allowlist extensions and MIME/magic bytes, enforce per-file/user/tenant quotas and decompression limits, reject truncated/corrupt/polyglot/malformed content, sanitize names, re-encode images when appropriate, parse documents in constrained workers, isolate untrusted content, verify content hashes and scan with ClamAV using updated signatures. Scanner outage fails closed or leaves in quarantine. Serve screened files only with access control and safe Content-Disposition. Test with harmless EICAR fixture, malformed files, archive bombs simulated safely, oversized uploads, and path traversal cases.
-- Maintain privacy-by-design, data minimization, retention and deletion rules, consent where needed, account export, backup/restore tests, secure logs, scoped access and safe demo data. Never use real customer records in test fixtures or model training without authorization.
-- CI/CD: dependency/lockfile review, SAST (CodeQL or equivalent), dependency audits, secret scanning (Gitleaks), SBOM, container and IaC scan (Trivy), minimal workflow permissions, pinned action SHAs, isolated PR jobs, no untrusted PR secret exposure, reproducible artifacts, image digest pins and provenance/signatures where supported. No automatic hosted deployment without authorization. Patch cadence and security reporting in SECURITY.md.
+## Email verification and recovery
 
-## Mobile attack surface (OWASP MASVS)
-- Use Keychain/Keystore-backed secure storage for device credentials, minimize local data, secure refresh-token rotation, authenticated transport and revocation across logout or device loss.
-- Validate deep links and app links, intents, platform channels/native modules and permission requests. Request location/camera/microphone/BLE/biometric access only for user-visible functionality; handle denial and revocation. Use correct platform signing and test authentic update paths.
-- Encrypt or avoid caching sensitive data, keep secrets out of push notifications and backups, prevent screen/clipboard leakage where warranted, avoid insecure debug builds in releases, handle compromised-device signals proportionately, and verify secure session restoration.
-- Bound offline data and queues per account. Stale prices, capacity, permissions and ledger state are revalidated server-side before applying mutations. Use idempotency/version checks and explicit conflicting/unsent state. Logout clears appropriate local material without losing server state.
-- Validate all camera, file, media and device inputs before ingestion. Enforce authorization on server independently of native UI. Demonstrate OWASP MASVS scope with a control matrix and mobile platform tests.
+The server generates six-digit codes with a cryptographically secure random number generator. A keyed HMAC digest, random challenge ID, requesting session, intended purpose, issued time, exact ten-minute expiry, attempt counter and pending credentials are stored in SQLite. Account creation occurs only after successful proof. A code is deleted inside the same transaction as account creation or password update. Resend replaces the previous code after a one-minute cooldown. Five wrong entries exhaust the challenge. Password resets revoke sessions and preserve configured TOTP. Real messages are sent through Resend with server-held credentials and idempotency keys. In development, local mail files are written to the ignored `runtime/mail` directory. Test environments can expose synthetic codes solely to automated fixtures. Production requires configured Resend delivery.
 
-## Project-specific abuse and failure cases
+When configured, Google v3 tokens are verified on the server with hostname, action, score and provider success checks. If the adaptive score falls below the threshold, the form presents a v2 widget in the authentication flow. Separate v2 and v3 credentials remain in the server environment; only the site keys reach the browser. CAPTCHA is optional, and the keyless local flow retains persistent email code attempt limits, honeypot, request limits and CSRF protection. Google integration requires actual registered keys to perform live verification. The native client uses the keyless flow and a live native CAPTCHA handoff remains a deployment integration.
 
-Payment and inventory races, unauthorized seller data, unsafe product uploads, coupon abuse, return fraud sandbox, token theft and offline stale cart price.
+## Threats and verification
 
-Validate the complete journey using authorized/synthetic accounts and local fixtures. Record user/role, request IDs, expected/observed state, and actual remediation/retest evidence.
+The integration tests cover cross-origin and CSRF failures, missing role and owner permissions, SQL metacharacter input, stale inventory versions, stock contention, order cancellation, return and webhook replay, TOTP recovery and role invitation acceptance, native session rotation, email code expiry/replay, password reset revocation, mocked Resend and reCAPTCHA provider behavior, and rate limiting. Browser tests inspect CSP violations and end-to-end checkout. The database is initialized with synthetic data. No real money is collected.
 
-Shopper discovers and scans product, saves cart, checks out with sandbox payment, tracks shipment and returns; seller uploads product and fulfills, warehouse scanner updates stock, admin reconciles payouts and handles disputes.
+## Runtime requirements and residual work
 
-## Release evidence
+Use HTTPS in production with `PUBLIC_ORIGIN` matching the actual origin. Configure trusted reverse proxy traffic limiting and firewall controls at the ingress layer. The application's local in-memory rate limiter keys requests by socket address, so a reverse proxy should enforce client-address quotas itself. Run exactly one application instance per SQLite database, on a durable volume with filesystem encryption and restricted permissions. Store administrative and webhook bootstrap credentials in the deployment secret store. The application never exposes them to the client.
 
-Maintain a control-to-test matrix. Release gates include authorization, data integrity, malware quarantine, resource limits, secrets/dependency scans, and project-specific adversarial cases. Fix release-blocking defects and document actual results, incident response, recovery and residual issues.
+The local implementation rejects known disposable email domains, encrypts TOTP factors with an AES-GCM local key, verifies the HMAC audit chain, supports account restrictions and appeals, exports owner account data, and expires local mail and failed media files. Seller uploads are authenticated, tenant-scoped, quarantined, content-validated, decoded and re-encoded before publication. The optional ClamAV daemon is fail-closed and has been verified with benign bytes and the standard antivirus test string. A production identity release still requires live Resend sender verification, breached-password screening and externally managed key rotation/storage policies, administrator MFA enforcement, distributed ingress quotas, independent penetration testing, and device and production integration evidence. Payments and payouts remain simulated. See [local release acceptance](RELEASE-VALIDATION.md) for scanner, backup and role verification. ASVS/MASVS certification has not been performed.
 
-## References
+## Sources
 
 - [OWASP ASVS](https://asvs.owasp.org/)
-- [OWASP MASVS](https://mas.owasp.org/)
-- [OWASP File Upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
-- [OWASP LLM prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
+- [OWASP MASVS](https://masvs.owasp.org/)
+- [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+- [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
+- [OWASP email validation and verification](https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html)
+- [Google reCAPTCHA verification](https://developers.google.com/recaptcha/docs/verify)
+- [Resend send email API](https://resend.com/docs/api-reference/emails/send-email)
+
+## Runtime image hardening
+
+The initial Node 22.19 / Debian 12 container scan identified numerous high/critical findings in the base image and bundled package managers. The application image now uses a multi-stage build with Node 22.24.0 and a digest-pinned distroless Debian 13 runtime. Only production application dependencies, assets and the runtime are present. The container runs as UID/GID 1000 with a read-only root, no capabilities and its own writable data volume. The final Docker Scout high/critical scan indexed 34 packages and returned zero findings. The final image also passed the 5/10-client commerce and split-shipment checks. The Node release contains the December 2026 security updates. [Node security release](https://nodejs.org/uk/blog/vulnerability/december-2026-security-releases), [Distroless Node runtime](https://github.com/GoogleContainerTools/distroless/blob/main/nodejs/README.md).

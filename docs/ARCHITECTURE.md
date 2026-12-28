@@ -1,49 +1,97 @@
-# Proposed architecture and logical data model
+﻿# Implemented architecture
 
-Complete React Native commerce application with mobile-first shopping, seller operations, barcode-aware fulfillment and a responsive companion administration interface.
-
-The design is initially a modular application with purposeful service boundaries. Validate at M1, document decisions, and update at M10 to represent implemented services. Local Docker Compose provides deterministic backend/data/worker environments, while native clients run on supported device/emulator build profiles if relevant.
+Cartfletch is a single-instance marketplace sandbox with server-rendered web pages, a JSON API, a persistent SQL domain store and an Expo React Native client. The original enterprise roadmap describes a future distributed deployment. SQLite was chosen for this deliverable to make a clean local run possible without accounts or separately provisioned services.
 
 ```mermaid
-flowchart TD
-    U["React Native app and companion website/console"] --> A["TypeScript mobile domain and native adapters"]
-    A --> P["REST and real-time API (Node/TypeScript)"]
-    P --> D[Domain authorization and business invariants]
-    D --> B["PostgreSQL, Redis and device SQLite"]
-    D --> W["Job workers and sync / native integrations"]
-    W --> D
-    D --> Q[Quarantined uploads and scanned artifacts]
-    D --> O[Structured audit, metrics and traces]
-    W --> O
+flowchart LR
+  Browser[Responsive web storefront and operations] --> HTTP[Node HTTP server]
+  Mobile[React Native Android/iOS] --> HTTP
+  HTTP --> Identity[Session, CSRF, validation, authorization, quotas]
+  Identity --> Domain[Commerce and operations service]
+  Domain --> DB[(SQLite WAL)]
+  HTTP --> Assets[Local static assets and public SEO endpoints]
+  Mobile --> Secure[SecureStore session and draft queue]
+  Mobile --> PublicCache[Public catalog/image cache]
 ```
-
-## Logical ERD
 
 ```mermaid
 erDiagram
-    SELLER ||--o{ PRODUCT : owns
-    PRODUCT ||--o{ VARIANT : has
-    VARIANT ||--o{ STOCK : holds
-    SHOPPER ||--o{ ORDER : places
-    ORDER ||--o{ ORDER_LINE : contains
-    ORDER ||--o{ PAYMENT : records
-    ORDER ||--o{ SHIPMENT : fulfills
-    ORDER ||--o{ RETURN : permits
+  USER |o--o{ SESSION : authenticates
+  USER ||--o{ INVITATION : receives
+  USER |o--o{ ORDER : owns
+  PRODUCT ||--o{ CART : contains
+  PRODUCT ||--o{ WISHLIST : contains
+  ORDER ||--o{ ORDER_LINE : contains
+  PRODUCT ||--o{ ORDER_LINE : snapshots
+  PRODUCT ||--o{ STOCK_MOVE : receives
+  ORDER_LINE ||--o| RETURN : requests
+  ORDER ||--o{ REFUND : records
+  USER ||--o{ REVIEW : writes
+  PRODUCT ||--o{ REVIEW : receives
+  USER ||--o{ MFA_RECOVERY : secures
 ```
 
-## Planned technology
+## Application boundaries
 
-| Layer | Approach |
+- `src/server.js` processes HTTP requests, applies security headers, validates authentication and request inputs, enforces ownership and roles, and serves public SEO resources.
+- `src/store.js` owns SQL persistence, transactions, session lifecycle, price and quote calculation, stock deduction, order cancellation and fulfillment transitions. Product records include seller scope, SKU/barcode, integer-cent price, stock count and optimistic version.
+- `src/views.js` renders public pages and structured data. `public/app.js` hydrates private and interactive areas using the same-origin API. Duplicated operations are serialized by the browser client and validated again on the server.
+- `mobile/App.js` uses the same API with bearer sessions persisted in Keychain/Keystore-backed SecureStore. Public catalog and images may be cached locally. Offline draft quantities are held separately from confirmed server state, and must be explicitly applied before checkout.
+- `src/auth-security.js` owns server-side email challenge issuance, Resend/local mail delivery, keyed one-time-code digests, expiry, retries and optional Google CAPTCHA validation. Password-reset updates revoke sessions. `src/mfa.js` implements time-based one-time passwords. Enrollment requires the current password and confirmation code. Recovery codes are generated using secure randomness and stored as hashes; replayed time steps and used recovery codes are rejected.
+
+## Commerce invariants
+
+A bag is a shopping draft. Checkout verifies a server-calculated quote revision and total, checks the idempotency key scoped to the owner, conditionally subtracts stock and inserts the entire order, line snapshots and stock movements inside one `BEGIN IMMEDIATE` transaction. A failed operation rolls back every write. Stock never falls below zero. Repeating a successful checkout returns the original order.
+
+Fulfillment advances each order line through confirmed, packed, shipped and delivered. The associated parent status is derived from all lines. Cancellation is allowed before fulfillment begins and restores stock and a sandbox refund atomically. Approved returns restore received stock and insert one refund record with the prorated discount applied; duplicate approval is rejected. Signed payment webhook delivery uses timestamp validation, HMAC and event ID deduplication.
+
+Public pages and catalog responses reflect current SQL state. Public data uses revalidation/ETags, hashed CSS and JS URLs use immutable caching, and nonce-bearing HTML or private responses use no-store. Product mutations and stock movement become visible as soon as the transaction commits. Private role data is never placed in shared cache entries.
+
+## Authorization
+
+| Role | Main operations |
 |---|---|
-| Stack | React Native/TypeScript, React Native Web where useful, native modules, secure storage, SQLite/TanStack Query, Node/TypeScript API, PostgreSQL, Redis, background queues, Android/iOS |
-| Domain specialization | Barcode/camera, deep links, push, secure storage, native sandbox payment and offline cart. |
-| Quality | Jest and React Native Testing Library, Detox or Maestro native E2E, backend TypeScript coverage, Playwright for companion web pages/console, k6, Docker Compose |
-| Operations | Docker Compose, GitHub Actions, local seeded environments, health checks and observability |
+| Guest / shopper | Browse, save and purchase, manage own orders, request support and returns, verified review |
+| Seller owner | Own catalog, stock, fulfillment, invite staff in own shop |
+| Seller staff | Own shop catalog visibility and fulfillment |
+| Stock operator | Own shop inventory and optimistic stock adjustments |
+| Fulfillment operator | Own shop line status transitions |
+| Support agent | Support and return resolution |
+| Moderator | Verified review visibility |
+| Administrator | Platform-wide catalog, role invitation, fulfillment, stock, support, moderation, audit |
 
-## Design and ownership
+Invitations require acceptance by the target account. Account registration never accepts a caller-supplied role. Server ownership checks scope data by session/user and store operations by seller.
 
-- Separate presentation, domain behavior, application services, adapter/repository contracts, persistence and controlled workers. Choose data modeling, validation and transactions based on integrity requirements. Avoid unnecessary microservices and dependencies.
-- Keep authoritative state in authorized application services, with scoped identifiers and ownership. Document job isolation, APIs, event schemas, signatures, replay, retry and concurrency. Mobile clients use versioned local state and reconnect reconciliation, while backend services validate permissions/invariants.
-- Maintain API schema, migration/seed, integration simulator, model/data licensing where relevant, accessibility and documentation. No hardcoded credentials, sensitive sample records or real payment/medical/financial actions in demo environments.
-- Define roles: Shopper, seller owner, seller staff, stock operator, fulfillment operator, support agent, moderator, administrator. Establish an access matrix and data/field restrictions, audit history and deletion/retention behavior before implementing modules.
-- In M1 pin toolchains and dependency versions, establish local run/test commands and meaningful ADRs. In M10 update diagrams and include final screenshots and verified build/test evidence.
+## Runtime and next milestones
+
+The runtime pins Node 22.24.0 using a digest-pinned distroless Debian 13 image. SQLite WAL, Expo SDK 58 and React Native 0.88 are pinned through manifests and lockfiles. Docker Compose persists the database in a named volume. The local service includes a durable SQL queue, media quarantine, optional malware scanning, multiple locations, variant attributes and backup tooling. The original distributed PostgreSQL/Redis plan and live provider integrations remain release acceptance items.
+
+## Enterprise domain expansion
+
+The API now stores SKU variant groups and attributes, media quarantine records, stock locations, per-location levels, checkout reservations, shipment events, payment attempts, promotion redemptions, preferences, notifications, background jobs, appeals, disputes and payouts. The service uses the same single-writer transaction boundary for orders, stock allocation, promotions and payouts.
+
+```mermaid
+erDiagram
+  PRODUCT ||--o{ STOCK_LEVEL : occupies
+  STOCK_LOCATION ||--o{ STOCK_LEVEL : contains
+  RESERVATION ||--o{ RESERVATION_LINE : allocates
+  STOCK_LOCATION ||--o{ RESERVATION_LINE : reserves
+  PRODUCT ||--o{ RESERVATION_LINE : holds
+  ORDER ||--o{ ORDER_ALLOCATION : consumes
+  ORDER ||--o{ SHIPMENT : splits
+  SHIPMENT ||--o{ SHIPMENT_EVENT : tracks
+  ORDER ||--o| REDEMPTION : applies
+  PROMOTION ||--o{ REDEMPTION : limits
+  ORDER |o--o{ PAYMENT_ATTEMPT : references
+  ORDER ||--o{ DISPUTE : concerns
+  USER |o--o{ SESSION : controls
+  USER ||--o{ APPEAL : submits
+  USER |o--o{ NOTIFICATION : receives
+  CAMPAIGN ||--o{ JOB : queues
+```
+
+Reservations expire after ten minutes and are released when the bag changes. Checkout rechecks the current quote and atomically consumes the reservation. Physical stock and allocation-level inventory stay consistent through transfers, fulfillment, cancellation and return. A duplicate barcode event cannot add stock twice or advance a line twice. Declines are durable sandbox payment attempts and release the hold. A paid checkout stores per-line allocated tax and discount, preserving cent-level accounting for partial return refunds.
+
+Product uploads enter a private disk quarantine. Strict format, signature, dimension and pixel limits plus optional ClamAV scanning precede a fresh JPEG encode. Approved media uses a unique ID and content digest. Public access is limited to approved images referenced by active products. Local job processing handles campaign delivery and order notifications durably. Account restrictions revoke active sessions, and restricted identities may submit appeals. MFA secrets use local AES-GCM encryption and audit entries form a keyed hash chain.
+
+See [release acceptance](RELEASE-VALIDATION.md) for the role/action matrix, operational commands, testing evidence and release blockers.
