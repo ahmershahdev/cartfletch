@@ -1,0 +1,11 @@
+﻿appId: dev.ahmershah.cartfletch
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: deny
+- assertVisible: "Find your kind of good."
+- tapOn: "Scan"
+- assertVisible: "Camera access denied. Enter a barcode in search instead."
+- openLink: "cartfletch://product/studio-headphones"
+- assertVisible: "Studio Wireless Headphones"
