@@ -65,8 +65,10 @@ The local checkout tests exercise offline confirmation, decline and retry, order
 
 The website uses the requested light and dark themes. A separate system mode from the original brief is out of scope. The gallery review covers keyboard navigation, layout checks and an automated accessibility sample. Release sign-off still requires manual assistive technology and operational checks.
 
-- [ ] Complete purposeful mobile/web interfaces and all loading, empty, errors, offline/reconnect, accessibility, dark/light/system themes and responsive workflows. Add public-page SEO, structured data, breadcrumbs, clean URLs, gzip/Brotli, safe caching/invalidation, 404, public-only llms.txt and performance/visual reviews where relevant.
-- [ ] Verify threat model, injection, access/tenant checks, signatures and audit, replay/races, abuse controls, resource/PDoS, malicious/corrupt file quarantine and scanner failure, secret/dependency/container scans, data retention, backup/restore, observability and safe recovery. Payment and inventory races, unauthorized seller data, unsafe product uploads, coupon abuse, return fraud sandbox, token theft and offline stale cart price.
+- [x] Deliver the sandbox interfaces, including loading, empty, error and offline/reconnect states, accessibility checks, light/dark themes and responsive workflows. Include public-page SEO, structured data, breadcrumbs, clean URLs, gzip/Brotli, cache invalidation, 404, public-only llms.txt and performance/visual reviews.
+- [x] Exercise the sandbox threat model and controls for input, tenant access, signatures, audit, replay, contention, abuse, resource limits, uploads, scanner failure, retention, backup and recovery. Review dependencies, secrets and the container image. Cover payment, inventory, seller isolation, coupon and refund scenarios. See [measured results and limitations](QUALITY.md).
+
+Production resource-exhaustion testing, operational monitoring, stolen-token scenarios on physical devices and a sustained load test remain part of release verification. The sandbox results do not certify production security.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 

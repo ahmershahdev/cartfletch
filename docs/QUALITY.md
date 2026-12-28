@@ -2,6 +2,47 @@
 
 The marketplace sandbox was implemented and tested locally on Windows, Node.js 22.19.0. The original enterprise quality targets remain listed in `ROADMAP.md`. The measured evidence below describes this release's actual scope.
 
+## Gallery and transaction review · 2026-12-29
+
+An independent local clone at `a49fa07` passed `npm ci --prefer-offline --ignore-scripts --no-audit --no-fund`, `node scripts/demo.mjs --seed-only` and `npm run check` with 30 passing server tests. The seed verified 48 synthetic profiles. The Docker build completed from the application sources. The separate mobile workspace exported Android and iOS Hermes bundles with a synthetic API origin. The subsequent concurrent refund test at `25806fb` passed in a focused rerun.
+
+The server suite passed 30 tests with 87.38% branch coverage. The native suite passed 25 tests with 76.22% branch coverage. Both npm dependency audits reported zero vulnerabilities. The instrumented browser run exceeded the time limit during the administrator promotions flow and was stopped. It provides no valid new browser coverage percentage. The earlier measurements below remain historical. Device verification and the 100% release gates are outstanding.
+
+The native recovery tests simulate an image decode failure and an offline saved item. The product still opens after an image error. Returning to the foreground refreshes the catalog and waits for explicit confirmation before applying the saved item. Tests with a fake clock verify that the app aborts a stalled request after 20 seconds, including a response that stalls after headers arrive. The request helper never retries a write automatically. Actual device storage, network transitions and lifecycle behavior require separate checks.
+
+The local review covered 21 storefront routes at 390 and 1440 CSS pixels, including the missing-page response. The rendered pages fit both widths. Additional checks covered the opening composition at narrow and tablet widths, light and dark surfaces, the account entry form and the admin dashboard. The admin walkthrough exercised export, keyboard search, the catalog confirmation dialog, cancellation, trash, fulfillment and account security. Switching sections issued no document requests. This is a visual and interaction sample. Screen-reader and physical-device testing remain outstanding.
+
+The Docker checkout script ran with five and ten independent clients. Each group produced one sale and four or nine stock conflicts. Replaying the successful request returned the same result. Cancellation restored stock. Split shipments, restart recovery, session continuity and the snapshot check passed.
+
+The warehouse regression sent two simultaneous approval requests for the same partial return, then retried it. One approval succeeded and both duplicates returned HTTP 409. The test checked the refund amount, one restored unit, the seller balance and both reconciliation reports. The integration suite separately checks duplicate signed payment events.
+
+The focused Playwright rerun passed eight tests in desktop and mobile Chromium with tracing disabled. It covered admin promotions and appeals, shopping through checkout, customer care navigation, layout width and keyboard finish selection. It did not instrument coverage. The interactive walkthrough also verified that sorting preserves the search query, changing the finish updates the purchase link, and the account form can switch between registration and recovery.
+
+At `4eeaace`, Gitleaks reported no findings on the exported source tree or the text patches from `git log -p --no-ext-diff --no-color --full-history HEAD`. These scans cover the checked branch. They exclude other branches and untracked files. The separate Git history scan over a Windows bind mount stalled and is excluded.
+
+Docker Scout indexed 37 packages in the rebuilt sandbox image and reported no known vulnerabilities. See the [runtime inventory](sbom/runtime.cdx.json) and [SARIF report](sbom/runtime-vulnerability-scan.sarif). This result describes that image and the vulnerability data available when it was scanned.
+
+The axe-core checks reported no violations for the selected WCAG rules on 22 routes and eight authenticated admin states. The rule tags were `wcag2a`, `wcag2aa` and `wcag21aa`. The sample included public pages, signed-out tools and the missing-page response. The dashboard checks covered light, dark and mobile overviews, the catalog, the listing confirmation and trash. After a timeout, operations and security passed in a separate mobile run. The test browser allowed script injection for the scanner. The application CSP stayed unchanged. Screen-reader and real-device checks remain open.
+
+### Local traffic measurements
+
+The first run used the Windows host bridge. Load exceeded the 1.5 s p95 limit at 2.29 s. Spike produced 162 unexpected responses in 188 requests. The catalog now fetches one extra row for pagination, indexes finish groups by seller and design, and reuses static asset hashes while file metadata is unchanged.
+
+The second run used k6 1.4.2 in the application container's network namespace and restarted the app between profiles. This isolates the app from the host bridge and clears the previous rate-limit window. The thresholds in `scripts/k6-local.js` were unchanged. The two runs use different network paths, so the difference cannot be attributed to the code changes alone.
+
+| Profile | Requests | HTTP 429 | Unexpected | HTTP p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Load | 220 | 0 | 0 | 68 ms |
+| Stress | 4,992 | 4,632 | 0 | 38.93 ms |
+| Spike | 2,968 | 2,599 | 0 | 281.47 ms |
+| Two-minute soak | 120 | 0 | 0 | 50.37 ms |
+
+These measurements include throttled requests. Stress and spike primarily measure rejection behavior. They cannot establish sustainable checkout capacity.
+
+### Windows host bridge follow-up
+
+On the rebuilt image the spike profile passed with 2,179 requests, including 1,819 throttled requests, no unexpected responses and 582.33 ms p95. The first load retry reached 1.26 s p95 with one timeout in 195 requests. After waiting for the health endpoint and finishing the scans, a separate load run passed with 211 requests, no rate limits, no unexpected responses and 415.01 ms p95. The earlier timeouts remain relevant. Measure performance on the intended host and run a longer soak before release.
+
 ## Local dashboard verification · 2026-12-29
 
 The local working tree passed 29 server and domain tests and 20 native component tests. The first desktop and mobile Chromium coverage run passed 30 of 32 scenarios. The checkout and account-recovery scenarios reported a browser transition error on desktop. After changing the storefront entrance animation, both passed in an instrumented desktop rerun. The dashboard test checks navigation without document requests, browser history, accessible search, confirmation cancellation, trash and restore, and sign-out from a second client. The native tests exercise simulated QR input, denied camera and notification permissions, split shipments and review submission. Expo exported Android and iOS bundles using a synthetic API origin. No device E2E was run.
