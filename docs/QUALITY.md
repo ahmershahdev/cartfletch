@@ -1,39 +1,78 @@
-# Verification, benchmarking and release plan
+﻿# Verification and release evidence
 
-## Tests throughout development
+The marketplace sandbox was implemented and tested locally on Windows, Node.js 22.19.0. The original enterprise quality targets remain listed in `ROADMAP.md`. The measured evidence below describes this release's actual scope.
 
-- Maintain a role/task/endpoint-to-test traceability matrix covering every supported user workflow, permitted/forbidden operation, domain invariant, device permission, worker job, integration, schema and error state. Test with seeded synthetic fixtures and isolated local services.
-- Require **100% project-wide first-party branch coverage** in M9 and M10. Gate each authored module/language and aggregate where meaningful, transparently exclude only generated/vendor fixtures, measure line/function metrics and exception paths too, and add behavioral assertions and mutation/property-based tests for critical invariants. Verify chosen coverage tooling and collect native/Dart VM branch data where needed rather than claiming line coverage is branch coverage. Record instrumented E2E coverage where supported and explicit tests for SQL stored logic/native paths.
-- Planned tooling: Jest and React Native Testing Library, Detox or Maestro native E2E, backend TypeScript coverage, Playwright for companion web pages/console, k6, Docker Compose.
-- Unit/component tests with Jest/RNTL and native E2E with Detox or Maestro on actual/simulated Android and iOS where compatible. Test permission denial, push, deep links, app resume, screen sizes, biometrics adapter, secure storage, offline queues, reconnect, camera/media/GPS capabilities as applicable, accessibility and native performance. Browser Playwright covers the website and operations UI.
-- Test concurrency with barriers, retries, abort and timeouts, duplicate/out-of-order events, stale versions, idempotency, state reconciliation and race conditions. Verify no cross-tenant or unauthorized actions. Test corrupt and oversized files, XSS/injection, auth/session/CSRF/CSP, throttling, bans, secret handling and resource exhaustion. Use EICAR and harmless synthetic malicious-input fixtures, with scanner unavailable/quarantine path.
-- Use accessibility (automated and manual keyboard/screen reader checks), visual regression, responsive design, loading/empty/error/offline states and controlled network failure. Native mobile flows run on supported devices/emulators and public/companion web surfaces use Playwright Chromium/Firefox/WebKit.
-- Use Docker Compose and isolated test services for backend, API, data stores and workers. Test clean build, seed, readiness/health, container restart, service failure, resource ceilings, queue replay, recovery, migration compatibility and backup/restore. Native emulator/device runs can use the same local containerized APIs; do not misrepresent isolated API clients as emulators or iOS support.
+## Earlier sandbox baseline
 
-## Multi-user and performance gates
+| Check | Result |
+|---|---|
+| `npm run check` | Passed, 13 integration/provider scenarios with SSR, permissions, commerce races, MFA, email challenges, password reset, nonce CSP, CSRF, rate limits and mocked Resend/reCAPTCHA verification |
+| `npm run e2e` | Passed, 8 Chromium scenarios covering shopper checkout/cancellation, seller publishing/stock adjustment, actual Three.js rendering, light/dark appearance, password visibility/strength, email verification/reset and mocked adaptive CAPTCHA on desktop and Pixel 7 mobile viewport |
+| `npm --prefix mobile run check` | Expo dependencies compatible |
+| `npm --prefix mobile run bundle` | Both Android and iOS JavaScript/Hermes bundles compiled |
+| `npm run benchmark` | 200 public catalog requests, no failed responses; online SQLite backup restored with integrity check `ok` and matching 12 products |
+| `docker compose up -d --build` | Local container built and served the persisted sandbox at `127.0.0.1:3000` |
+| `npm audit` | Web/server and native dependency audits reported zero known advisories after updating the affected transitive dependencies |
 
-- Run smoke, then five independent role-based clients and ten concurrent clients through the complete workflow matrix, with distinct users, role scopes, shared operations and deterministic seed. Run real UI device/browser scenarios as available and concurrent local API clients for backend contention. If emulator capacity is limited, record device batching and combined API assertions separately.
-- Reproduce each break using request IDs, console logs, network traces, screenshots, seed, error and affected invariants. Fix defects and add regression tests. Rerun affected and full suite after repair.
-- Run k6 or equivalent smoke/baseline/load 5/10 users, ramped stress/breakpoint, spike and soak workloads on the isolated stack. Record p50/p95/p99, throughput, memory/CPU, queue lag, DB query performance and failure rate, with explicit per-workload budgets and environmental limits. Test overload behavior and recovery rather than treating stress as a pass when errors occur.
-- For native apps measure launch, scroll/frame, battery/CPU/storage, image/media memory and reconnect timing with representative fixtures. For data/ML workloads track training reproducibility, accuracy/quality baselines, drift, inference latency/resource and pipeline integrity separate from software coverage. For SQL Server validate actual dialect, execution plans, constraints and reconciliation.
-- Publish actual logs, report artifacts, branch coverage numbers, security/adversarial findings, benchmark charts, and evidence of final rerun. Record unverified device or optional deployment limits honestly.
+The checkout race scenario created ten independent guest sessions, each attempting to buy the final stock unit at a barrier. Exactly one checkout succeeded and nine returned controlled conflicts. Five repeat checkout requests using the winning idempotency key returned the same order; stock remained zero until an approved refund/return. A duplicate signed webhook and repeated cancellation/return approval were also rejected or deduplicated as appropriate.
 
-## Project-specific journey and abuse cases
+## Measured local baseline
 
-Shopper discovers and scans product, saves cart, checks out with sandbox payment, tracks shipment and returns; seller uploads product and fulfills, warehouse scanner updates stock, admin reconciles payouts and handles disputes.
+`npm run benchmark` starts an isolated server and database and measures short catalog read workloads (wall-clock HTTP round trip, not a sustained load test).
 
-Payment and inventory races, unauthorized seller data, unsafe product uploads, coupon abuse, return fraud sandbox, token theft and offline stale cart price.
+| Concurrent clients | Requests | Failed | p50 | p95 | p99 | Requests/s |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 50 | 0 | 14.55 ms | 43.77 ms | 47.79 ms | 270.4 |
+| 10 | 150 | 0 | 35.57 ms | 69.23 ms | 90.58 ms | 264.1 |
 
-Include each M3–M7 subworkflow from ROADMAP.md in the test matrix. Roles: Shopper, seller owner, seller staff, stock operator, fulfillment operator, support agent, moderator, administrator.
+Results vary by machine and load. The backup exercise uses SQLite's online backup API and checks the restored catalog and `PRAGMA integrity_check`. The application checks workflow runs source checks, server tests, Chromium E2E and native exports on CI.
 
-## Final completion (M10)
+## Screenshot evidence
 
-Verify a clean clone, install/build/seed, all test gates, final 5/10-user scenarios, benchmark and security reports, restore drill, actual screenshots and architecture, public documentation, SBOM and version release. Hosted deployment is optional.
+![Cartfletch desktop storefront, order, operations and light/dark authentication screens alongside mobile storefront, account, warehouse and order screens](screenshots/preview.jpg)
 
-## References
+## Earlier verification limitations
 
-- [Stack-specific official testing or operational documentation](https://wix.github.io/Detox/docs/introduction/getting-started/)
-- [Playwright](https://playwright.dev/)
-- [Grafana k6 scenarios](https://grafana.com/docs/k6/latest/using-k6/scenarios/)
-- [OWASP ASVS](https://asvs.owasp.org/)
-- [OWASP MASVS](https://mas.owasp.org/)
+The native Android/iOS *bundles* were exported successfully; actual emulator and physical device interaction were not available in this environment. Device camera, push, accessibility, real email and payment provider behavior require their corresponding runtime or integration. The original roadmap's strict 100% first-party branch coverage, full ASVS/MASVS traceability and independent security review, Firefox/WebKit and native E2E, long-running stress/spike/soak and recovery drills, and application-store release remain open. No unmeasured coverage or award certification is claimed.
+
+## Enterprise milestone validation
+
+The expanded implementation, role/action matrix, recovery commands and remaining acceptance gates are recorded in [RELEASE-VALIDATION.md](RELEASE-VALIDATION.md). The local release remains withheld while the strict branch and native device requirements are open.
+
+### Final hardened local Docker k6 results
+
+| Profile | Max virtual users | Requests | Unexpected status responses | Rate-limited responses | p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Load (5 then 10 VUs) | 10 | 220 | 0 | 0 | 4.73 ms |
+| Stress | 60 | 5,106 | 0 | 4,747 | 3.29 ms |
+| Spike | 50 | 3,386 | 0 | 3,027 | 12.49 ms |
+| Soak (2 minutes) | 2 | 120 | 0 | 0 | 7.44 ms |
+
+All four profile thresholds passed. Stress and spike deliberately exercised the 360-request-per-minute IP rate limiter. Their high HTTP 429 rate is expected overload protection. These are brief local profiles, not evidence of unlimited production capacity. The isolated Docker container restarted successfully between profiles.
+
+The Docker commerce check separately exercised five and ten independent mixed browser/native API clients. Each race produced exactly one order, respectively four and nine inventory conflicts, a stable replay result, and a successful stock-restoring cancellation. A multi-seller order produced two shipments. The actual local ClamAV daemon returned a clean verdict for benign bytes and detected the standard EICAR test string. Its packaged signatures were flagged as older than seven days; the optional scanner Compose profile enables normal signature refresh.
+
+### Reproducible runtime and artifacts
+
+The final image builds with `npm ci --omit=dev` on Node 22.24.0 and runs in a digest-pinned distroless runtime. Docker Scout indexed 34 runtime packages and found no known vulnerabilities across the analyzed severities. Both npm audits reported zero known vulnerabilities after dependency overrides and clean-lock validation. The [server SBOM](sbom/server.cdx.json), [mobile SBOM](sbom/mobile.cdx.json), [runtime SBOM](sbom/runtime.cdx.json) and [runtime vulnerability scan](sbom/runtime-vulnerability-scan.sarif) are retained locally. The Mermaid CLI rendered all three architecture diagrams successfully.
+
+An isolated named Docker volume preserved a genuine synthetic session, order and stock reduction after process restart, passed SQLite snapshot integrity validation, and reconciled stock on cancellation. The original local demo data was kept outside that recovery drill.
+
+### Final measured acceptance checks
+
+| Check | Result |
+| --- | --- |
+| Backend integration, domain, authentication and SEO tests | 21 passed |
+| Browser workflows | 24 passed across the final Chromium desktop/mobile, Firefox and WebKit runs |
+| Native Jest/RNTL tests | 12 passed |
+| Expo dependency check and Android/iOS Hermes bundles | Passed |
+| Backend branch coverage | 87.03% (906/1041) |
+| Browser branch coverage | 67.21% (535/796) |
+| Native branch coverage | 65.3% (320/490) |
+| Strict 100% release coverage gate | Failed, release withheld |
+| Final runtime Docker Scout scan | Zero known findings across 34 indexed packages |
+| Full npm audits | Zero known advisories in both workspaces |
+| Local Docker commerce and persistent-volume recovery | Passed |
+| Original architecture diagrams | All three rendered successfully by Mermaid CLI |
+
+[Machine-readable results](verification-results.json) provide actual branch and final k6 measurements. Local SDK/device execution and the original distributed architecture remain open.
