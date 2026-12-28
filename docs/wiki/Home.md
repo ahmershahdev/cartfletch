@@ -1,18 +1,18 @@
-<p align="center"><img src="https://raw.githubusercontent.com/ahmershahdev/cartfletch/main/public/logo.svg" width="88" height="88" alt=""></p>
+<p align="center"><img src="../../public/logo.svg" width="88" height="88" alt=""></p>
 <h1 align="center">Cartfletch</h1>
 <p align="center">A marketplace sandbox for shoppers, independent sellers and fulfillment teams</p>
 
 ## Try the marketplace
 
-1. Follow the [local setup](https://github.com/ahmershahdev/cartfletch#run-locally) and open the storefront.
+1. Follow the [local setup](../../README.md#run-locally) and open the storefront.
 2. Choose a marker on the glacier photo, add the item to your bag and complete a simulated checkout.
 3. Open Orders to inspect the receipt. For a seller workspace, create an account, verify it through the local mail outbox and open the seller section.
 
 ## Engineering guides
 
-- [System boundaries and database](Architecture) and [interface design](Design)
-- [Research](Research) and [security controls](Security)
-- [Verification evidence](Quality), [release blockers](Release-Validation) and [roadmap](Roadmap)
+- [System boundaries and database](../ARCHITECTURE.md) and [interface design](../DESIGN.md)
+- [Research](../RESEARCH.md) and [security controls](../SECURITY-ENGINEERING.md)
+- [Verification evidence](../QUALITY.md), [release blockers](../RELEASE-VALIDATION.md) and [roadmap](../ROADMAP.md)
 
 ## How Cartfletch works
 

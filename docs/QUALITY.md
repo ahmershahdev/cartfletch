@@ -29,7 +29,7 @@ Results vary by machine and load. The backup exercise uses SQLite's online backu
 
 ## Screenshot evidence
 
-![Cartfletch desktop storefront, order, operations and light/dark authentication screens alongside mobile storefront, account, warehouse and order screens](screenshots/preview.jpg)
+![Cartfletch storefront with four links in the glacier collection photograph](screenshots/preview.jpg)
 
 ## Earlier verification limitations
 
@@ -58,7 +58,7 @@ The final image builds with `npm ci --omit=dev` on Node 22.24.0 and runs in a di
 
 An isolated named Docker volume preserved a genuine synthetic session, order and stock reduction after process restart, passed SQLite snapshot integrity validation, and reconciled stock on cancellation. The original local demo data was kept outside that recovery drill.
 
-### Final measured acceptance checks
+### Recorded acceptance checks before the storefront redesign
 
 | Check | Result |
 | --- | --- |
