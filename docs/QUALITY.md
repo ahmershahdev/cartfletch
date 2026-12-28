@@ -52,7 +52,7 @@ Results vary by machine and load. The backup exercise uses SQLite's online backu
 
 ## Screenshot evidence
 
-![Cartfletch storefront with four links in the glacier collection photograph](screenshots/preview.jpg)
+![Cartfletch homepage with the Halo Dome lamp and finish controls](screenshots/preview.jpg)
 
 ## Earlier verification limitations
 

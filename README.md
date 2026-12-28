@@ -4,11 +4,11 @@
 
 **Preview status** · Checkout, payments and refunds are simulated. The coverage gate and native device validation remain open. See [release validation](docs/RELEASE-VALIDATION.md) for the remaining work.
 
-![Storefront with four shoppable objects in the glacier collection](docs/screenshots/preview.jpg)
+![Halo Dome lamp with five interactive finish swatches](docs/screenshots/preview.jpg)
 
 | Mobile collection | Missing page | Shopping tools | Footer |
 | --- | --- | --- | --- |
-| ![Product markers](docs/screenshots/home390.jpg) | ![3D parcel and search](docs/screenshots/lost390.jpg) | ![Catalog search and sorting](docs/screenshots/shop390.jpg) | ![Departments and back to top](docs/screenshots/footer390.jpg) |
+| ![Mobile lamp finish selector](docs/screenshots/home390.jpg) | ![3D parcel and search](docs/screenshots/lost390.jpg) | ![Catalog search and sorting](docs/screenshots/shop390.jpg) | ![Departments and back to top](docs/screenshots/footer390.jpg) |
 
 ## Run locally
 
