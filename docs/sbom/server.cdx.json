@@ -2,13 +2,13 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:ed8e96a6-32e8-4d61-9bf3-365b24157f8b",
+  "serialNumber": "urn:uuid:39ace3d4-409c-4e7b-b1d6-beaf281f29c1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-22T21:43:08.079Z",
+    "timestamp": "2026-12-28T16:14:26.377Z",
     "lifecycles": [
       {
-        "phase": "build"
+        "phase": "pre-build"
       }
     ],
     "tools": [
@@ -45,8 +45,6 @@
       "name": "@babel/code-frame",
       "version": "7.29.20",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Generate errors that contain a code frame that point to source locations.",
       "purl": "pkg:npm/%40babel/code-frame@7.29.20",
       "properties": [
         {
@@ -62,18 +60,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.20.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-code-frame"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues?utf8=%E2%9C%93&q=is%3Aissue+is%3Aopen"
         }
       ],
       "hashes": [
@@ -96,8 +82,6 @@
       "name": "@babel/compat-data",
       "version": "7.29.17",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "The compat-data to determine required Babel plugins",
       "purl": "pkg:npm/%40babel/compat-data@7.29.17",
       "properties": [
         {
@@ -113,18 +97,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/compat-data/-/compat-data-7.29.17.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/babel/babel#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -147,8 +119,6 @@
       "name": "@babel/core",
       "version": "7.29.21",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Babel compiler core.",
       "purl": "pkg:npm/%40babel/core@7.29.21",
       "properties": [
         {
@@ -164,18 +134,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/core/-/core-7.29.21.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-core"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues?utf8=%E2%9C%93&q=is%3Aissue+label%3A%22pkg%3A%20core%22+is%3Aopen"
         }
       ],
       "hashes": [
@@ -198,8 +156,6 @@
       "name": "semver",
       "version": "6.3.2",
       "scope": "optional",
-      "author": "GitHub Inc.",
-      "description": "The semantic version parser used by npm.",
       "purl": "pkg:npm/semver@6.3.2",
       "properties": [
         {
@@ -215,18 +171,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/npm/node-semver.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/npm/node-semver#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/npm/node-semver/issues"
         }
       ],
       "hashes": [
@@ -249,8 +193,6 @@
       "name": "@babel/generator",
       "version": "7.29.21",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Turns an AST into code.",
       "purl": "pkg:npm/%40babel/generator@7.29.21",
       "properties": [
         {
@@ -266,18 +208,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/generator/-/generator-7.29.21.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-generator"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues?utf8=%E2%9C%93&q=is%3Aissue+label%3A%22pkg%3A%20generator%22+is%3Aopen"
         }
       ],
       "hashes": [
@@ -300,8 +230,6 @@
       "name": "@babel/helper-compilation-targets",
       "version": "7.29.17",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Helper functions on Babel compilation targets",
       "purl": "pkg:npm/%40babel/helper-compilation-targets@7.29.17",
       "properties": [
         {
@@ -317,18 +245,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/helper-compilation-targets/-/helper-compilation-targets-7.29.17.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/babel/babel#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -351,8 +267,6 @@
       "name": "lru-cache",
       "version": "5.1.1",
       "scope": "optional",
-      "author": "Isaac Z. Schlueter",
-      "description": "A cache object that deletes the least-recently-used items.",
       "purl": "pkg:npm/lru-cache@5.1.1",
       "properties": [
         {
@@ -368,18 +282,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/lru-cache/-/lru-cache-5.1.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/isaacs/node-lru-cache.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/node-lru-cache#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/node-lru-cache/issues"
         }
       ],
       "hashes": [
@@ -402,8 +304,6 @@
       "name": "semver",
       "version": "6.3.2",
       "scope": "optional",
-      "author": "GitHub Inc.",
-      "description": "The semantic version parser used by npm.",
       "purl": "pkg:npm/semver@6.3.2",
       "properties": [
         {
@@ -419,18 +319,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/npm/node-semver.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/npm/node-semver#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/npm/node-semver/issues"
         }
       ],
       "hashes": [
@@ -453,8 +341,6 @@
       "name": "@babel/helper-globals",
       "version": "7.29.17",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "A collection of JavaScript globals for Babel internal usage",
       "purl": "pkg:npm/%40babel/helper-globals@7.29.17",
       "properties": [
         {
@@ -470,18 +356,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/helper-globals/-/helper-globals-7.29.17.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/babel/babel#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -504,8 +378,6 @@
       "name": "@babel/helper-module-imports",
       "version": "7.29.17",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Babel helper functions for inserting module loads",
       "purl": "pkg:npm/%40babel/helper-module-imports@7.29.17",
       "properties": [
         {
@@ -521,18 +393,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/helper-module-imports/-/helper-module-imports-7.29.17.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-helper-module-imports"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -555,8 +415,6 @@
       "name": "@babel/helper-module-transforms",
       "version": "7.29.20",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Babel helper functions for implementing ES6 module transformations",
       "purl": "pkg:npm/%40babel/helper-module-transforms@7.29.20",
       "properties": [
         {
@@ -572,18 +430,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/helper-module-transforms/-/helper-module-transforms-7.29.20.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-helper-module-transforms"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -606,8 +452,6 @@
       "name": "@babel/helper-string-parser",
       "version": "7.29.20",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "A utility package to parse strings",
       "purl": "pkg:npm/%40babel/helper-string-parser@7.29.20",
       "properties": [
         {
@@ -623,18 +467,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.20.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-helper-string-parser"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -657,8 +489,6 @@
       "name": "@babel/helper-validator-identifier",
       "version": "7.29.20",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Validate identifier/keywords name",
       "purl": "pkg:npm/%40babel/helper-validator-identifier@7.29.20",
       "properties": [
         {
@@ -674,18 +504,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.20.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/babel/babel#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -708,8 +526,6 @@
       "name": "@babel/helper-validator-option",
       "version": "7.29.17",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Validate plugin/preset options",
       "purl": "pkg:npm/%40babel/helper-validator-option@7.29.17",
       "properties": [
         {
@@ -725,18 +541,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/helper-validator-option/-/helper-validator-option-7.29.17.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/babel/babel#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -759,8 +563,6 @@
       "name": "@babel/helpers",
       "version": "7.29.20",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Collection of helper functions used by Babel transforms.",
       "purl": "pkg:npm/%40babel/helpers@7.29.20",
       "properties": [
         {
@@ -776,18 +578,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/helpers/-/helpers-7.29.20.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-helpers"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues"
         }
       ],
       "hashes": [
@@ -810,8 +600,6 @@
       "name": "@babel/parser",
       "version": "7.29.21",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "A JavaScript parser",
       "purl": "pkg:npm/%40babel/parser@7.29.21",
       "properties": [
         {
@@ -827,18 +615,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.21.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-parser"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues?utf8=%E2%9C%93&q=is%3Aissue+label%3A%22pkg%3A+parser+%28babylon%29%22+is%3Aopen"
         }
       ],
       "hashes": [
@@ -861,8 +637,6 @@
       "name": "@babel/template",
       "version": "7.29.17",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Generate an AST from a string template.",
       "purl": "pkg:npm/%40babel/template@7.29.17",
       "properties": [
         {
@@ -878,18 +652,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/template/-/template-7.29.17.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-template"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues?utf8=%E2%9C%93&q=is%3Aissue+label%3A%22pkg%3A%20template%22+is%3Aopen"
         }
       ],
       "hashes": [
@@ -912,8 +674,6 @@
       "name": "@babel/traverse",
       "version": "7.29.20",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "The Babel Traverse module maintains the overall tree state, and is responsible for replacing, removing, and adding nodes",
       "purl": "pkg:npm/%40babel/traverse@7.29.20",
       "properties": [
         {
@@ -929,18 +689,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/traverse/-/traverse-7.29.20.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-traverse"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues?utf8=%E2%9C%93&q=is%3Aissue+label%3A%22pkg%3A%20traverse%22+is%3Aopen"
         }
       ],
       "hashes": [
@@ -963,8 +711,6 @@
       "name": "@babel/types",
       "version": "7.29.20",
       "scope": "optional",
-      "author": "The Babel Team",
-      "description": "Babel Types is a Lodash-esque utility library for AST nodes",
       "purl": "pkg:npm/%40babel/types@7.29.20",
       "properties": [
         {
@@ -980,18 +726,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.20.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/babel/babel.git"
-        },
-        {
-          "type": "website",
-          "url": "https://babel.dev/docs/en/next/babel-types"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/babel/babel/issues?utf8=%E2%9C%93&q=is%3Aissue+label%3A%22pkg%3A%20types%22+is%3Aopen"
         }
       ],
       "hashes": [
@@ -1014,8 +748,6 @@
       "name": "@bcoe/v8-coverage",
       "version": "1.0.2",
       "scope": "optional",
-      "author": "Charles Samborski",
-      "description": "Helper functions for V8 coverage files.",
       "purl": "pkg:npm/%40bcoe/v8-coverage@1.0.2",
       "properties": [
         {
@@ -1031,18 +763,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@bcoe/v8-coverage/-/v8-coverage-1.0.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/bcoe/v8-coverage.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/bcoe/v8-coverage#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/bcoe/v8-coverage/issues"
         }
       ],
       "hashes": [
@@ -1065,39 +785,17 @@
       "name": "@emnapi/runtime",
       "version": "1.11.3",
       "scope": "optional",
-      "author": "toyobayashi",
-      "description": "emnapi runtime",
       "purl": "pkg:npm/%40emnapi/runtime@1.11.3",
       "properties": [
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@emnapi/runtime"
-        },
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:extraneous",
-          "value": "true"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/toyobayashi/emnapi.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/toyobayashi/emnapi#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/toyobayashi/emnapi/issues"
         }
       ],
       "hashes": [
@@ -1120,7 +818,6 @@
       "name": "@img/colour",
       "version": "1.1.0",
       "scope": "required",
-      "description": "The ESM-only 'color' package made compatible for use with CommonJS runtimes",
       "purl": "pkg:npm/%40img/colour@1.1.0",
       "properties": [
         {
@@ -1132,18 +829,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/lovell/colour.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/colour#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lovell/colour/issues"
         }
       ],
       "hashes": [
@@ -1161,44 +846,715 @@
       ]
     },
     {
+      "bom-ref": "@img/sharp-darwin-arm64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-darwin-arm64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-darwin-arm64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "29800349bee4fee101b07e2a44e4ededddcacb0ffa12127b53771f0274b794d2da85e94c5a92e408d92461011c0b47efa36079bf8cdb452fa236f70044a4b9ec"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-darwin-x64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-darwin-x64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2663ebc8dcd6688315809a74c2d187f429f3836cbd899042874669c9da635fcd46aeb27a4d5e5f759da2a98ff8d5dcd764d8bbcd47cd0ab3843bf832c5bf56cc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-freebsd-wasm32@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-freebsd-wasm32",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-freebsd-wasm32"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-freebsd-wasm32/-/sharp-freebsd-wasm32-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2c92895cfcc412874f9bfb31a2318cdc7cb0f9944b13288659bee46c548aa78e4ccaee73e8dcfc02d5ef3f144f60baaba2f7f9edf571daf3098e9f10a722b593"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-darwin-arm64@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-darwin-arm64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "309886a46e9ccc378cccae94767aeb08b609128b86b4bb6caa26592bc30e9348be18fb8a43e95ca6dec7762dbc8794343cb1a98134a6d40756b40c529fa083f8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-darwin-x64@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-darwin-x64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8c52716c6616918da1795c23341306ab40b7a7f8973b5f399a74d75c798cb1253efbf81425129169ec8490d5c032ae3f1b94bed30808f5c8098bab8f23e375c7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-linux-arm@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-arm",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-linux-arm"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "af1cfad82216de7bbc9d542d8cdccbb31537239f74bc5dcac83e56225180c64151005f124600b1bb0243c4c5031684570e884716e04ef65dca34e058e057cfcd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-linux-arm64@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-linux-arm64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ba86c5012556e3670a3c16fe57393f212ceaf4f3b327606ead916f66a6a64dcb730717001dcf263818379be931cb01e80da385ce265e4e0eae09c32fdecdef90"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-linux-ppc64@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-ppc64",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-linux-ppc64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "186350af15b51a5cd2ac0614d6cd1ee947fcc36e3179f1a7ab175e0b99de6ccabfdef1b9ce19f59de8ef50e12608ff7b2b65bc3a71378e4cfe9898986689d1f6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-linux-riscv64@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-riscv64",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-linux-riscv64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "18f915929619d125089edab8ad55b9addc3d3036023079d1938ae4ee351bf64c811da2b8859232cda728e5ce2c71b70eae286bc74d23bb69a86085706906fbea"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-linux-s390x@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-s390x",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-linux-s390x"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7ae13289802263342c41a3220f6a33747221bfacfbce940043ff8317853eacaf965f93bf1ceb68506e20cc4f510c6dd29c7d787e399bd1da081133a64972179d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-linux-x64@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-linux-x64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "dd5183b1118519589dcfa00878b598c4d968eb2662cd5904af43b77607b1eabb0d1ed0a6ea38088fa6ec7927ce6a69fc36afc7730e8967d4f14d3e404a3cbe4a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-linuxmusl-arm64@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-linuxmusl-arm64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f472fc0f7a617251deb763bbb580dcda20af5d6c0ae772b602af2f021c913f4b0695a68f90dae33d220707466fef4395fe4d9710e7ccfd1fd339065fe58a93b8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-libvips-linuxmusl-x64@1.3.5",
+      "type": "library",
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.5",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-libvips-linuxmusl-x64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.3.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8ea2ae9433d9b9c2c9be71a122d03c878f1e22257c35b379a4f8587efd8a398000ec986e2922c8cab9215dc4a83a97931a9a7a33d00b10f591dd6483d6559316"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-linux-arm@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-linux-arm",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-linux-arm"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "06dfaea49f70cfc53becb445017f89b3c9b8615efbad227341aa6ba22ba35a9fa2b868b1adbe4aedf881e39af8cfa1a0af66cd2adc0e4c0018cff4307cbb468f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-linux-arm64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-linux-arm64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5dc745b9fdd516a0676dee86ccad87255ae6e2ac59163bd5b7b3143b7fa4218daf555b7ddbfe91827165c983ebda320c3188762f4bb7cba0aee755bebe50de5e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-linux-ppc64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-linux-ppc64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-linux-ppc64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "92338bdc3c8d36d319a7fc8c30d8da9391742eb001d2d764236de6ab9bcb06a2816d3ff3e3e5e6dc122de7cf23ff5388ba3dbfcd3dfb07a1eeb8beb928b0d425"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-linux-riscv64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-linux-riscv64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-linux-riscv64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3f2df19b3c7d29d7e89f5db963c9a1531b72fbc1d3d34d8466f5e93bfe42865054b2c2fbff04ec762a2a7bdd2cb2070a51a701218e973d60c2372de06b7bceee"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-linux-s390x@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-linux-s390x",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-linux-s390x"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cda528c25564c7b04d84b8781704e2477acf2b6e01ce0752df557614175864f54fa828debe55a3f94ca812f023504b1a540201056bc9df2904c4b80c008cffad"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-linux-x64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-linux-x64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-linux-x64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cf7fd3cd5ec75b2d38bb260a27064fa1421b88a7858436427c36e74acf1089d717353f842169b94eabde60246a729377a6b759b06e2ba79f0899d3d95e678a41"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-linuxmusl-arm64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-linuxmusl-arm64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-linuxmusl-arm64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d599b5165b3b300ad8e4f6140dbf4d5e39b5da82829a13284f481ddaefa0233cd7511b447b4d19ee204e62680799e48e936be742dd6643bdf0be746858b4f902"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-linuxmusl-x64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-linuxmusl-x64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3d6e20892d4472427dc51b2c31aa81ca86a96e2a48947a9e8ac9de171cf231f7ba0f35a6ee5d27ecfffaa585e2b0d2951b46022e91a2d8eed21e56a9d2a9fb16"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "@img/sharp-wasm32@0.35.6",
       "type": "library",
       "name": "@img/sharp-wasm32",
       "version": "0.35.6",
       "scope": "optional",
-      "author": "Lovell Fuller",
-      "description": "Prebuilt sharp for use with WebAssembly",
       "purl": "pkg:npm/%40img/sharp-wasm32@0.35.6",
       "properties": [
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@img/sharp-wasm32"
-        },
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:extraneous",
-          "value": "true"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/lovell/sharp.git"
-        },
-        {
-          "type": "website",
-          "url": "https://sharp.pixelplumbing.com"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lovell/sharp/issues"
         }
       ],
       "hashes": [
@@ -1214,13 +1570,106 @@
       ]
     },
     {
+      "bom-ref": "@img/sharp-webcontainers-wasm32@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-webcontainers-wasm32",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-webcontainers-wasm32"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-webcontainers-wasm32/-/sharp-webcontainers-wasm32-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "37b070e7c335c293462dd5bb8b43d0efd32ba7d6ed15e3c911e7baf240f5b9cc4170c6c4c1b4071abcc296a0d9d52ede3432b92ee4aab3aeb55705bd2e294094"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-win32-arm64@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-win32-arm64"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2a9cc686a5be82b8b80d0236a9635258596e5f25fa01db3ef48fb302f7d3cc12463d5efb33c7f1ee9352aedfd4f4b898a604302c5c48365d10a4a724603e61dc"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ]
+    },
+    {
+      "bom-ref": "@img/sharp-win32-ia32@0.35.6",
+      "type": "library",
+      "name": "@img/sharp-win32-ia32",
+      "version": "0.35.6",
+      "scope": "optional",
+      "purl": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@img/sharp-win32-ia32"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.35.6.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "73feb2972eac4036340b87fde5627bf7c2baa64cd511332bc42a1679a6404bb1bf18a750020257659e35d0a85395ed31b265589f500f2608ae4844512205f815"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ]
+    },
+    {
       "bom-ref": "@img/sharp-win32-x64@0.35.6",
       "type": "library",
       "name": "@img/sharp-win32-x64",
       "version": "0.35.6",
       "scope": "optional",
-      "author": "Lovell Fuller",
-      "description": "Prebuilt sharp for use with Windows x64",
       "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
       "properties": [
         {
@@ -1232,18 +1681,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/lovell/sharp.git"
-        },
-        {
-          "type": "website",
-          "url": "https://sharp.pixelplumbing.com"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lovell/sharp/issues"
         }
       ],
       "hashes": [
@@ -1264,7 +1701,6 @@
       "name": "@isaacs/nonrecursive-glob-match",
       "version": "1.1.10",
       "scope": "optional",
-      "description": "a single-path-portion glob matcher not subject to recursive backtracking ReDoS",
       "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.10",
       "properties": [
         {
@@ -1280,18 +1716,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.10.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/isaacs/nonrecursive-glob-match.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/nonrecursive-glob-match#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/nonrecursive-glob-match/issues"
         }
       ],
       "hashes": [
@@ -1314,8 +1738,6 @@
       "name": "@istanbuljs/schema",
       "version": "0.1.6",
       "scope": "optional",
-      "author": "Corey Farrell",
-      "description": "Schemas describing various structures used by nyc and istanbuljs",
       "purl": "pkg:npm/%40istanbuljs/schema@0.1.6",
       "properties": [
         {
@@ -1331,18 +1753,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@istanbuljs/schema/-/schema-0.1.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/istanbuljs/schema.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/istanbuljs/schema#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/istanbuljs/schema/issues"
         }
       ],
       "hashes": [
@@ -1365,8 +1775,6 @@
       "name": "@jridgewell/gen-mapping",
       "version": "0.3.13",
       "scope": "optional",
-      "author": "Justin Ridgewell",
-      "description": "Generate source maps",
       "purl": "pkg:npm/%40jridgewell/gen-mapping@0.3.13",
       "properties": [
         {
@@ -1382,18 +1790,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/jridgewell/sourcemaps.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/jridgewell/sourcemaps/issues"
         }
       ],
       "hashes": [
@@ -1416,8 +1812,6 @@
       "name": "@jridgewell/remapping",
       "version": "2.3.5",
       "scope": "optional",
-      "author": "Justin Ridgewell",
-      "description": "Remap sequential sourcemaps through transformations to point at the original source code",
       "purl": "pkg:npm/%40jridgewell/remapping@2.3.5",
       "properties": [
         {
@@ -1433,18 +1827,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@jridgewell/remapping/-/remapping-2.3.5.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/jridgewell/sourcemaps.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/jridgewell/sourcemaps/tree/main/packages/remapping"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/jridgewell/sourcemaps/issues"
         }
       ],
       "hashes": [
@@ -1467,8 +1849,6 @@
       "name": "@jridgewell/resolve-uri",
       "version": "3.1.3",
       "scope": "optional",
-      "author": "Justin Ridgewell",
-      "description": "Resolve a URI relative to an optional base URI",
       "purl": "pkg:npm/%40jridgewell/resolve-uri@3.1.3",
       "properties": [
         {
@@ -1484,18 +1864,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/jridgewell/resolve-uri.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/jridgewell/resolve-uri#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/jridgewell/resolve-uri/issues"
         }
       ],
       "hashes": [
@@ -1518,8 +1886,6 @@
       "name": "@jridgewell/sourcemap-codec",
       "version": "1.6.0",
       "scope": "optional",
-      "author": "Justin Ridgewell",
-      "description": "Encode/decode sourcemap mappings",
       "purl": "pkg:npm/%40jridgewell/sourcemap-codec@1.6.0",
       "properties": [
         {
@@ -1535,18 +1901,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/jridgewell/sourcemaps.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/jridgewell/sourcemaps/issues"
         }
       ],
       "hashes": [
@@ -1569,8 +1923,6 @@
       "name": "@jridgewell/trace-mapping",
       "version": "0.3.31",
       "scope": "optional",
-      "author": "Justin Ridgewell",
-      "description": "Trace the original position through a source map",
       "purl": "pkg:npm/%40jridgewell/trace-mapping@0.3.31",
       "properties": [
         {
@@ -1586,18 +1938,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/jridgewell/sourcemaps.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/jridgewell/sourcemaps/issues"
         }
       ],
       "hashes": [
@@ -1620,8 +1960,6 @@
       "name": "@playwright/test",
       "version": "1.66.1",
       "scope": "optional",
-      "author": "Microsoft Corporation",
-      "description": "A high-level API to automate web browsers",
       "purl": "pkg:npm/%40playwright/test@1.66.1",
       "properties": [
         {
@@ -1637,18 +1975,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@playwright/test/-/test-1.66.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/microsoft/playwright.git"
-        },
-        {
-          "type": "website",
-          "url": "https://playwright.dev"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/microsoft/playwright/issues"
         }
       ],
       "hashes": [
@@ -1671,7 +1997,6 @@
       "name": "@types/istanbul-lib-coverage",
       "version": "2.0.6",
       "scope": "optional",
-      "description": "TypeScript definitions for istanbul-lib-coverage",
       "purl": "pkg:npm/%40types/istanbul-lib-coverage@2.0.6",
       "properties": [
         {
@@ -1687,18 +2012,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@types/istanbul-lib-coverage/-/istanbul-lib-coverage-2.0.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/istanbul-lib-coverage"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues"
         }
       ],
       "hashes": [
@@ -1716,13 +2029,44 @@
       ]
     },
     {
+      "bom-ref": "@types/trusted-types@2.0.7",
+      "type": "library",
+      "name": "@types/trusted-types",
+      "version": "2.0.7",
+      "scope": "optional",
+      "purl": "pkg:npm/%40types/trusted-types@2.0.7",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/trusted-types"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "49c68f767d5d41cce06e5d101537933a65471542eddfde17260390368c95859eabdaf2e730b25f04f779dd2079d93ff71b7e95235fe0d8c65a5f47300ee5ec7f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "ansi-regex@6.6.0",
       "type": "library",
       "name": "ansi-regex",
       "version": "6.6.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Regular expression for matching ANSI escape codes",
       "purl": "pkg:npm/ansi-regex@6.6.0",
       "properties": [
         {
@@ -1738,18 +2082,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-6.6.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/chalk/ansi-regex.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/chalk/ansi-regex#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/chalk/ansi-regex/issues"
         }
       ],
       "hashes": [
@@ -1772,8 +2104,6 @@
       "name": "ansi-styles",
       "version": "6.2.3",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "ANSI escape codes for styling strings in the terminal",
       "purl": "pkg:npm/ansi-styles@6.2.3",
       "properties": [
         {
@@ -1789,18 +2119,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-6.2.3.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/chalk/ansi-styles.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/chalk/ansi-styles#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/chalk/ansi-styles/issues"
         }
       ],
       "hashes": [
@@ -1823,7 +2141,6 @@
       "name": "balanced-match",
       "version": "4.0.4",
       "scope": "optional",
-      "description": "Match balanced character pairs, like \"{\" and \"}\"",
       "purl": "pkg:npm/balanced-match@4.0.4",
       "properties": [
         {
@@ -1839,18 +2156,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/juliangruber/balanced-match.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/juliangruber/balanced-match#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/juliangruber/balanced-match/issues"
         }
       ],
       "hashes": [
@@ -1873,7 +2178,6 @@
       "name": "baseline-browser-mapping",
       "version": "2.11.46",
       "scope": "optional",
-      "description": "A library for obtaining browser versions with their maximum supported Baseline feature set and Widely Available status.",
       "purl": "pkg:npm/baseline-browser-mapping@2.11.46",
       "properties": [
         {
@@ -1889,18 +2193,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/baseline-browser-mapping/-/baseline-browser-mapping-2.11.46.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/web-platform-dx/baseline-browser-mapping.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/web-platform-dx/baseline-browser-mapping#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/web-platform-dx/baseline-browser-mapping/issues"
         }
       ],
       "hashes": [
@@ -1923,7 +2215,6 @@
       "name": "brace-expansion",
       "version": "5.1.6",
       "scope": "optional",
-      "description": "Brace expansion as known from sh/bash",
       "purl": "pkg:npm/brace-expansion@5.1.6",
       "properties": [
         {
@@ -1939,18 +2230,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/juliangruber/brace-expansion.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/juliangruber/brace-expansion#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/juliangruber/brace-expansion/issues"
         }
       ],
       "hashes": [
@@ -1973,8 +2252,6 @@
       "name": "browserslist",
       "version": "4.30.0",
       "scope": "optional",
-      "author": "Andrey Sitnik",
-      "description": "Share target browsers between different front-end tools, like Autoprefixer, Stylelint and babel-env-preset",
       "purl": "pkg:npm/browserslist@4.30.0",
       "properties": [
         {
@@ -1990,18 +2267,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/browserslist/-/browserslist-4.30.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/browserslist/browserslist.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/browserslist/browserslist#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/browserslist/browserslist/issues"
         }
       ],
       "hashes": [
@@ -2024,8 +2289,6 @@
       "name": "c8",
       "version": "12.0.0",
       "scope": "optional",
-      "author": "Ben Coe",
-      "description": "output coverage reports using Node.js' built in coverage",
       "purl": "pkg:npm/c8@12.0.0",
       "properties": [
         {
@@ -2041,18 +2304,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/c8/-/c8-12.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/bcoe/c8.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/bcoe/c8#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/bcoe/c8/issues"
         }
       ],
       "hashes": [
@@ -2075,8 +2326,6 @@
       "name": "caniuse-lite",
       "version": "1.0.30001835",
       "scope": "optional",
-      "author": "Ben Briggs",
-      "description": "A smaller version of caniuse-db, with only the essentials!",
       "purl": "pkg:npm/caniuse-lite@1.0.30001835",
       "properties": [
         {
@@ -2092,18 +2341,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001835.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/browserslist/caniuse-lite.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/browserslist/caniuse-lite#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/browserslist/caniuse-lite/issues"
         }
       ],
       "hashes": [
@@ -2126,8 +2363,6 @@
       "name": "cliui",
       "version": "9.0.1",
       "scope": "optional",
-      "author": "Ben Coe",
-      "description": "easily create complex multi-column command-line-interfaces",
       "purl": "pkg:npm/cliui@9.0.1",
       "properties": [
         {
@@ -2143,18 +2378,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/cliui/-/cliui-9.0.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/yargs/cliui.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/yargs/cliui#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/yargs/cliui/issues"
         }
       ],
       "hashes": [
@@ -2177,8 +2400,6 @@
       "name": "string-width",
       "version": "7.2.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Get the visual width of a string - the number of columns required to display it",
       "purl": "pkg:npm/string-width@7.2.0",
       "properties": [
         {
@@ -2194,18 +2415,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/string-width/-/string-width-7.2.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/string-width.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/string-width#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/string-width/issues"
         }
       ],
       "hashes": [
@@ -2228,8 +2437,6 @@
       "name": "convert-source-map",
       "version": "2.0.0",
       "scope": "optional",
-      "author": "Thorsten Lorenz",
-      "description": "Converts a source-map from/to  different formats and allows adding/changing properties.",
       "purl": "pkg:npm/convert-source-map@2.0.0",
       "properties": [
         {
@@ -2245,18 +2452,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/convert-source-map/-/convert-source-map-2.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/thlorenz/convert-source-map.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/thlorenz/convert-source-map"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/thlorenz/convert-source-map/issues"
         }
       ],
       "hashes": [
@@ -2279,8 +2474,6 @@
       "name": "cross-spawn",
       "version": "7.1.2",
       "scope": "optional",
-      "author": "André Cruz",
-      "description": "Cross platform child_process#spawn and child_process#spawnSync",
       "purl": "pkg:npm/cross-spawn@7.1.2",
       "properties": [
         {
@@ -2296,18 +2489,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/moxystudio/node-cross-spawn.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/moxystudio/node-cross-spawn"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/moxystudio/node-cross-spawn/issues"
         }
       ],
       "hashes": [
@@ -2330,8 +2511,6 @@
       "name": "debug",
       "version": "4.4.3",
       "scope": "optional",
-      "author": "Josh Junon",
-      "description": "Lightweight debugging utility for Node.js and the browser",
       "purl": "pkg:npm/debug@4.4.3",
       "properties": [
         {
@@ -2347,18 +2526,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/debug-js/debug.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/debug-js/debug#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/debug-js/debug/issues"
         }
       ],
       "hashes": [
@@ -2381,8 +2548,6 @@
       "name": "detect-libc",
       "version": "2.1.2",
       "scope": "required",
-      "author": "Lovell Fuller",
-      "description": "Node.js module to detect the C standard library (libc) implementation family and version",
       "purl": "pkg:npm/detect-libc@2.1.2",
       "properties": [
         {
@@ -2394,18 +2559,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/lovell/detect-libc.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/detect-libc#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lovell/detect-libc/issues"
         }
       ],
       "hashes": [
@@ -2428,8 +2581,6 @@
       "name": "disposable-email-domain",
       "version": "1.0.92",
       "scope": "required",
-      "author": "Mehrdad TAT",
-      "description": "Aggregated, deduped, normalized list of disposable / temporary email domains, with an isDisposable() helper. Auto-refreshed daily.",
       "purl": "pkg:npm/disposable-email-domain@1.0.92",
       "properties": [
         {
@@ -2441,18 +2592,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/disposable-email-domain/-/disposable-email-domain-1.0.92.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/mehrtat/disposable-email-domain.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/mehrtat/disposable-email-domain#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/mehrtat/disposable-email-domain/issues"
         }
       ],
       "hashes": [
@@ -2470,13 +2609,42 @@
       ]
     },
     {
+      "bom-ref": "dompurify@3.5.2",
+      "type": "library",
+      "name": "dompurify",
+      "version": "3.5.2",
+      "scope": "required",
+      "purl": "pkg:npm/dompurify@3.5.2",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/dompurify"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.2.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "46fac9b82ebabeb8688fea97eca24233c6f8f37d566246afd0d6a4459867013dbcdc22016137e5f3bc0092a3baafd38f2890e868d70c7b13504480d6f786b33a"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "(MPL-2.0 OR Apache-2.0)"
+        }
+      ]
+    },
+    {
       "bom-ref": "electron-to-chromium@1.5.514",
       "type": "library",
       "name": "electron-to-chromium",
       "version": "1.5.514",
       "scope": "optional",
-      "author": "Kilian Valkhof",
-      "description": "Provides a list of electron-to-chromium version mappings",
       "purl": "pkg:npm/electron-to-chromium@1.5.514",
       "properties": [
         {
@@ -2492,18 +2660,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/electron-to-chromium/-/electron-to-chromium-1.5.514.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/Kilian/electron-to-chromium.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/Kilian/electron-to-chromium#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/Kilian/electron-to-chromium/issues"
         }
       ],
       "hashes": [
@@ -2526,8 +2682,6 @@
       "name": "emoji-regex",
       "version": "10.6.0",
       "scope": "optional",
-      "author": "Mathias Bynens",
-      "description": "A regular expression to match all Emoji-only symbols as per the Unicode Standard.",
       "purl": "pkg:npm/emoji-regex@10.6.0",
       "properties": [
         {
@@ -2543,18 +2697,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-10.6.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/mathiasbynens/emoji-regex.git"
-        },
-        {
-          "type": "website",
-          "url": "https://mths.be/emoji-regex"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/mathiasbynens/emoji-regex/issues"
         }
       ],
       "hashes": [
@@ -2577,8 +2719,6 @@
       "name": "escalade",
       "version": "3.2.0",
       "scope": "optional",
-      "author": "Luke Edwards",
-      "description": "A tiny (183B to 210B) and fast utility to ascend parent directories",
       "purl": "pkg:npm/escalade@3.2.0",
       "properties": [
         {
@@ -2594,18 +2734,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/escalade/-/escalade-3.2.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/lukeed/escalade.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/lukeed/escalade#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lukeed/escalade/issues"
         }
       ],
       "hashes": [
@@ -2628,8 +2756,6 @@
       "name": "find-up",
       "version": "5.0.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Find a file or directory by walking up parent directories",
       "purl": "pkg:npm/find-up@5.0.0",
       "properties": [
         {
@@ -2645,18 +2771,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/find-up/-/find-up-5.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/find-up.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/find-up#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/find-up/issues"
         }
       ],
       "hashes": [
@@ -2679,8 +2793,6 @@
       "name": "foreground-child",
       "version": "3.3.1",
       "scope": "optional",
-      "author": "Isaac Z. Schlueter",
-      "description": "Run a child as if it's the foreground process. Give it stdio. Exit when it exits.",
       "purl": "pkg:npm/foreground-child@3.3.1",
       "properties": [
         {
@@ -2696,18 +2808,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/foreground-child/-/foreground-child-3.3.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/tapjs/foreground-child.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/tapjs/foreground-child#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/tapjs/foreground-child/issues"
         }
       ],
       "hashes": [
@@ -2730,8 +2830,6 @@
       "name": "gensync",
       "version": "1.0.0-beta.2",
       "scope": "optional",
-      "author": "Logan Smyth",
-      "description": "Allows users to use generators in order to write common functions that can be both sync or async.",
       "purl": "pkg:npm/gensync@1.0.0-beta.2",
       "properties": [
         {
@@ -2747,18 +2845,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/gensync/-/gensync-1.0.0-beta.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/loganfsmyth/gensync.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/loganfsmyth/gensync"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/loganfsmyth/gensync/issues"
         }
       ],
       "hashes": [
@@ -2781,7 +2867,6 @@
       "name": "get-caller-file",
       "version": "2.0.5",
       "scope": "optional",
-      "author": "Stefan Penner",
       "purl": "pkg:npm/get-caller-file@2.0.5",
       "properties": [
         {
@@ -2797,18 +2882,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/stefanpenner/get-caller-file.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/stefanpenner/get-caller-file#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/stefanpenner/get-caller-file/issues"
         }
       ],
       "hashes": [
@@ -2831,8 +2904,6 @@
       "name": "get-east-asian-width",
       "version": "1.7.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Determine the East Asian Width of a Unicode character",
       "purl": "pkg:npm/get-east-asian-width@1.7.0",
       "properties": [
         {
@@ -2848,18 +2919,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/get-east-asian-width/-/get-east-asian-width-1.7.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/get-east-asian-width.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/get-east-asian-width#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/get-east-asian-width/issues"
         }
       ],
       "hashes": [
@@ -2882,8 +2941,6 @@
       "name": "glob",
       "version": "15.0.10",
       "scope": "optional",
-      "author": "Isaac Z. Schlueter",
-      "description": "the correct fast glob implementation in JavaScript",
       "purl": "pkg:npm/glob@15.0.10",
       "properties": [
         {
@@ -2899,18 +2956,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/glob/-/glob-15.0.10.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/isaacs/node-glob.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/node-glob#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/node-glob/issues"
         }
       ],
       "hashes": [
@@ -2933,8 +2978,6 @@
       "name": "has-flag",
       "version": "4.0.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Check if argv has a specific flag",
       "purl": "pkg:npm/has-flag@4.0.0",
       "properties": [
         {
@@ -2950,18 +2993,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/has-flag/-/has-flag-4.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/has-flag.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/has-flag#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/has-flag/issues"
         }
       ],
       "hashes": [
@@ -2984,8 +3015,6 @@
       "name": "html-escaper",
       "version": "2.0.2",
       "scope": "optional",
-      "author": "Andrea Giammarchi",
-      "description": "fast and safe way to escape and unescape &<>'\" chars",
       "purl": "pkg:npm/html-escaper@2.0.2",
       "properties": [
         {
@@ -3001,18 +3030,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/html-escaper/-/html-escaper-2.0.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/WebReflection/html-escaper.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/WebReflection/html-escaper"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/WebReflection/html-escaper/issues"
         }
       ],
       "hashes": [
@@ -3035,8 +3052,6 @@
       "name": "isexe",
       "version": "2.0.0",
       "scope": "optional",
-      "author": "Isaac Z. Schlueter",
-      "description": "Minimal module to check if a file is executable.",
       "purl": "pkg:npm/isexe@2.0.0",
       "properties": [
         {
@@ -3052,18 +3067,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/isaacs/isexe.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/isexe#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/isexe/issues"
         }
       ],
       "hashes": [
@@ -3086,8 +3089,6 @@
       "name": "istanbul-lib-coverage",
       "version": "3.2.2",
       "scope": "optional",
-      "author": "Krishnan Anantheswaran",
-      "description": "Data library for istanbul coverage objects",
       "purl": "pkg:npm/istanbul-lib-coverage@3.2.2",
       "properties": [
         {
@@ -3103,18 +3104,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/istanbul-lib-coverage/-/istanbul-lib-coverage-3.2.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/istanbuljs/istanbuljs.git"
-        },
-        {
-          "type": "website",
-          "url": "https://istanbul.js.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/istanbuljs/istanbuljs/issues"
         }
       ],
       "hashes": [
@@ -3137,8 +3126,6 @@
       "name": "istanbul-lib-instrument",
       "version": "6.0.3",
       "scope": "optional",
-      "author": "Krishnan Anantheswaran",
-      "description": "Core istanbul API for JS code coverage",
       "purl": "pkg:npm/istanbul-lib-instrument@6.0.3",
       "properties": [
         {
@@ -3154,18 +3141,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/istanbul-lib-instrument/-/istanbul-lib-instrument-6.0.3.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/istanbuljs/istanbuljs.git"
-        },
-        {
-          "type": "website",
-          "url": "https://istanbul.js.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/istanbuljs/istanbuljs/issues"
         }
       ],
       "hashes": [
@@ -3188,8 +3163,6 @@
       "name": "istanbul-lib-report",
       "version": "3.0.1",
       "scope": "optional",
-      "author": "Krishnan Anantheswaran",
-      "description": "Base reporting library for istanbul",
       "purl": "pkg:npm/istanbul-lib-report@3.0.1",
       "properties": [
         {
@@ -3205,18 +3178,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/istanbul-lib-report/-/istanbul-lib-report-3.0.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/istanbuljs/istanbuljs.git"
-        },
-        {
-          "type": "website",
-          "url": "https://istanbul.js.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/istanbuljs/istanbuljs/issues"
         }
       ],
       "hashes": [
@@ -3239,8 +3200,6 @@
       "name": "istanbul-reports",
       "version": "3.2.0",
       "scope": "optional",
-      "author": "Krishnan Anantheswaran",
-      "description": "istanbul reports",
       "purl": "pkg:npm/istanbul-reports@3.2.0",
       "properties": [
         {
@@ -3256,18 +3215,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/istanbul-reports/-/istanbul-reports-3.2.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/istanbuljs/istanbuljs.git"
-        },
-        {
-          "type": "website",
-          "url": "https://istanbul.js.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/istanbuljs/istanbuljs/issues"
         }
       ],
       "hashes": [
@@ -3290,8 +3237,6 @@
       "name": "js-tokens",
       "version": "4.0.0",
       "scope": "optional",
-      "author": "Simon Lydell",
-      "description": "A regex that tokenizes JavaScript.",
       "purl": "pkg:npm/js-tokens@4.0.0",
       "properties": [
         {
@@ -3307,18 +3252,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/lydell/js-tokens.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/lydell/js-tokens#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lydell/js-tokens/issues"
         }
       ],
       "hashes": [
@@ -3341,8 +3274,6 @@
       "name": "jsesc",
       "version": "3.1.0",
       "scope": "optional",
-      "author": "Mathias Bynens",
-      "description": "Given some data, jsesc returns the shortest possible stringified & ASCII-safe representation of that data.",
       "purl": "pkg:npm/jsesc@3.1.0",
       "properties": [
         {
@@ -3358,18 +3289,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/jsesc/-/jsesc-3.1.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/mathiasbynens/jsesc.git"
-        },
-        {
-          "type": "website",
-          "url": "https://mths.be/jsesc"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/mathiasbynens/jsesc/issues"
         }
       ],
       "hashes": [
@@ -3392,8 +3311,6 @@
       "name": "json5",
       "version": "2.2.3",
       "scope": "optional",
-      "author": "Aseem Kishore",
-      "description": "JSON for Humans",
       "purl": "pkg:npm/json5@2.2.3",
       "properties": [
         {
@@ -3409,18 +3326,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/json5/-/json5-2.2.3.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/json5/json5.git"
-        },
-        {
-          "type": "website",
-          "url": "http://json5.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/json5/json5/issues"
         }
       ],
       "hashes": [
@@ -3443,8 +3348,6 @@
       "name": "locate-path",
       "version": "6.0.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Get the first path that exists on disk of multiple paths",
       "purl": "pkg:npm/locate-path@6.0.0",
       "properties": [
         {
@@ -3460,18 +3363,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/locate-path/-/locate-path-6.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/locate-path.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/locate-path#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/locate-path/issues"
         }
       ],
       "hashes": [
@@ -3494,8 +3385,6 @@
       "name": "make-dir",
       "version": "4.0.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Make a directory and its parents if needed - Think `mkdir -p`",
       "purl": "pkg:npm/make-dir@4.0.0",
       "properties": [
         {
@@ -3511,18 +3400,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/make-dir/-/make-dir-4.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/make-dir.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/make-dir#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/make-dir/issues"
         }
       ],
       "hashes": [
@@ -3545,8 +3422,6 @@
       "name": "minimatch",
       "version": "11.0.22",
       "scope": "optional",
-      "author": "Isaac Z. Schlueter",
-      "description": "a glob matcher in javascript",
       "purl": "pkg:npm/minimatch@11.0.22",
       "properties": [
         {
@@ -3562,18 +3437,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.22.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/isaacs/minimatch.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/minimatch#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/minimatch/issues"
         }
       ],
       "hashes": [
@@ -3596,7 +3459,6 @@
       "name": "ms",
       "version": "2.1.3",
       "scope": "optional",
-      "description": "Tiny millisecond conversion utility",
       "purl": "pkg:npm/ms@2.1.3",
       "properties": [
         {
@@ -3612,18 +3474,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/vercel/ms.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/vercel/ms#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/vercel/ms/issues"
         }
       ],
       "hashes": [
@@ -3646,8 +3496,6 @@
       "name": "node-releases",
       "version": "2.0.70",
       "scope": "optional",
-      "author": "Sergey Rubanov",
-      "description": "Node.js releases data",
       "purl": "pkg:npm/node-releases@2.0.70",
       "properties": [
         {
@@ -3663,18 +3511,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/node-releases/-/node-releases-2.0.70.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/chicoxyzzy/node-releases.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/chicoxyzzy/node-releases#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/chicoxyzzy/node-releases/issues"
         }
       ],
       "hashes": [
@@ -3697,8 +3533,6 @@
       "name": "p-limit",
       "version": "3.1.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Run multiple promise-returning & async functions with limited concurrency",
       "purl": "pkg:npm/p-limit@3.1.0",
       "properties": [
         {
@@ -3714,18 +3548,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/p-limit/-/p-limit-3.1.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/p-limit.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/p-limit#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/p-limit/issues"
         }
       ],
       "hashes": [
@@ -3748,8 +3570,6 @@
       "name": "p-locate",
       "version": "5.0.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Get the first fulfilled promise that satisfies the provided testing function",
       "purl": "pkg:npm/p-locate@5.0.0",
       "properties": [
         {
@@ -3765,18 +3585,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/p-locate/-/p-locate-5.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/p-locate.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/p-locate#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/p-locate/issues"
         }
       ],
       "hashes": [
@@ -3799,8 +3607,6 @@
       "name": "path-exists",
       "version": "4.0.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Check if a path exists",
       "purl": "pkg:npm/path-exists@4.0.0",
       "properties": [
         {
@@ -3816,18 +3622,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/path-exists/-/path-exists-4.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/path-exists.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/path-exists#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/path-exists/issues"
         }
       ],
       "hashes": [
@@ -3850,8 +3644,6 @@
       "name": "path-key",
       "version": "3.1.1",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Get the PATH environment variable key cross-platform",
       "purl": "pkg:npm/path-key@3.1.1",
       "properties": [
         {
@@ -3867,18 +3659,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/path-key.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/path-key#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/path-key/issues"
         }
       ],
       "hashes": [
@@ -3901,8 +3681,6 @@
       "name": "path-scurry",
       "version": "4.1.5",
       "scope": "optional",
-      "author": "Isaac Z. Schlueter",
-      "description": "walk paths fast and efficiently",
       "purl": "pkg:npm/path-scurry@4.1.5",
       "properties": [
         {
@@ -3918,18 +3696,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.5.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/isaacs/path-scurry.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/path-scurry#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/path-scurry/issues"
         }
       ],
       "hashes": [
@@ -3952,8 +3718,6 @@
       "name": "picocolors",
       "version": "1.1.1",
       "scope": "optional",
-      "author": "Alexey Raspopov",
-      "description": "The tiniest and the fastest library for terminal output formatting with ANSI colors",
       "purl": "pkg:npm/picocolors@1.1.1",
       "properties": [
         {
@@ -3969,18 +3733,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/alexeyraspopov/picocolors.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/alexeyraspopov/picocolors#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/alexeyraspopov/picocolors/issues"
         }
       ],
       "hashes": [
@@ -4003,8 +3755,6 @@
       "name": "playwright",
       "version": "1.66.1",
       "scope": "optional",
-      "author": "Microsoft Corporation",
-      "description": "A high-level API to automate web browsers",
       "purl": "pkg:npm/playwright@1.66.1",
       "properties": [
         {
@@ -4020,18 +3770,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/playwright/-/playwright-1.66.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/microsoft/playwright.git"
-        },
-        {
-          "type": "website",
-          "url": "https://playwright.dev"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/microsoft/playwright/issues"
         }
       ],
       "hashes": [
@@ -4054,8 +3792,6 @@
       "name": "playwright-core",
       "version": "1.66.1",
       "scope": "optional",
-      "author": "Microsoft Corporation",
-      "description": "A high-level API to automate web browsers",
       "purl": "pkg:npm/playwright-core@1.66.1",
       "properties": [
         {
@@ -4071,18 +3807,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/microsoft/playwright.git"
-        },
-        {
-          "type": "website",
-          "url": "https://playwright.dev"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/microsoft/playwright/issues"
         }
       ],
       "hashes": [
@@ -4105,8 +3829,6 @@
       "name": "semver",
       "version": "7.8.6",
       "scope": "required",
-      "author": "GitHub Inc.",
-      "description": "The semantic version parser used by npm.",
       "purl": "pkg:npm/semver@7.8.6",
       "properties": [
         {
@@ -4118,18 +3840,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/npm/node-semver.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/npm/node-semver#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/npm/node-semver/issues"
         }
       ],
       "hashes": [
@@ -4152,8 +3862,6 @@
       "name": "sharp",
       "version": "0.35.6",
       "scope": "required",
-      "author": "Lovell Fuller",
-      "description": "High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images",
       "purl": "pkg:npm/sharp@0.35.6",
       "properties": [
         {
@@ -4165,18 +3873,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/lovell/sharp.git"
-        },
-        {
-          "type": "website",
-          "url": "https://sharp.pixelplumbing.com"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lovell/sharp/issues"
         }
       ],
       "hashes": [
@@ -4199,8 +3895,6 @@
       "name": "shebang-command",
       "version": "2.0.0",
       "scope": "optional",
-      "author": "Kevin Mårtensson",
-      "description": "Get the command from a shebang",
       "purl": "pkg:npm/shebang-command@2.0.0",
       "properties": [
         {
@@ -4216,18 +3910,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/kevva/shebang-command.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/kevva/shebang-command#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/kevva/shebang-command/issues"
         }
       ],
       "hashes": [
@@ -4250,8 +3932,6 @@
       "name": "shebang-regex",
       "version": "3.0.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Regular expression for matching a shebang line",
       "purl": "pkg:npm/shebang-regex@3.0.0",
       "properties": [
         {
@@ -4267,18 +3947,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/shebang-regex.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/shebang-regex#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/shebang-regex/issues"
         }
       ],
       "hashes": [
@@ -4301,8 +3969,6 @@
       "name": "signal-exit",
       "version": "4.1.0",
       "scope": "optional",
-      "author": "Ben Coe",
-      "description": "when you want to fire an event no matter how a process exits.",
       "purl": "pkg:npm/signal-exit@4.1.0",
       "properties": [
         {
@@ -4318,18 +3984,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/signal-exit/-/signal-exit-4.1.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/tapjs/signal-exit.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/tapjs/signal-exit#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/tapjs/signal-exit/issues"
         }
       ],
       "hashes": [
@@ -4352,8 +4006,6 @@
       "name": "string-width",
       "version": "8.3.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Get the visual width of a string - the number of columns required to display it",
       "purl": "pkg:npm/string-width@8.3.0",
       "properties": [
         {
@@ -4369,18 +4021,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/string-width/-/string-width-8.3.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/string-width.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/string-width#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/string-width/issues"
         }
       ],
       "hashes": [
@@ -4403,8 +4043,6 @@
       "name": "strip-ansi",
       "version": "7.2.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Strip ANSI escape codes from a string",
       "purl": "pkg:npm/strip-ansi@7.2.0",
       "properties": [
         {
@@ -4420,18 +4058,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-7.2.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/chalk/strip-ansi.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/chalk/strip-ansi#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/chalk/strip-ansi/issues"
         }
       ],
       "hashes": [
@@ -4454,8 +4080,6 @@
       "name": "supports-color",
       "version": "7.2.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Detect whether a terminal supports color",
       "purl": "pkg:npm/supports-color@7.2.0",
       "properties": [
         {
@@ -4471,18 +4095,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/supports-color/-/supports-color-7.2.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/chalk/supports-color.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/chalk/supports-color#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/chalk/supports-color/issues"
         }
       ],
       "hashes": [
@@ -4505,8 +4117,6 @@
       "name": "test-exclude",
       "version": "8.0.0",
       "scope": "optional",
-      "author": "Ben Coe",
-      "description": "test for inclusion or exclusion of paths using globs",
       "purl": "pkg:npm/test-exclude@8.0.0",
       "properties": [
         {
@@ -4522,18 +4132,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/test-exclude/-/test-exclude-8.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/istanbuljs/test-exclude.git"
-        },
-        {
-          "type": "website",
-          "url": "https://istanbul.js.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/istanbuljs/test-exclude/issues"
         }
       ],
       "hashes": [
@@ -4556,8 +4154,6 @@
       "name": "three",
       "version": "0.188.0",
       "scope": "required",
-      "author": "mrdoob",
-      "description": "JavaScript 3D library",
       "purl": "pkg:npm/three@0.188.0",
       "properties": [
         {
@@ -4569,18 +4165,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/three/-/three-0.188.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/mrdoob/three.js.git"
-        },
-        {
-          "type": "website",
-          "url": "https://threejs.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/mrdoob/three.js/issues"
         }
       ],
       "hashes": [
@@ -4603,39 +4187,17 @@
       "name": "tslib",
       "version": "2.9.1",
       "scope": "optional",
-      "author": "Microsoft Corp.",
-      "description": "Runtime library for TypeScript helper functions",
       "purl": "pkg:npm/tslib@2.9.1",
       "properties": [
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/tslib"
-        },
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:extraneous",
-          "value": "true"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/Microsoft/tslib.git"
-        },
-        {
-          "type": "website",
-          "url": "https://www.typescriptlang.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/Microsoft/TypeScript/issues"
         }
       ],
       "hashes": [
@@ -4658,8 +4220,6 @@
       "name": "update-browserslist-db",
       "version": "1.4.0",
       "scope": "optional",
-      "author": "Andrey Sitnik",
-      "description": "CLI tool to update caniuse-lite to refresh target browsers from Browserslist config",
       "purl": "pkg:npm/update-browserslist-db@1.4.0",
       "properties": [
         {
@@ -4675,18 +4235,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/update-browserslist-db/-/update-browserslist-db-1.4.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/browserslist/update-db.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/browserslist/update-db#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/browserslist/update-db/issues"
         }
       ],
       "hashes": [
@@ -4709,8 +4257,6 @@
       "name": "v8-to-istanbul",
       "version": "9.3.0",
       "scope": "optional",
-      "author": "Ben Coe",
-      "description": "convert from v8 coverage format to istanbul's format",
       "purl": "pkg:npm/v8-to-istanbul@9.3.0",
       "properties": [
         {
@@ -4726,18 +4272,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/v8-to-istanbul/-/v8-to-istanbul-9.3.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/istanbuljs/v8-to-istanbul.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/istanbuljs/v8-to-istanbul#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/istanbuljs/v8-to-istanbul/issues"
         }
       ],
       "hashes": [
@@ -4760,8 +4294,6 @@
       "name": "which",
       "version": "2.0.2",
       "scope": "optional",
-      "author": "Isaac Z. Schlueter",
-      "description": "Like which(1) unix command. Find the first instance of an executable in the PATH.",
       "purl": "pkg:npm/which@2.0.2",
       "properties": [
         {
@@ -4777,18 +4309,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/which/-/which-2.0.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/isaacs/node-which.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/node-which#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/node-which/issues"
         }
       ],
       "hashes": [
@@ -4811,8 +4331,6 @@
       "name": "wrap-ansi",
       "version": "9.0.2",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Wordwrap a string with ANSI escape codes",
       "purl": "pkg:npm/wrap-ansi@9.0.2",
       "properties": [
         {
@@ -4828,18 +4346,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-9.0.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/chalk/wrap-ansi.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/chalk/wrap-ansi#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/chalk/wrap-ansi/issues"
         }
       ],
       "hashes": [
@@ -4862,8 +4368,6 @@
       "name": "string-width",
       "version": "7.2.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Get the visual width of a string - the number of columns required to display it",
       "purl": "pkg:npm/string-width@7.2.0",
       "properties": [
         {
@@ -4879,18 +4383,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/string-width/-/string-width-7.2.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/string-width.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/string-width#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/string-width/issues"
         }
       ],
       "hashes": [
@@ -4913,8 +4405,6 @@
       "name": "y18n",
       "version": "5.0.8",
       "scope": "optional",
-      "author": "Ben Coe",
-      "description": "the bare-bones internationalization library used by yargs",
       "purl": "pkg:npm/y18n@5.0.8",
       "properties": [
         {
@@ -4930,18 +4420,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/yargs/y18n.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/yargs/y18n"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/yargs/y18n/issues"
         }
       ],
       "hashes": [
@@ -4964,8 +4442,6 @@
       "name": "yallist",
       "version": "3.1.1",
       "scope": "optional",
-      "author": "Isaac Z. Schlueter",
-      "description": "Yet Another Linked List",
       "purl": "pkg:npm/yallist@3.1.1",
       "properties": [
         {
@@ -4981,18 +4457,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/yallist/-/yallist-3.1.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/isaacs/yallist.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/isaacs/yallist#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/isaacs/yallist/issues"
         }
       ],
       "hashes": [
@@ -5015,7 +4479,6 @@
       "name": "yargs",
       "version": "18.2.1",
       "scope": "optional",
-      "description": "yargs the modern, pirate-themed, successor to optimist.",
       "purl": "pkg:npm/yargs@18.2.1",
       "properties": [
         {
@@ -5031,18 +4494,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/yargs/-/yargs-18.2.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/yargs/yargs.git"
-        },
-        {
-          "type": "website",
-          "url": "https://yargs.js.org/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/yargs/yargs/issues"
         }
       ],
       "hashes": [
@@ -5065,8 +4516,6 @@
       "name": "yargs-parser",
       "version": "21.1.1",
       "scope": "optional",
-      "author": "Ben Coe",
-      "description": "the mighty option parser used by yargs",
       "purl": "pkg:npm/yargs-parser@21.1.1",
       "properties": [
         {
@@ -5082,18 +4531,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/yargs-parser/-/yargs-parser-21.1.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/yargs/yargs-parser.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/yargs/yargs-parser#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/yargs/yargs-parser/issues"
         }
       ],
       "hashes": [
@@ -5116,8 +4553,6 @@
       "name": "yargs-parser",
       "version": "22.0.1",
       "scope": "optional",
-      "author": "Ben Coe",
-      "description": "the mighty option parser used by yargs",
       "purl": "pkg:npm/yargs-parser@22.0.1",
       "properties": [
         {
@@ -5133,18 +4568,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/yargs-parser/-/yargs-parser-22.0.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/yargs/yargs-parser.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/yargs/yargs-parser#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/yargs/yargs-parser/issues"
         }
       ],
       "hashes": [
@@ -5167,8 +4590,6 @@
       "name": "yocto-queue",
       "version": "0.1.0",
       "scope": "optional",
-      "author": "Sindre Sorhus",
-      "description": "Tiny queue data structure",
       "purl": "pkg:npm/yocto-queue@0.1.0",
       "properties": [
         {
@@ -5184,18 +4605,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/yocto-queue/-/yocto-queue-0.1.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/sindresorhus/yocto-queue.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/sindresorhus/yocto-queue#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/sindresorhus/yocto-queue/issues"
         }
       ],
       "hashes": [
@@ -5218,12 +4627,13 @@
       "ref": "cartfletch@1.0.0",
       "dependsOn": [
         "disposable-email-domain@1.0.92",
+        "dompurify@3.5.2",
         "sharp@0.35.6",
         "three@0.188.0",
         "@playwright/test@1.66.1",
         "c8@12.0.0",
-        "istanbul-lib-instrument@6.0.3",
         "istanbul-lib-coverage@3.2.2",
+        "istanbul-lib-instrument@6.0.3",
         "istanbul-lib-report@3.0.1",
         "istanbul-reports@3.2.0"
       ]
@@ -5381,10 +4791,130 @@
       "dependsOn": []
     },
     {
+      "ref": "@img/sharp-darwin-arm64@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-darwin-arm64@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-darwin-x64@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-darwin-x64@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-freebsd-wasm32@0.35.6",
+      "dependsOn": [
+        "@img/sharp-wasm32@0.35.6"
+      ]
+    },
+    {
+      "ref": "@img/sharp-libvips-darwin-arm64@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-darwin-x64@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-linux-arm@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-linux-arm64@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-linux-ppc64@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-linux-riscv64@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-linux-s390x@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-linux-x64@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-linuxmusl-arm64@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-libvips-linuxmusl-x64@1.3.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-linux-arm@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-linux-arm@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-linux-arm64@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-linux-arm64@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-linux-ppc64@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-linux-ppc64@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-linux-riscv64@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-linux-riscv64@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-linux-s390x@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-linux-s390x@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-linux-x64@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-linux-x64@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-linuxmusl-arm64@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-linuxmusl-arm64@1.3.5"
+      ]
+    },
+    {
+      "ref": "@img/sharp-linuxmusl-x64@0.35.6",
+      "dependsOn": [
+        "@img/sharp-libvips-linuxmusl-x64@1.3.5"
+      ]
+    },
+    {
       "ref": "@img/sharp-wasm32@0.35.6",
       "dependsOn": [
         "@emnapi/runtime@1.11.3"
       ]
+    },
+    {
+      "ref": "@img/sharp-webcontainers-wasm32@0.35.6",
+      "dependsOn": [
+        "@img/sharp-wasm32@0.35.6"
+      ]
+    },
+    {
+      "ref": "@img/sharp-win32-arm64@0.35.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "@img/sharp-win32-ia32@0.35.6",
+      "dependsOn": []
     },
     {
       "ref": "@img/sharp-win32-x64@0.35.6",
@@ -5435,6 +4965,10 @@
     },
     {
       "ref": "@types/istanbul-lib-coverage@2.0.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "@types/trusted-types@2.0.7",
       "dependsOn": []
     },
     {
@@ -5530,6 +5064,12 @@
     {
       "ref": "disposable-email-domain@1.0.92",
       "dependsOn": []
+    },
+    {
+      "ref": "dompurify@3.5.2",
+      "dependsOn": [
+        "@types/trusted-types@2.0.7"
+      ]
     },
     {
       "ref": "electron-to-chromium@1.5.514",
@@ -5704,6 +5244,30 @@
         "@img/colour@1.1.0",
         "detect-libc@2.1.2",
         "semver@7.8.6",
+        "@img/sharp-darwin-arm64@0.35.6",
+        "@img/sharp-darwin-x64@0.35.6",
+        "@img/sharp-freebsd-wasm32@0.35.6",
+        "@img/sharp-libvips-darwin-arm64@1.3.5",
+        "@img/sharp-libvips-darwin-x64@1.3.5",
+        "@img/sharp-libvips-linux-arm@1.3.5",
+        "@img/sharp-libvips-linux-arm64@1.3.5",
+        "@img/sharp-libvips-linux-ppc64@1.3.5",
+        "@img/sharp-libvips-linux-riscv64@1.3.5",
+        "@img/sharp-libvips-linux-s390x@1.3.5",
+        "@img/sharp-libvips-linux-x64@1.3.5",
+        "@img/sharp-libvips-linuxmusl-arm64@1.3.5",
+        "@img/sharp-libvips-linuxmusl-x64@1.3.5",
+        "@img/sharp-linux-arm@0.35.6",
+        "@img/sharp-linux-arm64@0.35.6",
+        "@img/sharp-linux-ppc64@0.35.6",
+        "@img/sharp-linux-riscv64@0.35.6",
+        "@img/sharp-linux-s390x@0.35.6",
+        "@img/sharp-linux-x64@0.35.6",
+        "@img/sharp-linuxmusl-arm64@0.35.6",
+        "@img/sharp-linuxmusl-x64@0.35.6",
+        "@img/sharp-webcontainers-wasm32@0.35.6",
+        "@img/sharp-win32-arm64@0.35.6",
+        "@img/sharp-win32-ia32@0.35.6",
         "@img/sharp-win32-x64@0.35.6"
       ]
     },
