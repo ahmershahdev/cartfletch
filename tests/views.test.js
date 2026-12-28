@@ -91,6 +91,10 @@ test('all public and private HTML routes, query canonicalization, variants, revi
     const detail = render('/product/studio-headphones');
     assert.match(detail.html, /Synthetic review/);
     assert.match(detail.html, /aggregateRating/);
+    store.run('UPDATE reviews SET is_demo=1 WHERE user_id=?','test-reviewer');
+    const demo=render('/product/studio-headphones');
+    assert.match(demo.html,/Sample review/);
+    assert.doesNotMatch(demo.html,/aggregateRating/);
   } finally {
     store.db.close();
   }

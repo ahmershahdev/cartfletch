@@ -2666,11 +2666,14 @@ html { scroll-padding-top:77px }
 .header-row.section { display:flex; height:76px; flex-wrap:nowrap; gap:clamp(6px,2vw,36px) }
 .header-actions { margin-left:auto; flex-shrink:0 }
 .wordmark span {
-  background:linear-gradient(108deg,var(--ink),#2575bb,#7352b0,#007673,var(--ink)) 0 50% / 280% 100%;
-  background-clip:text; color:transparent; padding:4px 2px; animation:current 16s ease-in-out infinite alternate;
+  color:var(--ink); padding:4px 2px; letter-spacing:-.055em;
 }
-[data-theme=dark] .wordmark span,.site-footer .wordmark span { background-image:linear-gradient(105deg,#ecf7ff,#87d9ff,#ddb9ff,#91f3db,#ecf7ff) }
-@keyframes current { to { background-position:100% 50% } }
+@supports (background-clip:text) {
+  .wordmark span {
+    background:linear-gradient(105deg,var(--ink) 20%,color-mix(in srgb,var(--brand) 68%,var(--ink)));
+    background-clip:text; color:transparent;
+  }
+}
 .browse,.browse summary,.directory a,#appearance { display:flex; align-items:center }
 .browse { gap:clamp(16px,2.2vw,40px); white-space:nowrap; font-size:14px; font-weight:600 }
 .browse summary { gap:4px; cursor:pointer; list-style:none; min-height:42px }
@@ -2686,7 +2689,7 @@ html { scroll-padding-top:77px }
 .directory a { gap:14px; padding:13px; transition:background .2s; border-radius:12px }
 .directory img { width:52px; height:52px; flex:none; border-radius:9px; object-fit:cover; transition:transform .34s }
 .directory a:is(:hover,:focus-visible) { background:var(--hero); color:var(--ink) }
-.directory a:hover img { transform:rotate(-6deg) scale(1.08) }
+ .directory a:hover img { transform:scale(1.035) }
 #appearance {
   width:42px;
   height:42px;
@@ -2710,7 +2713,7 @@ html { scroll-padding-top:77px }
   animation:none;
   mix-blend-mode:normal;
 }
-::view-transition-new(root) { animation:eclipse .52s cubic-bezier(.3,.05,.15,1) both }
+html.theme-change::view-transition-new(root) { animation:eclipse .52s cubic-bezier(.3,.05,.15,1) both }
 @keyframes eclipse {
   from { clip-path:circle(0 at var(--sun-x) var(--sun-y)) }
   to { clip-path:circle(145vmax at var(--sun-x) var(--sun-y)) }
@@ -2820,20 +2823,6 @@ html { scroll-padding-top:77px }
 [data-tone="3"] { --finish:#16765d }
 [data-tone="4"] { --finish:#cdad81 }
 [data-tone="5"] { --finish:#273548 }
-.advance {
-  position:absolute;
-  bottom:2%;
-  display:grid;
-  place-items:center;
-  width:44px;
-  height:44px;
-  border:1px solid currentColor;
-  border-radius:50%;
-  color:inherit;
-  z-index:2;
-}
-.advance svg { rotate:90deg; transition:translate .3s }
-.advance:hover svg { translate:0 3px }
 .scene { display:grid; grid-template-columns:1fr; background:#0c243c; color:white; position:relative; isolation:isolate; overflow:clip }
 .scene-copy { position:absolute; left:6%; top:50%; translate:0 -50%; z-index:2; max-width:34% }
 #scene-title { font:400 clamp(57px,7vw,128px)/.95 'Instrument Serif',Georgia,serif; letter-spacing:-.035em; margin:0 0 20px }
@@ -2857,7 +2846,7 @@ html { scroll-padding-top:77px }
   .feature-copy,.finishes { position:static; translate:none; width:auto; text-align:center }
   .finishes { margin-top:10px }
   .feature-copy { order:2; margin-top:8px }
-  .feature-copy p,.feature-copy h2,.advance { display:none }
+  .feature-copy p,.feature-copy h2 { display:none }
   .feature-copy .exhibit-link { padding-block:12px }
   .scene-copy { position:relative; translate:none; left:auto; top:auto; max-width:none; padding:36px 6% 0 }
   .scene .hero-visual { width:100% }
