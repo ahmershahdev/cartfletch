@@ -1,15 +1,60 @@
-# Cartfletch engineering wiki
+<p align="center"><img src="https://raw.githubusercontent.com/ahmershahdev/cartfletch/main/public/logo.svg" width="88" height="88" alt=""></p>
+<h1 align="center">Cartfletch</h1>
+<p align="center">A marketplace sandbox for shoppers, independent sellers and fulfillment teams</p>
 
-Complete React Native commerce application with mobile-first shopping, seller operations, barcode-aware fulfillment and a responsive companion administration interface.
+## Try the marketplace
 
-**Status:** Planning and development roadmap.
+1. Follow the [local setup](https://github.com/ahmershahdev/cartfletch#run-locally) and open the storefront.
+2. Choose a marker on the glacier photo, add the item to your bag and complete a simulated checkout.
+3. Open Orders to inspect the receipt. For a seller workspace, create an account, verify it through the local mail outbox and open the seller section.
 
-- [[Roadmap]]
-- [[Architecture]]
-- [[Design]]
-- [[Security]]
-- [[Quality]]
+## Engineering guides
 
-[Repository](https://github.com/ahmershahdev/cartfletch) · [Milestones](https://github.com/ahmershahdev/cartfletch/milestones) · [Issues](https://github.com/ahmershahdev/cartfletch/issues)
+- [System boundaries and database](Architecture) and [interface design](Design)
+- [Research](Research) and [security controls](Security)
+- [Verification evidence](Quality), [release blockers](Release-Validation) and [roadmap](Roadmap)
 
-Final release adds original logo, verified test evidence and actual screenshot grids.
+## How Cartfletch works
+
+| Layer | Implementation |
+| --- | --- |
+| Storefront | Server-rendered HTML, CSS, browser JavaScript and Three.js |
+| Mobile | Expo, React Native and SecureStore |
+| Server | Node.js HTTP, JavaScript modules and Sharp |
+| Storage | SQLite in WAL mode, local media and a development mail outbox |
+| Verification | Node test runner, c8, Playwright, Jest and Docker Compose |
+
+```mermaid
+flowchart LR
+  Web["Browser"] -->|HTML and JSON| Server["Node.js HTTP"]
+  Native["Expo mobile app"] -->|JSON| Server
+  Server --> Auth["Session and role checks"]
+  Auth --> Service["Catalog, inventory and checkout"]
+  Service --> DB[(SQLite)]
+  Server --> Media["Media quarantine and Sharp"]
+  Server --> Mail["Local outbox or Resend"]
+```
+
+## Commerce data model
+
+The diagram shows a subset of foreign keys from `src/store.js`. Guest orders can have no user. Each order line keeps the price and quantity at purchase time.
+
+```mermaid
+erDiagram
+  users |o--o{ sessions : authenticates
+  users |o--o{ orders : places
+  orders ||--|{ order_lines : contains
+  products ||--o{ order_lines : identifies
+  orders ||--o{ returns : receives
+  products ||--o{ returns : identifies
+  orders ||--o{ refunds : records
+  returns |o--o| refunds : settles
+  users ||--o{ reviews : writes
+  products ||--o{ reviews : receives
+  order_lines {
+    TEXT order_id PK,FK
+    TEXT product PK,FK
+    INTEGER qty
+    INTEGER price
+  }
+```

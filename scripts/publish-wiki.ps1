@@ -24,6 +24,8 @@ $mapping = [ordered]@{
     'docs/DESIGN.md' = 'Design.md'
     'docs/SECURITY-ENGINEERING.md' = 'Security.md'
     'docs/QUALITY.md' = 'Quality.md'
+    'docs/RESEARCH.md' = 'Research.md'
+    'docs/RELEASE-VALIDATION.md' = 'Release-Validation.md'
 }
 foreach ($source in $mapping.Keys) {
     Copy-Item -LiteralPath (Join-Path $repoRoot $source) -Destination (Join-Path $wikiClone $mapping[$source])
@@ -34,7 +36,7 @@ if (-not $Push) {
     return
 }
 
-git -C $wikiClone add -- Home.md _Sidebar.md Roadmap.md Architecture.md Design.md Security.md Quality.md
+git -C $wikiClone add -- Home.md _Sidebar.md Roadmap.md Architecture.md Design.md Security.md Quality.md Research.md Release-Validation.md
 if ($LASTEXITCODE -ne 0) { throw 'Wiki staging failed.' }
 
 git -C $wikiClone diff --cached --quiet
