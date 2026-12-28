@@ -246,11 +246,10 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
       9999,
       Math.max(1, Number.parseInt(url.searchParams.get('page'), 10) || 1),
     );
-    const items = store.catalog({ grouped:true, q, category, sort, page, limit: 24 });
-    const hasNext =
-      items.length === 24 &&
-      page < 9999 &&
-      store.catalog({ grouped:true, q, category, sort, page: page + 1, limit: 24 }).length > 0;
+    const limit = 24;
+    const results = store.catalog({ grouped: true, q, category, sort, page, limit }, { lookAhead: true });
+    const hasNext = results.length > limit && page < 9999;
+    const items = results.slice(0, limit);
     title = q ? `Search for ${q}` : category || 'Shop the collection';
     description = `Browse ${category || 'all'} products from independent sellers on Cartfletch.`;
     canonicalPath = category ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
