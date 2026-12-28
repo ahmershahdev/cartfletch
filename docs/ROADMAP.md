@@ -18,15 +18,19 @@ The local marketplace sandbox and expanded enterprise workflows are implemented.
 
 ## M3 - Mobile catalog, sellers and discovery
 
+The local app tests exercise product navigation, comparison, saving, category filters, QR input, manual barcode fallback, review submission and notification denial. Camera and notification adapters are mocked. Device acceptance remains under M9.
+
 - [x] Seller onboarding, catalog, categories, attributes/variants, publishing and safe media upload, seller staff permissions.
-- [ ] Mobile product feed/search, filtering, comparison, wishlist, reviews, product detail, QR/barcode search and push preferences.
+- [x] Mobile product feed/search, filtering, comparison, wishlist, reviews, product detail, QR/barcode search and push preferences.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M4 - Cart, checkout and transaction integrity
 
+The local checkout tests exercise offline confirmation, decline and retry, order history, split delivery and single-use stock under contention. See the workflow evidence in [release validation](RELEASE-VALIDATION.md).
+
 - [x] Cart pricing, coupons, reservation, shipping/tax demo calculations, sandbox payment and state machine, signed webhook and idempotency.
-- [ ] Order history, split shipments, payment failure recovery, cart sync, offline drafts and final online confirmation.
+- [x] Order history, split shipments, payment failure recovery, cart sync, offline drafts and final online confirmation.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 

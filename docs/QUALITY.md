@@ -2,7 +2,28 @@
 
 The marketplace sandbox was implemented and tested locally on Windows, Node.js 22.19.0. The original enterprise quality targets remain listed in `ROADMAP.md`. The measured evidence below describes this release's actual scope.
 
-## Marketplace preview verification
+## Local dashboard verification · 2026-12-29
+
+The local working tree passed 29 server and domain tests and 20 native component tests. The first desktop and mobile Chromium coverage run passed 30 of 32 scenarios. The checkout and account-recovery scenarios reported a browser transition error on desktop. After changing the storefront entrance animation, both passed in an instrumented desktop rerun. The dashboard test checks navigation without document requests, browser history, accessible search, confirmation cancellation, trash and restore, and sign-out from a second client. The native tests exercise simulated QR input, denied camera and notification permissions, split shipments and review submission. Expo exported Android and iOS bundles using a synthetic API origin. No device E2E was run.
+
+| Branch measurement | Covered / total | Percent |
+| --- | ---: | ---: |
+| Server | 1,275 / 1,461 | 87.26% |
+| Browser | 981 / 1,583 | 61.97% |
+| Native | 386 / 526 | 73.38% |
+
+The browser measurement includes the original 32 scenarios before the final corrections. It now instruments the workspace, admin dashboard and viewer scripts alongside the storefront and scene. The 100% gate fails in all three scopes. This snapshot describes local development checks and does not certify a release.
+
+A local Docker validation image built during this revision passed the five- and ten-client last-unit races, duplicate order replay, cancellation, split shipment and restart recovery checks. Each race produced one sale. The k6 1.4.2 profiles exercised the public read routes on an isolated container with a restart before each profile. All four met their configured thresholds. The overload runs mostly measured rate-limited responses, so their latencies cannot establish successful checkout throughput.
+
+| Profile | Requests | Rate limited | HTTP p95 |
+| --- | ---: | ---: | ---: |
+| Load | 220 | 0 | 23.16 ms |
+| Stress | 5,017 | 4,658 | 19.74 ms |
+| Spike | 3,431 | 3,072 | 4.50 ms |
+| Soak | 120 | 0 | 32.80 ms |
+
+## Earlier marketplace preview verification
 
 [CI run for 1abcd2b](https://github.com/ahmershahdev/cartfletch/actions/runs/52334324385) passed the backend checks, browser workflows, instrumented browser run, native tests, Expo exports and both high-severity npm audit checks. Both application jobs failed the branch gate.
 
