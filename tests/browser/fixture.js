@@ -11,6 +11,7 @@ const { createInstrumenter } = instrument;
 import coverage from 'istanbul-lib-coverage';
 const { createCoverageMap } = coverage;
 const enabled = process.env.CARTFLETCH_WEB_COVERAGE === '1';
+const instrumented = new Map();
 export const test = base.extend({
   // Keep IP quotas, orders and verification mail independent across scenarios.
   sandbox: [
@@ -69,13 +70,16 @@ export const test = base.extend({
           if (globalThis.__coverage__) void globalThis.__cfReportCoverage(globalThis.__coverage__);
         };
         addEventListener('pagehide', report);
-        setInterval(report, 1000);
       });
       await page.route(/\/(app|glacier|admin|workspace|viewer)\.js(?:\?|$)/, async (route) => {
         const filename = resolve('public', new URL(route.request().url()).pathname.slice(1));
+        const source = readFileSync(filename, 'utf8');
+        if (instrumented.get(filename)?.source !== source) {
+          instrumented.set(filename, { source, body: instrumenter.instrumentSync(source, filename) });
+        }
         await route.fulfill({
           contentType: 'text/javascript; charset=utf-8',
-          body: instrumenter.instrumentSync(readFileSync(filename, 'utf8'), filename),
+          body: instrumented.get(filename).body,
         });
       });
       await use();
