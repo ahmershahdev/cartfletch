@@ -1,6 +1,8 @@
 ﻿# Product design and discoverability
 
-The folded blue parcel with lime tape ties the storefront to the native icon. Instrument Serif sets the collection headline, Manrope labels actions and DM Sans carries product details. A single header row holds a three-by-three discovery menu and a light or dark torch toggle. The torch sweeps across the screen once. Reduced motion skips the sweep, wordmark animation and bag flight. The footer links to departments, saved items, orders and support.
+The folded blue parcel with lime tape ties the storefront to the native icon. Instrument Serif sets the product name and DM Sans carries its details. A single header row holds a three-by-three discovery menu and a sun and moon control. A circular reveal begins at the control when the browser supports view transitions. Reduced motion changes the theme immediately and keeps the opening composition still. The footer links to departments, saved items, orders and support.
+
+The opening lamp links to the selected finish. Left and right arrow keys also change the finish when a swatch has focus. Scrolling moves the lamp and title at different speeds in browsers with view timelines. Section links account for the sticky header. Wheel, touch and keyboard scrolling stay native.
 
 Each marker in the glacier photograph links to a catalog item. Keyboard focus reveals its name and price. The same items appear in the grid. A Three.js parcel appears below the photo and between the digits on missing pages. Its first animation stops within five seconds. Touch and reduced-motion settings keep it still. An SVG stands in when WebGL is unavailable.
 
@@ -8,7 +10,7 @@ The glacier hero and all 12 matching cool-toned catalog images were generated fo
 
 ## Visual references and decisions
 
-- [Awwwards e-commerce gallery](https://www.awwwards.com/websites/e-commerce/) informed the grouped discovery menu. The Studio edit lets shoppers compare specific finishes in a consistent camera view. The original Blender models were rendered in five finishes with Three.js.
+- [Awwwards e-commerce gallery](https://www.awwwards.com/websites/e-commerce/) informed the grouped discovery menu. The opening composition takes cues from [VONDER](https://www.awwwards.com/sites/vonder) for the scale of the lettering, [MODE.](https://www.awwwards.com/sites/mode-2) for the connection between variant and background, and [drape tokyo](https://www.awwwards.com/sites/drape-tokyo) for motion tied to the identity. The original Blender models were rendered in five finishes with Three.js.
 
 - [The Ecom Awards furniture and home design examples](https://www.theecomawards.com/journal/furniture-website-design-examples) informed the editorial typography, whitespace, and product imagery.
 - [Ecommier ecommerce design collection](https://ecommier.com/) informed the concise navigation and product-first hierarchy.

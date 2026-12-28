@@ -2,7 +2,7 @@
 
 ## Find a finish
 
-Open **Discover** to browse departments, or jump to **Studio edit** on the home page. Select a thumbnail to preview the Halo lamp, then open the large image to see that finish. Each finish has its own price record, stock balance and shopping code.
+Choose a color below the Halo Dome lamp or beside it on a wider screen. The image and price link both open the selected finish. With a color focused, use the left and right arrow keys to compare finishes. Open **Discover** to browse departments. Each finish has its own price record, stock balance and shopping code.
 
 The demo starts with 12 original listings plus 30 new designs in Cobalt, Clay, Jade, Sand and Graphite. The images for these 150 variants are original 3D renders. Search by name, seller or the short product code in the details panel. Stockroom scanners still use the full barcode.
 
