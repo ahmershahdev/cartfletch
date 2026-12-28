@@ -45,6 +45,15 @@ const links = (url) => {
       : '';
   return `<a href="/shop"${current('')}>Shop all</a>${categories.map((cat) => `<a href="/shop?category=${cat}"${current(cat)}>${escape(cat)}</a>`).join('')}`;
 };
+const parcel = `<div class="glacier-3d" aria-hidden="true"><canvas id="glacier-canvas"></canvas></div>`;
+const photoLinks = (items) => ['headphones', 'bag', 'lamp', 'mug'].map((image) => {
+  const item = items.find((product) => product.image === image);
+  if (!item) return '';
+  return `<a class="pin pin-${image}" href="/product/${escape(item.id)}">
+    ${icon('plus')}<span>${escape(item.name)} · ${money(item.price)}</span>
+  </a>`;
+}).join('');
+
 export function renderPage({ store, url, nonce, canonical, assetVersion }) {
   const path = url.pathname;
   let title = 'Everyday, elevated.',
@@ -58,7 +67,20 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
     schema = [];
   if (path === '/') {
     const items = store.catalog();
-    content = `<section class="hero section"><div class="hero-frame"><div class="hero-copy"><h1>Find your<br>kind of good.</h1><p>Discover exceptional essentials from independent sellers, curated for the way you live.</p><a class="button hero-button" href="/shop">Explore the collection ${icon('arrow')}</a></div><div class="hero-visual"><img src="/images/hero.jpg" alt="Headphones, a bag and ceramics arranged on frosted glacier-blue plinths" width="1672" height="941" fetchpriority="high"><div class="glacier-3d" aria-hidden="true"><canvas id="glacier-canvas"></canvas></div></div></div></section><div class="benefit-bar section"><span>Independent sellers</span><span>Free shipping on orders $100+</span><span>Sandbox checkout</span></div><section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(items.slice(0, 8))}</section>`;
+    content = `<section class="hero section">
+      <div class="hero-frame">
+        <div class="hero-copy">
+          <span class="edition">The glacier edit &nbsp; / &nbsp; 01</span>
+          <h1>Find your<br><em>kind of good.</em></h1>
+          <p>Small studios, everyday objects. Explore the pieces we picked for your desk, your home and the road between.</p>
+          <a class="button hero-button" href="/shop">Explore the collection ${icon('arrow')}</a>
+        </div>
+        <div class="hero-visual">
+          <img src="/images/hero.jpg" alt="Headphones, a backpack, a lamp and a mug on ice-blue plinths" width="1672" height="941" fetchpriority="high">
+          ${photoLinks(items)}
+        </div>
+      </div>
+    </section><div class="benefit-bar section"><span class="dispatch">${parcel}Independent sellers</span><span>Free shipping on orders $100+</span><span>Sandbox checkout</span></div><section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(items.slice(0, 8))}</section>`;
     schema.push(
       { '@type': 'WebSite', name: 'Cartfletch', url: canonical, description },
       {
@@ -209,7 +231,22 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
     title = 'Page not found';
     description = 'This page could not be found.';
     privatePage = true;
-    content = `<section class="section not-found"><p class="eyebrow">404</p><h1>Lost your way?</h1><p>There’s still plenty to discover.</p><a href="/shop" class="button">Back to shopping ${icon('arrow')}</a></section>`;
+    content = `<section class="section recovery">
+      <div class="hero-frame">
+        <div class="lost-parcel" aria-hidden="true">4<div><img src="/logo.svg" alt="">${parcel}</div>4</div>
+        <div>
+          <p class="eyebrow">404 / Page not found</p>
+          <h1>This one’s gone missing.</h1>
+          <p>The link may be outdated or the item may have moved. Search the collection or pick a department below.</p>
+          <form action="/shop" role="search">
+            <input name="q" type="search" placeholder="Try headphones" aria-label="Search the collection">
+            <button class="button">Search</button>
+          </form>
+          <nav aria-label="Browse departments">${links(url)}</nav>
+          <a class="text-link" href="/support">Get help with an order ${icon('arrow')}</a>
+        </div>
+      </div>
+    </section>`;
   }
   if (breadcrumbs.length && !privatePage)
     schema.push({
@@ -226,6 +263,6 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
     path.startsWith('/product/') && status === 200
       ? `${canonical}/images/${store.product(path.slice(9)).image}.jpg`
       : `${canonical}/images/hero.jpg`;
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f9fc"><title>${escape(heading)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${privatePage ? 'noindex, nofollow' : 'index, follow'}"><link rel="canonical" href="${escape(canonical + canonicalPath)}"><meta property="og:type" content="${path.startsWith('/product/') && status === 200 ? 'product' : 'website'}"><meta property="og:site_name" content="Cartfletch"><meta property="og:title" content="${escape(heading)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical + canonicalPath)}"><meta property="og:image" content="${escape(socialImage)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico?v=${assetVersion('favicon.ico')}" type="image/x-icon" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg?v=${assetVersion('favicon.svg')}" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=${assetVersion('images/apple-touch-icon.png')}" sizes="180x180"><link rel="stylesheet" href="/style.css?v=${assetVersion('style.css')}"><script nonce="${nonce}" src="/app.js?v=${assetVersion('app.js')}" defer></script>${path === '/' ? `<script nonce="${nonce}" type="module" src="/glacier.js?v=${assetVersion('glacier.js')}"></script>` : ''}${schema.length ? `<script nonce="${nonce}" type="application/ld+json">${safeJson({ '@context': 'https://schema.org', '@graph': schema })}</script>` : ''}</head><body id="top" tabindex="-1"><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="header-row section">${logo(assetVersion)}<nav class="desktop-nav" aria-label="Main navigation">${links(url)}</nav><div class="header-actions">${appearance}<form class="header-search" method="get" action="/shop"><label>${icon('search')}<input name="q" type="search" placeholder="Search products" aria-label="Search products"></label></form><a class="icon-button mobile-search" href="/shop" aria-label="Search">${icon('search')}</a><a href="/saved" class="icon-button" aria-label="Saved products">${icon('heart')}</a><a href="/account" class="icon-button account-link" aria-label="Account">${icon('user')}</a><a href="/cart" class="bag-link" aria-label="Shopping bag">${icon('bag')}<span id="bag-count">0</span></a></div></div><nav class="mobile-nav section" aria-label="Shop categories">${links(url)}</nav></header><main id="main">${content}</main>${footer(assetVersion)}<div id="toast" role="status" aria-live="polite"></div></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f9fc"><title>${escape(heading)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${privatePage ? 'noindex, nofollow' : 'index, follow'}"><link rel="canonical" href="${escape(canonical + canonicalPath)}"><meta property="og:type" content="${path.startsWith('/product/') && status === 200 ? 'product' : 'website'}"><meta property="og:site_name" content="Cartfletch"><meta property="og:title" content="${escape(heading)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical + canonicalPath)}"><meta property="og:image" content="${escape(socialImage)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico?v=${assetVersion('favicon.ico')}" type="image/x-icon" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg?v=${assetVersion('favicon.svg')}" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=${assetVersion('images/apple-touch-icon.png')}" sizes="180x180"><link rel="stylesheet" href="/style.css?v=${assetVersion('style.css')}"><script nonce="${nonce}" src="/app.js?v=${assetVersion('app.js')}" defer></script>${path === '/' || status === 404 ? `<script nonce="${nonce}" type="module" src="/glacier.js?v=${assetVersion('glacier.js')}"></script>` : ''}${schema.length ? `<script nonce="${nonce}" type="application/ld+json">${safeJson({ '@context': 'https://schema.org', '@graph': schema })}</script>` : ''}</head><body id="top" tabindex="-1"><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="header-row section">${logo(assetVersion)}<nav class="desktop-nav" aria-label="Main navigation">${links(url)}</nav><div class="header-actions">${appearance}<form class="header-search" method="get" action="/shop"><label>${icon('search')}<input name="q" type="search" placeholder="Search products" aria-label="Search products"></label></form><a class="icon-button mobile-search" href="/shop" aria-label="Search">${icon('search')}</a><a href="/saved" class="icon-button" aria-label="Saved products">${icon('heart')}</a><a href="/account" class="icon-button account-link" aria-label="Account">${icon('user')}</a><a href="/cart" class="bag-link" aria-label="Shopping bag">${icon('bag')}<span id="bag-count">0</span></a></div></div><nav class="mobile-nav section" aria-label="Shop categories">${links(url)}</nav></header><main id="main">${content}</main>${footer(assetVersion)}<div id="toast" role="status" aria-live="polite"></div></body></html>`;
   return { status, html };
 }
