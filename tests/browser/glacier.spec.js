@@ -81,6 +81,8 @@ test('glacier motion, day and night toggle, password visibility, strength and em
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('A-new-secure-password-2026!');
   await page.locator('form[data-form="login"]').getByRole('button', { name: 'Sign in' }).click();
+  await page.getByLabel('Verification code').fill(await page.locator('[data-test-code]').textContent());
+  await page.getByRole('button', {name:'Verify email'}).click();
   await expect(page.getByRole('heading', { name: 'Hello, Glacier Customer.' })).toBeVisible();
   expect(faults).toEqual([]);
 });

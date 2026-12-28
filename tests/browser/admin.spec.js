@@ -9,6 +9,10 @@ test('administrator promotions, campaign, account restriction and appeal workflo
   await login.getByLabel('Email address').fill('browser-admin@example.test');
   await login.getByLabel('Password', { exact: true }).fill('Synthetic-admin-browser-password-2026');
   await login.getByRole('button', { name: 'Sign in' }).click();
+  await page
+    .getByLabel('Verification code')
+    .fill(await page.locator('[data-test-code]').textContent());
+  await page.getByRole('button', { name: 'Verify email' }).click();
   await expect(page.getByRole('link', { name: 'Open operations' })).toBeVisible();
   await page.getByRole('link', { name: 'Open operations' }).click();
   await page.getByRole('tab', { name: 'Promotions' }).click();
@@ -70,6 +74,10 @@ test('administrator promotions, campaign, account restriction and appeal workflo
     await signIn.getByLabel('Email address').fill(email);
     await signIn.getByLabel('Password', { exact: true }).fill('Strong-local-password-2026!');
     await signIn.getByRole('button', { name: 'Sign in' }).click();
+    await shopper
+      .getByLabel('Verification code')
+      .fill(await shopper.locator('[data-test-code]').textContent());
+    await shopper.getByRole('button', { name: 'Verify email' }).click();
     await expect(shopper.getByRole('heading', { name: 'Account restricted' })).toBeVisible();
     const appealText = 'Please review this synthetic restriction for ' + email;
     await shopper.getByLabel('Your appeal').fill(appealText);
