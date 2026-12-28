@@ -17,7 +17,7 @@ The viewing count includes you. Visible product tabs refresh every 12 seconds. T
 
 ## Create a code
 
-As an administrator, open **Growth** in operations. Choose a unique code of up to 30 letters, digits or hyphens. Enter a discount from 1 to 75 percent, a minimum subtotal in cents, the total redemption budget, a per-shopper limit and a duration of 1 to 365 days.
+As an administrator, open **Promotions** in operations. Choose a unique code of up to 30 letters, digits or hyphens. Enter a discount from 1 to 75 percent, a minimum subtotal in cents, the total redemption budget, a per-shopper limit and a duration of 1 to 365 days.
 
 Leave the public listing box clear for invitation codes. Anyone who knows the code can try it. Public passes disappear when paused, expired or exhausted. The per-shopper cap uses the account or guest owner, so it cannot enforce one use per human across separate guest sessions.
 
@@ -25,4 +25,4 @@ Leave the public listing box clear for invitation codes. Anyone who knows the co
 
 Run `node --test tests/enterprise.test.js` from the repository root. Five shoppers quote the same single-use promotion before submitting orders concurrently. One succeeds, the others receive a usage error, and retrying the same successful checkout key returns its original order.
 
-SQLite serializes writers with `BEGIN IMMEDIATE`. Checkout rechecks eligibility and records the redemption with the order. An index on redemption code and owner supports both limit checks. See [[Architecture]] and [[Quality]] for the wider system and its release gates.
+SQLite serializes writers with `BEGIN IMMEDIATE`. Checkout rechecks eligibility and records the redemption with the order. An index on redemption code and owner supports both limit checks. See [Architecture](../ARCHITECTURE.md) and [Quality](../QUALITY.md) for the wider system and its release gates.
