@@ -2,6 +2,29 @@
 
 The marketplace sandbox was implemented and tested locally on Windows, Node.js 22.19.0. The original enterprise quality targets remain listed in `ROADMAP.md`. The measured evidence below describes this release's actual scope.
 
+## Marketplace preview verification
+
+[CI run for 1abcd2b](https://github.com/ahmershahdev/cartfletch/actions/runs/52334324385) passed the backend checks, browser workflows, instrumented browser run, native tests, Expo exports and both high-severity npm audit checks. Both application jobs failed the branch gate.
+
+| Scope | Covered branches | Coverage | Required |
+| --- | ---: | ---: | ---: |
+| Backend | 920 / 1,058 | 86.95% | 100% |
+| Browser | 500 / 815 | 61.34% | 100% |
+| Native | 361 / 522 | 69.15% | 100% |
+
+Local Docker checks used the earlier preview image built from 0c8b6cb. Five and ten competing browser/native API clients each produced one successful checkout. Replays returned the original order, and cancellation restored stock.
+
+The k6 1.4.2 runs used separate seeded containers and the read-only routes in `scripts/k6-local.js`. The stress and spike profiles mostly measured rate-limit responses. Their timings include HTTP 429 and cannot establish successful transaction capacity.
+
+| Profile | Requests | Rate limited | HTTP p95 |
+| --- | ---: | ---: | ---: |
+| Load | 220 | 0 | 9.65 ms |
+| Stress | 5,092 | 4,733 | 4.54 ms |
+| Spike | 3,371 | 3,012 | 24.30 ms |
+| Soak (2 minutes) | 120 | 0 | 13.83 ms |
+
+The server SBOM was regenerated from the lockfile with `npm sbom --sbom-format=cyclonedx --package-lock-only`. The runtime inventory and scan artifacts below describe the earlier baseline. Regenerate those artifacts on the release image. Device validation, a sustained soak and the remaining quality gates are open.
+
 ## Earlier sandbox baseline
 
 | Check | Result |
