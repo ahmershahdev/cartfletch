@@ -233,6 +233,7 @@ function Marketplace() {
   async function savePreferences() {
     await run(async () => {
       const next = Object.fromEntries(Object.entries(preferences).map(([k, v]) => [k, Boolean(v)]));
+      let denied = false;
       if (next.push) {
         if (Platform.OS === 'android')
           await Notifications.setNotificationChannelAsync('default', {
@@ -242,19 +243,26 @@ function Marketplace() {
         const permission = await Notifications.requestPermissionsAsync();
         if (!permission.granted) {
           next.push = false;
-          setMessage('Notifications permission was denied. In-app updates remain available.');
+          denied = true;
         }
       }
       setPreferences(await call('/preferences', next));
       await connect();
       if (!next.push) await Notifications.dismissAllNotificationsAsync();
-      setMessage('Preferences saved.');
+      setMessage(denied
+        ? 'Device notifications are off because permission was denied. In-app updates remain available.'
+        : 'Preferences saved.');
     });
   }
   const loadCatalog = useCallback(async () => {
     const epoch = ++searchEpoch.current;
     try {
       const result = await call('/catalog');
+      for (let page = 2; result.length === (page - 1) * 200; page++) {
+        const more = await call('/catalog?limit=200&page=' + page);
+        if (!more.length || more[0].id === result[0].id) break;
+        result.push(...more);
+      }
       if (epoch !== searchEpoch.current) return;
       setCatalog(result);
       await AsyncStorage.setItem('cartfletch.public.catalog', JSON.stringify(result));
@@ -969,7 +977,7 @@ function Marketplace() {
           {selected.reviews?.map((r, i) => (
             <View style={s.panel} key={i}>
               <Text style={s.productName}>
-                {r.name} · {r.rating}/5
+                {r.name} · {r.rating}/5{r.is_demo ? ' · Sample review' : ''}
               </Text>
               <Text style={s.paragraph}>{r.body}</Text>
             </View>
