@@ -171,7 +171,14 @@ function mutation(task) {
   return result;
 }
 function empty(title, description, href = '/shop', label = 'Explore the collection') {
-  return `<div class="empty"><h2>${html(title)}</h2><p>${html(description)}</p><a class="button" href="${html(href)}">${html(label)} ${icon('arrow')}</a></div>`;
+  const art = {
+    'cart-panel': 'bag', 'checkout-panel': 'bag', 'saved-panel': 'studio-06-2',
+    'compare-panel': 'headphones', 'orders-panel': 'studio-27-4',
+    'returns-panel': 'studio-31-4', 'tracking-panel': 'studio-22-3',
+    'operations-panel': 'studio-30-4',
+  }[panel?.id];
+  return `<div class="empty${art?' illustrated':''}">${art ? `<img src="/images/${art}.jpg" width="410" height="410" alt="">` : ''}
+    <div><h2>${html(title)}</h2><p>${html(description)}</p><a class="button" href="${html(href)}">${html(label)} ${icon('arrow')}</a></div></div>`;
 }
 function errorPanel(error) {
   if (panel)
@@ -197,7 +204,7 @@ async function renderCart() {
   updateHeader();
   panel.replaceChildren(fragment(cart.items.length
     ? `<div class="content-columns"><div class="panel">${cartItems(cart.items)}</div><aside class="panel summary"><h2>Order summary</h2>${priceSummary(cart)}<a class="button full" href="/checkout${coupon ? '?coupon=' + encodeURIComponent(coupon) : ''}">Continue to checkout ${icon('arrow')}</a><p class="form-note">Free shipping on orders of $100 or more.</p></aside></div>`
-    : empty('Your bag is empty.', 'Find something good for your everyday.')));
+    : empty('Your bag is empty.', 'Add a design to see delivery, discounts and the order total here.')));
 }
 async function renderCheckout() {
   coupon = new URLSearchParams(location.search).get('coupon') || coupon;
@@ -438,7 +445,7 @@ function renderAuthStep() {
   const initial = !$('.auth-layout', panel);
   if (initial) {
     panel.replaceChildren(
-      fragment(`<div class="auth-layout">
+      fragment(`<div class="auth-layout account-entry">
       <div class="auth-visual" aria-hidden="true">
         <span>Fieldwork &nbsp; / &nbsp; Lighting</span>
         <img data-art="login" src="/images/halo-1.webp" alt="" width="1120" height="1120">
@@ -525,7 +532,7 @@ function renderAccount() {
     void renderRestricted();
     return;
   }
-  panel.replaceChildren(fragment(`<div class="content-columns"><div class="panel"><h2>Hello, ${html(user.name)}.</h2><p class="muted">${html(user.email)}</p><div class="stack">${(state.invitations || []).map((invite) => `<article class="ticket"><h3>Workspace invitation</h3><p>Join ${html(invite.seller)} as ${html(invite.role)}.</p><button class="button" data-invite="${html(invite.id)}">Accept invitation</button></article>`).join('')}<a class="button full" href="/orders">Your orders ${icon('arrow')}</a><a class="outline-button full" href="/saved">Saved finds</a><a class="outline-button full" href="/notifications">Notifications${state.unread ? ` (${state.unread})` : ''}</a><a class="outline-button full" href="/support">Support requests</a>${user.role !== 'shopper' ? '<a href="/operations" class="button full">Open operations →</a>' : ''}<button class="outline-button full" data-logout>Sign out</button></div></div>${securityControls(user)}${user.role === 'shopper' ? `<div id="seller" class="panel"><h2>Become a seller.</h2><p class="form-note">Your workspace opens immediately. New listings stay private until your shop is approved.</p><form class="form" data-form="seller"><label>Shop name<input name="name" placeholder="Your shop name" minlength="3" maxlength="60" required></label><p class="error"></p><button class="button" type="submit">Create shop ${icon('arrow')}</button></form></div>` : `<div class="panel"><h2>Workspace access</h2><p>${html(user.seller || 'Platform')} · ${html(user.role)}</p><p class="form-note">Access is scoped to your assigned role.</p></div>`}</div><div id="workspace"></div><div id="privacy"><div id="account-extras"></div></div>`));
+  panel.replaceChildren(fragment(`<div class="content-columns member-overview"><div class="panel"><h2>Hello, ${html(user.name)}.</h2><p class="muted">${html(user.email)}</p><div class="stack">${(state.invitations || []).map((invite) => `<article class="ticket"><h3>Workspace invitation</h3><p>Join ${html(invite.seller)} as ${html(invite.role)}.</p><button class="button" data-invite="${html(invite.id)}">Accept invitation</button></article>`).join('')}<a class="button full" href="/orders">Your orders ${icon('arrow')}</a><a class="outline-button full" href="/saved">Saved finds</a><a class="outline-button full" href="/notifications">Notifications${state.unread ? ` (${state.unread})` : ''}</a><a class="outline-button full" href="/support">Support requests</a>${user.role !== 'shopper' ? '<a href="/operations" class="button full">Open operations →</a>' : ''}<button class="outline-button full" data-logout>Sign out</button></div></div>${securityControls(user)}${user.role === 'shopper' ? `<div id="seller" class="panel"><h2>Become a seller.</h2><p class="form-note">Your workspace opens immediately. New listings stay private until your shop is approved.</p><form class="form" data-form="seller"><label>Shop name<input name="name" placeholder="Your shop name" minlength="3" maxlength="60" required></label><p class="error"></p><button class="button" type="submit">Create shop ${icon('arrow')}</button></form></div>` : `<div class="panel"><h2>Workspace access</h2><p>${html(user.seller || 'Platform')} · ${html(user.role)}</p><p class="form-note">Access is scoped to your assigned role.</p></div>`}</div><div id="workspace"></div><div id="privacy"><div id="account-extras"></div></div>`));
   renderWorkspace().catch(e=>toast(e.message,true));
   renderAccountExtras().catch((e) => toast(e.message, true));
 }

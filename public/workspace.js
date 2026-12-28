@@ -86,7 +86,7 @@ async function renderWorkspace() {
   const user = state.user;
   root.replaceChildren(
     fragment(`<nav class="desk-tabs" aria-label="Account tools">
-    <a href="#profile">Profile</a><a href="#addresses">Addresses</a><a href="#wallet">Wallet</a><a href="#security">Security</a><a href="#orders">History</a>
+    <a href="#profile">Profile</a><a href="#addresses">Addresses</a><a href="#wallet">Wallet</a><a href="#security">Security</a><a href="#orders">History</a><a href="#privacy">Preferences</a>
     ${user.role === 'admin' || p.permissions.length ? '<a href="/admin">Administration</a>' : ''}
     ${user.seller ? '<a href="/vendor">Vendor studio</a>' : ''}</nav>
     <div class="desk-grid"><section id="profile" class="panel"><h2>Public name & contact</h2>
@@ -172,7 +172,7 @@ async function serviceOrders() {
       o
         ? `<h2>Order ${html(id.slice(0, 8).toUpperCase())}</h2><p>${html(o.status)} · ${money(o.total)}</p>
       <nav class="desk-tabs"><a href="/orders/${html(id)}">Receipt</a><a href="/${returns ? 'tracking' : 'returns'}?order=${html(id)}">${returns ? 'Track order' : 'Returns'}</a></nav>
-      ${returns ? '' : o.shipments.map((s) => `<article class="ticket"><h3>${html(s.seller)}</h3><p>${html(s.tracking)}</p><ol class="shipment-events">${s.events.map((e) => `<li>${html(e.status)} · ${stamp(e.created)}</li>`).join('')}</ol></article>`).join('')}${lines}`
+      ${returns ? '' : o.shipments.map((s) => `<article class="ticket"><h3>${html(s.seller)}</h3><p>${html(s.tracking)}</p><ol class="shipment-events" aria-label="Shipment progress">${s.events.map((e) => `<li>${html(e.status)} · ${stamp(e.created)}</li>`).join('')}</ol></article>`).join('')}${lines}`
         : empty('No order selected.', 'Choose an order from your history or browse the collection.')
     }</section></div>`),
   );
