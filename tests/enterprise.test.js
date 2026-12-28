@@ -371,10 +371,25 @@ test('warehouse scan, reservations, promotion limits, declined checkout, shipmen
     200,
   );
   assert.equal((await seller.request('/api/operations/payout', { amount: 99999 })).status, 409);
-  const returned=await buyer.request('/api/returns',{order:order.id,product:id,qty:1,reason:'Synthetic partial return'});assert.equal(returned.status,201);
-  assert.equal((await admin.request('/api/operations/return',{id:returned.value.id,status:'approved'})).status,200);
-  assert.equal((await buyer.request('/api/orders/'+order.id)).value.refunded,1785);
-  assert.equal((await seller.request('/api/operations')).value.controls.balance.available,2400);
+  const returned = await buyer.request('/api/returns', {
+    order: order.id,
+    product: id,
+    qty: 1,
+    reason: 'Synthetic partial return',
+  });
+  assert.equal(returned.status, 201);
+  const beforeReturn = (await buyer.request('/api/products/' + id)).value.stock;
+  const approve = () =>
+    admin.request('/api/operations/return', { id: returned.value.id, status: 'approved' });
+  const approvals = await Promise.all([approve(), approve()]);
+  assert.deepEqual(approvals.map((response) => response.status).sort(), [200, 409]);
+  assert.equal((await approve()).status, 409);
+  assert.equal((await buyer.request('/api/orders/' + order.id)).value.refunded, 1785);
+  assert.equal((await buyer.request('/api/products/' + id)).value.stock, beforeReturn + 1);
+  const afterReturn = (await seller.request('/api/operations')).value;
+  assert.equal(afterReturn.controls.balance.available, 2400);
+  assert.deepEqual(afterReturn.inventory.reconciliation, []);
+  assert.deepEqual(afterReturn.inventory.ledgerReconciliation, []);
   assert.equal((await buyer.request('/api/reviews',{product:id,rating:5,body:'Verified synthetic review'})).status,200);
   assert.equal((await buyer.request('/api/products/'+id)).value.reviews.length,1);
   const profile=(await buyer.request('/api/session')).value.user;
