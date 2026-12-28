@@ -37,7 +37,7 @@ let state,
   checkoutHold = null;
 const panel = $('.dynamic-panel');
 const appNonce = document.currentScript?.nonce;
-let authMode = 'login',
+let authMode = authModeFromUrl(),
   authChallenge = null,
   authEmail = '',
   challengeTimer,
@@ -88,6 +88,17 @@ async function api(path, data, headers = {}) {
 }
 async function getIdentity() {
   state = await api('/session');
+  if (state.user && (panel?.id === 'team-panel' || (panel?.id === 'operations-panel' && state.user.role === 'admin'))) {
+    const lock = () => {
+      if (panel.id === 'team-panel') return lockDesk();
+      panel.replaceChildren();
+      location.replace(location.href);
+    };
+    setTimeout(lock, state.user.sessionRemainingMs);
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) lock();
+    });
+  }
   updateHeader();
   return state;
 }
@@ -98,27 +109,37 @@ const ready = getIdentity().catch((error) => {
 ready.catch(() => {});
 const presence = $('[data-viewing]');
 if (presence) {
-  let pending = false;
+  let pending;
   async function heartbeat() {
-    if (document.hidden || pending) return;
-    pending = true;
+    const product=presence.dataset.viewing;
+    if (document.hidden || pending===product) return;
+    pending = product;
     try {
       await ready;
-      const { count } = await api('/presence', { product: presence.dataset.viewing });
+      if(product!==presence.dataset.viewing)return;
+      const { count } = await api('/presence', { product });
+      if(product!==presence.dataset.viewing)return;
       presence.hidden = !count;
       presence.textContent = count === 1 ? '1 viewing now (you)' : count + ' viewing now, including you';
     } catch {
-      presence.hidden = true;
+      if(product===presence.dataset.viewing)presence.hidden=true;
     } finally {
-      pending = false;
+      if(pending===product)pending=null;
     }
   }
+  presence.addEventListener('variant',heartbeat);
   document.addEventListener('visibilitychange', heartbeat);
   setInterval(heartbeat, 12000);
   heartbeat();
 }
 function updateHeader() {
   if (!state) return;
+  const initialAdd=$('[data-in-stock]');
+  if(initialAdd){
+    initialAdd.disabled=false;
+    initialAdd.removeAttribute('data-in-stock');
+  }
+  if (panel?.id === 'team-panel') return;
   updateCompare();
   $('#bag-count').textContent = state.cart.count;
   $$('[data-save]').forEach((el) => {
@@ -157,7 +178,7 @@ function errorPanel(error) {
     panel.replaceChildren(fragment(`<div class="empty"><h2>Unable to load.</h2><p>${html(error.message)}</p><button class="button" data-retry>Try again</button></div>`));
 }
 function renderCard(p) {
-  return `<article class="product-card"><div class="product-picture"><a href="/product/${html(p.id)}" aria-label="View ${html(p.name)}"><img src="/images/${html(p.image)}.jpg" alt="${html(p.name)}" width="440" height="440" loading="lazy"></a><button class="save-icon icon-button" data-save="${html(p.id)}" data-save-name="${html(p.name)}" aria-pressed="true" aria-label="Remove ${html(p.name)} from saved finds">${icon('heart')}</button></div><div class="card-meta"><div><p class="seller-name">${html(p.seller)}</p><h3><a href="/product/${html(p.id)}">${html(p.name)}</a></h3><p class="price">${money(p.price)}</p><button type="button" class="compare-link" data-compare="${html(p.id)}" aria-pressed="false">Compare</button></div><button class="quick-add" data-add="${html(p.id)}" aria-label="Add ${html(p.name)} to bag" ${p.stock ? '' : 'disabled'}>${icon('plus')}</button></div></article>`;
+  return `<article class="product-card"><div class="product-picture"><a href="/product/${html(p.id)}" aria-label="View ${html(p.name)}"><img src="/images/${html(p.image)}.jpg" alt="${html(p.name)}" width="440" height="440" loading="lazy"></a><button class="save-icon icon-button" data-save="${html(p.id)}" data-save-name="${html(p.name)}" aria-pressed="true" aria-label="Remove ${html(p.name)} from saved finds">${icon('heart')}</button></div><div class="card-meta"><p class="seller-name">${html(p.seller)}</p><h3><a href="/product/${html(p.id)}">${html(p.name)}</a></h3><div class="chips"></div><p class="price">${money(p.price)}</p><button type="button" class="compare-link" data-compare="${html(p.id)}" aria-pressed="false">Compare</button><button class="quick-add" data-add="${html(p.id)}" aria-label="Add ${html(p.name)} to bag" ${p.stock ? '' : 'disabled'}>${icon('plus')}</button></div></article>`;
 }
 function priceSummary(cart, showCoupon = true) {
   return `<div class="summary-row"><span>Subtotal</span><strong>${money(cart.subtotal)}</strong></div><div class="summary-row"><span>Shipping</span><strong>${cart.shipping ? money(cart.shipping) : 'Free'}</strong></div>${cart.discount ? `<div class="summary-row"><span>Discount</span><strong>−${money(cart.discount)}</strong></div>` : ''}<div class="summary-row"><span>Demo tax (5%)</span><strong>${money(cart.tax || 0)}</strong></div>${cart.couponError ? `<p class="error">${html(cart.couponError)}</p>` : ''}${showCoupon ? `<form class="inline-form" data-form="coupon"><input aria-label="Promo code" name="coupon" placeholder="Promo code" value="${html(coupon)}" maxlength="30"><button class="outline-button" type="submit">Apply</button></form><a href="/offers" class="text-link">Browse offers</a>` : ''}<div class="summary-row total"><span>Total</span><strong>${money(cart.total)}</strong></div>`;
@@ -197,11 +218,12 @@ async function renderCheckout() {
   }
   const user = state.user;
   panel.replaceChildren(fragment(`<div class="content-columns"><div class="panel"><h2>Shipping details</h2><form class="form" data-form="checkout"><label>Full name<input name="name" placeholder="Jane Smith" autocomplete="name" value="${html(checkoutData.name || user?.name || '')}" required maxlength="100"></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" value="${html(checkoutData.email || user?.email || '')}" required maxlength="254"></label><label>Shipping address<textarea name="address" autocomplete="street-address" placeholder="Street, city, state, postal code and country" required minlength="8" maxlength="500">${html(checkoutData.address || '')}</textarea></label><label>Promo code (optional)<input name="coupon" placeholder="FLETCH10" maxlength="30" value="${html(coupon)}"></label><div class="ticket"><h3>Sandbox payment</h3><p>Orders are simulated. No payment details or real money are collected.</p><label>Payment outcome<select name="paymentMethod"><option value="sandbox-card">Successful sandbox card</option><option value="sandbox-decline" ${checkoutData.paymentMethod === 'sandbox-decline' ? 'selected' : ''}>Simulate declined card</option></select></label>${checkoutHold ? `<p class="form-note">Stock reserved until ${html(new Date(checkoutHold.expiresAt).toLocaleTimeString())}.</p>` : ''}</div><p class="error" role="alert"></p><button class="button full" type="submit" ${cart.items.some((p) => !p.active || p.qty > p.stock) ? 'disabled' : ''}>Place sandbox order ${money(cart.total)} ${icon('arrow')}</button></form></div><aside class="panel summary"><h2>Order summary</h2>${cartItems(cart.items, false)}${priceSummary(cart, false)}</aside></div>`));
+  if(user)addressPicker().catch(e=>toast(e.message,true));
 }
 const eyeIcon =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="M4 4l16 16"/></svg>';
 function passwordField(id, newPassword = false) {
-  return `<div class="field-group"><label for="${id}">${newPassword ? 'New password' : 'Password'}</label><div class="password-control"><input id="${id}" name="password" type="password" autocomplete="${newPassword ? 'new-password' : 'current-password'}" placeholder="${newPassword ? 'At least 12 characters' : 'Enter your password'}" maxlength="128" ${newPassword ? 'minlength="12" data-strength' : ''} required><button class="password-toggle" type="button" data-password-toggle="${id}" aria-controls="${id}" aria-label="Show password" aria-pressed="false">${eyeIcon}</button></div>${newPassword ? '<div class="password-strength" data-level="0" aria-live="polite"><div class="strength-track" aria-hidden="true"><span></span><span></span><span></span><span></span></div><span class="strength-label">Use a unique password of 12 or more characters.</span></div>' : ''}</div>`;
+  return `<div class="field-group"><label for="${id}">${newPassword ? 'New password' : 'Password'}</label><div class="password-control"><input id="${id}" name="password" type="password" autocomplete="${newPassword ? 'new-password' : 'current-password'}" placeholder="${newPassword ? 'At least 12 characters' : 'Enter your password'}" maxlength="128" ${newPassword ? 'minlength="12" data-strength' : ''} required><button class="password-toggle" type="button" data-password-toggle="${id}" aria-controls="${id}" aria-label="Show password" aria-pressed="false">${eyeIcon}</button></div>${newPassword ? '<div class="password-strength" data-level="0" aria-live="polite" aria-atomic="true"><div class="strength-track" aria-hidden="true"><span></span><span></span><span></span><span></span></div><span class="strength-label">Use a unique password of 12 or more characters.</span></div>' : ''}</div>`;
 }
 function honeypot() {
   return '<div class="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off" value=""></label></div>';
@@ -219,7 +241,7 @@ function authForm(mode) {
 function renderVerification() {
   const challenge = authChallenge,
     reset = challenge.purpose === 'reset';
-  return `<div class="auth-content"><button class="auth-link back-link" type="button" data-auth-mode="${reset ? 'reset' : 'login'}">? Back</button><div class="auth-emblem" aria-hidden="true">?</div><h2>${reset ? 'Reset your password.' : 'Check your inbox.'}</h2><p class="auth-description">${reset ? 'Enter the six-digit code and choose a new password.' : 'Enter the six-digit verification code sent to'} ${reset ? '' : `<strong>${html(authEmail)}</strong>.`} Code expires in 10 minutes and can only be used once.</p>${challenge.delivery === 'sandbox' ? `<p class="sandbox-note">Sandbox email delivery: check the local <strong>runtime/mail</strong> folder.${challenge.testCode ? ` Test code: <code data-test-code>${html(challenge.testCode)}</code>` : ''}</p>` : ''}<form class="form auth-form" data-form="${reset ? 'password-confirm' : 'email-verify'}"><label>Verification code<input class="otp-input" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" pattern="[0-9]{6}" maxlength="6" required></label>${reset ? passwordField('reset-password', true) : ''}<p class="error" role="alert"></p><button class="button full" type="submit">${reset ? 'Reset password' : 'Verify email'} ${icon('arrow')}</button></form><form class="form resend-form" data-form="email-resend">${honeypot()}${captchaSlot()}<p class="error" role="alert"></p><button type="submit" class="auth-link" id="resend-code">Resend code</button></form><p class="expiry-label" id="code-expiry"></p></div>`;
+  return `<div class="verification-step"><button class="auth-link back-link" type="button" data-auth-mode="${reset ? 'reset' : 'login'}">← Back</button><h2>${reset ? 'Reset your password.' : 'Check your inbox.'}</h2><p class="auth-description">${reset ? 'Enter the six-digit code and choose a new password.' : 'Enter the six-digit verification code sent to'} ${reset ? '' : `<strong>${html(authEmail)}</strong>.`} Code expires in 10 minutes and can only be used once.</p>${challenge.delivery === 'sandbox' ? `<p class="sandbox-note">Sandbox email delivery: check the local <strong>runtime/mail</strong> folder.${challenge.testCode ? ` Test code: <code data-test-code>${html(challenge.testCode)}</code>` : ''}</p>` : ''}<form class="form auth-form" data-form="${reset ? 'password-confirm' : 'email-verify'}"><label>Verification code<input class="otp-input" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" pattern="[0-9]{6}" maxlength="6" required></label>${reset ? passwordField('reset-password', true) : ''}<p class="error" role="alert"></p><button class="button full" type="submit">${reset ? 'Reset password' : 'Verify email'} ${icon('arrow')}</button></form><form class="form resend-form" data-form="email-resend">${honeypot()}${captchaSlot()}<p class="error" role="alert"></p><button type="submit" class="auth-link" id="resend-code">Resend code</button></form><p class="expiry-label" id="code-expiry"></p></div>`;
 }
 function updateChallengeTimer() {
   clearInterval(challengeTimer);
@@ -357,7 +379,124 @@ async function sendAuth(form, path, data, action) {
     }
   }
 }
+function authModeFromUrl() {
+  const mode = new URLSearchParams(location.search).get('mode');
+  return mode === 'register' || mode === 'reset' ? mode : 'login';
+}
+function switchAuthMode(mode, record) {
+  if (state?.user || !$('.auth-layout', panel)) return;
+  if (!authChallenge && mode === authMode) return;
+  authEmail = $('input[name=cf-email]', panel)?.value?.trim() || authEmail;
+  authMode = mode;
+  authChallenge = null;
+  captchaFallback = false;
+  clearInterval(challengeTimer);
+  const url = mode === 'login' ? '/account' : '/account?mode=' + mode;
+  if (record && location.pathname + location.search !== url) history.pushState(null, '', url);
+  renderAccount();
+}
+if (panel?.id === 'account-panel') {
+  addEventListener('popstate', () => switchAuthMode(authModeFromUrl(), false));
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      state?.user ||
+      link.origin !== location.origin ||
+      link.pathname !== '/account' ||
+      link.hash ||
+      link.target
+    )
+      return;
+    event.preventDefault();
+    const mode = new URL(link.href).searchParams.get('mode');
+    switchAuthMode(mode === 'register' || mode === 'reset' ? mode : 'login', true);
+  });
+}
+function authFields() {
+  const reset = authMode === 'reset',
+    register = authMode === 'register';
+  const title = register ? 'Make it yours.' : reset ? 'Forgot your password?' : 'Welcome back.';
+  const intro = register
+    ? 'Save your favorite pieces, collect offers and track every order.'
+    : reset
+      ? 'We will send a one-time code to your email address.'
+      : 'Enter your details. We’ll email you a one-time sign-in code.';
+  return `<h2 tabindex="-1">${title}</h2><p class="auth-description">${intro}</p>
+    ${authForm(authMode)}
+    ${register ? '<p class="auth-terms">Review the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>' : ''}
+    ${reset ? '<button class="auth-link" type="button" data-auth-mode="login">Return to sign in</button>' : ''}`;
+}
+let authResize;
+function renderAuthStep() {
+  const initial = !$('.auth-layout', panel);
+  if (initial) {
+    panel.replaceChildren(
+      fragment(`<div class="auth-layout">
+      <div class="auth-visual" aria-hidden="true">
+        <span>Fieldwork &nbsp; / &nbsp; Lighting</span>
+        <img data-art="login" src="/images/halo-1.webp" alt="" width="1120" height="1120">
+        <img data-art="register" src="/images/halo-6.webp" alt="" width="1120" height="1120">
+        <img data-art="reset" src="/images/halo-3.webp" alt="" width="1120" height="1120">
+        <div>Halo Dome<small></small></div>
+      </div>
+      <div class="panel auth-panel"><div class="auth-content">
+        <div class="auth-tabs">
+          <button type="button" data-auth-mode="login">Sign in</button>
+          <button type="button" data-auth-mode="register">Create account</button>
+        </div>
+        <div class="auth-step"></div>
+      </div></div></div>`),
+    );
+  }
+  const layout = $('.auth-layout', panel),
+    step = $('.auth-step', layout),
+    tabs = $('.auth-tabs', layout);
+  const height = layout.getBoundingClientRect().height;
+  const previous = layout.dataset.mode;
+  authResize?.cancel();
+  layout.dataset.mode = authMode;
+  $('.auth-visual small', layout).textContent =
+    { register: 'Burgundy', reset: 'Jade', login: 'Cobalt' }[authMode] + ' edition';
+  for (const image of $$('[data-art]', layout))
+    image.classList.toggle('current', image.dataset.art === authMode);
+  tabs.hidden = !!authChallenge || authMode === 'reset';
+  for (const button of $$('button', tabs))
+    button.setAttribute('aria-pressed', String(button.dataset.authMode === authMode));
+  step.replaceChildren(fragment(authChallenge ? renderVerification() : authFields()));
+  if (initial) return;
+  if (!reduceMotion.matches) {
+    const next = layout.getBoundingClientRect().height;
+    const timing = { duration: 290, easing: 'cubic-bezier(.2,.8,.2,1)' };
+    if (height !== next)
+      authResize = layout.animate([{ height: height + 'px' }, { height: next + 'px' }], timing);
+    step.getAnimations().forEach((animation) => animation.cancel());
+    step.animate(
+      [
+        { opacity: 0.2, transform: 'translateX(' + (previous === 'register' ? -12 : 12) + 'px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      timing,
+    );
+  }
+  const heading = $('h2', step);
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  if (heading.getBoundingClientRect().top < $('.site-header').getBoundingClientRect().bottom) {
+    panel.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+  }
+}
+function securityControls(user, compact = false) {
+  return `<div class="${compact ? 'security-setup' : 'panel'}" id="security">${compact ? '' : '<h2>Account security</h2>'}${user.mfa ? `<p class="form-note">Your authenticator is enabled. Confirm your password and a fresh code to turn it off.</p><form class="form" data-form="mfa-disable">${passwordField('mfa-disable-password')}<label>Authenticator or recovery code<input name="code" placeholder="Authenticator or recovery code" maxlength="16" required></label><p class="error"></p><button class="outline-button">Disable authenticator</button></form>` : `<p class="form-note">Add a second sign-in factor using your authenticator app.</p><form class="form" data-form="mfa-start">${passwordField('mfa-start-password')}<p class="error"></p><button class="outline-button">Set up authenticator</button></form><div id="mfa-setup"></div>`}</div>`;
+}
 function renderAccount() {
+  if(panel?.id === "team-panel") { if(adminView==="security") renderTeam().catch(errorPanel); return; }
   if (window.grecaptcha)
     for (const form of $$('form', panel)) {
       const widget = captchaWidgets.get(form);
@@ -373,7 +512,7 @@ function renderAccount() {
     }
   const user = state.user;
   if (!user) {
-    panel.replaceChildren(fragment(`<div class="auth-layout"><div class="auth-visual"><img src="/images/hero.jpg" alt="Thoughtfully selected products in a glacier-blue studio" width="900" height="900"></div><div class="panel auth-panel">${authChallenge ? renderVerification() : `<div class="auth-content"><div class="auth-tabs"><button type="button" data-auth-mode="login" aria-pressed="${authMode === 'login'}">Sign in</button><button type="button" data-auth-mode="register" aria-pressed="${authMode === 'register'}">Create account</button></div><h2>${authMode === 'register' ? 'Make it yours.' : authMode === 'reset' ? 'Forgot your password?' : 'Welcome back.'}</h2><p class="auth-description">${authMode === 'register' ? 'Create your account to save finds and manage orders.' : authMode === 'reset' ? 'We will send a one-time code to your email address.' : 'Sign in to your Cartfletch account.'}</p>${authForm(authMode)}${authMode === 'reset' ? '<button class="auth-link" type="button" data-auth-mode="login">Return to sign in</button>' : ''}</div>`}</div></div>`));
+    renderAuthStep();
     void mountCaptcha(
       $(
         '.auth-form[data-form="login"],.auth-form[data-form="register"],.auth-form[data-form="password-reset"],.resend-form',
@@ -386,7 +525,8 @@ function renderAccount() {
     void renderRestricted();
     return;
   }
-  panel.replaceChildren(fragment(`<div class="content-columns"><div class="panel"><h2>Hello, ${html(user.name)}.</h2><p class="muted">${html(user.email)}</p><div class="stack">${(state.invitations || []).map((invite) => `<article class="ticket"><h3>Workspace invitation</h3><p>Join ${html(invite.seller)} as ${html(invite.role)}.</p><button class="button" data-invite="${html(invite.id)}">Accept invitation</button></article>`).join('')}<a class="button full" href="/orders">Your orders ${icon('arrow')}</a><a class="outline-button full" href="/saved">Saved finds</a><a class="outline-button full" href="/notifications">Notifications${state.unread ? ` (${state.unread})` : ''}</a><a class="outline-button full" href="/support">Support requests</a>${user.role !== 'shopper' ? '<a href="/operations" class="button full">Open operations →</a>' : ''}<button class="outline-button full" data-logout>Sign out</button></div></div><div class="panel"><h2>Account security</h2>${user.mfa ? `<p class="form-note">Your authenticator is enabled. Confirm your password and a fresh code to turn it off.</p><form class="form" data-form="mfa-disable">${passwordField('mfa-disable-password')}<label>Authenticator or recovery code<input name="code" placeholder="Authenticator or recovery code" maxlength="16" required></label><p class="error"></p><button class="outline-button">Disable authenticator</button></form>` : `<p class="form-note">Add a second sign-in factor using your authenticator app.</p><form class="form" data-form="mfa-start">${passwordField('mfa-start-password')}<p class="error"></p><button class="outline-button">Set up authenticator</button></form><div id="mfa-setup"></div>`}</div>${user.role === 'shopper' ? `<div id="seller" class="panel"><h2>Become a seller.</h2><p class="form-note">Open your own sandbox storefront and manage your catalog and orders.</p><form class="form" data-form="seller"><label>Shop name<input name="name" placeholder="Your shop name" minlength="3" maxlength="60" required></label><p class="error"></p><button class="button" type="submit">Create shop ${icon('arrow')}</button></form></div>` : `<div class="panel"><h2>Workspace access</h2><p>${html(user.seller || 'Platform')} · ${html(user.role)}</p><p class="form-note">Access is scoped to your assigned role.</p></div>`}</div><div id="account-extras"></div>`));
+  panel.replaceChildren(fragment(`<div class="content-columns"><div class="panel"><h2>Hello, ${html(user.name)}.</h2><p class="muted">${html(user.email)}</p><div class="stack">${(state.invitations || []).map((invite) => `<article class="ticket"><h3>Workspace invitation</h3><p>Join ${html(invite.seller)} as ${html(invite.role)}.</p><button class="button" data-invite="${html(invite.id)}">Accept invitation</button></article>`).join('')}<a class="button full" href="/orders">Your orders ${icon('arrow')}</a><a class="outline-button full" href="/saved">Saved finds</a><a class="outline-button full" href="/notifications">Notifications${state.unread ? ` (${state.unread})` : ''}</a><a class="outline-button full" href="/support">Support requests</a>${user.role !== 'shopper' ? '<a href="/operations" class="button full">Open operations →</a>' : ''}<button class="outline-button full" data-logout>Sign out</button></div></div>${securityControls(user)}${user.role === 'shopper' ? `<div id="seller" class="panel"><h2>Become a seller.</h2><p class="form-note">Your workspace opens immediately. New listings stay private until your shop is approved.</p><form class="form" data-form="seller"><label>Shop name<input name="name" placeholder="Your shop name" minlength="3" maxlength="60" required></label><p class="error"></p><button class="button" type="submit">Create shop ${icon('arrow')}</button></form></div>` : `<div class="panel"><h2>Workspace access</h2><p>${html(user.seller || 'Platform')} · ${html(user.role)}</p><p class="form-note">Access is scoped to your assigned role.</p></div>`}</div><div id="workspace"></div><div id="privacy"><div id="account-extras"></div></div>`));
+  renderWorkspace().catch(e=>toast(e.message,true));
   renderAccountExtras().catch((e) => toast(e.message, true));
 }
 async function renderSaved() {
@@ -436,14 +576,18 @@ const productImages = [
   'notebook',
 ];
 function productForm(p = {}) {
-  return `<form class="form" data-form="product" ${p.id ? `data-id="${html(p.id)}" data-version="${p.version}"` : ''}><label>Product name<input name="name" placeholder="Studio Wireless Headphones" value="${html(p.name || '')}" required maxlength="100"></label><label>Category<select name="category">${['Technology', 'Living', 'Style', 'Everyday'].map((c) => `<option ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>${state.user.role === 'admin' ? `<label>Seller<input name="seller" placeholder="Shop name" value="${html(p.seller || '')}" required></label>` : ''}<label>Price in USD<input type="number" name="price" placeholder="49.99" min="0.01" max="100000" step="0.01" value="${p.price ? (p.price / 100).toFixed(2) : ''}" required></label>${!p.id ? '<label>Initial stock<input type="number" name="stock" placeholder="10" value="0" min="0" max="99999" required></label>' : ''}<label>Barcode<input name="barcode" placeholder="Product barcode or SKU" value="${html(p.barcode || '')}" ${p.id ? 'readonly' : ''} pattern="[A-Za-z0-9-]+" maxlength="50" required></label><label>Variant group<input name="variantGroup" value="${html(p.variant_group || '')}" placeholder="e.g. studio-headphones" maxlength="60"></label>${['color', 'size', 'material'].map((k) => `<label class="capitalize">${k}<input name="${k}" value="${html(JSON.parse(p.attributes_json || '{}')[k] || '')}" placeholder="Enter ${k} if applicable" maxlength="60"></label>`).join('')}<label>Product image<select name="image">${[...productImages, ...(operationsData?.media || []).filter((m) => m.status === 'approved' && (!p.seller || p.seller === m.seller)).map((m) => m.id)].map((i) => `<option value="${i}" ${p.image === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label><label>Description<textarea name="description" placeholder="Describe materials, qualities and use" minlength="10" maxlength="1000" required>${html(p.description || '')}</textarea></label>${p.id ? `<label>Visibility<select name="active"><option value="true" ${p.active ? 'selected' : ''}>Published</option><option value="false" ${!p.active ? 'selected' : ''}>Hidden</option></select></label>` : ''}<p class="error"></p><button class="button">${p.id ? 'Save product' : 'Publish product'}</button></form>`;
+  return `<form class="form" data-form="product" ${p.id ? `data-id="${html(p.id)}" data-version="${p.version}"` : ''}><label>Product name<input name="name" placeholder="Studio Wireless Headphones" value="${html(p.name || '')}" required maxlength="100"></label><label>Category<select name="category">${['Technology', 'Living', 'Style', 'Everyday'].map((c) => `<option ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>${state.user.role === 'admin' ? `<label>Seller<input name="seller" placeholder="Shop name" value="${html(p.seller || '')}" required></label>` : ''}<label>Price in USD<input type="number" name="price" placeholder="49.99" min="0.01" max="100000" step="0.01" value="${p.price ? (p.price / 100).toFixed(2) : ''}" required></label>${!p.id ? '<label>Initial stock<input type="number" name="stock" placeholder="10" value="0" min="0" max="99999" required></label>' : ''}<label>Barcode<input name="barcode" placeholder="Product barcode or SKU" value="${html(p.barcode || '')}" ${p.id ? 'readonly' : ''} pattern="[A-Za-z0-9-]+" maxlength="50" required></label><label>Variant group<input name="variantGroup" value="${html(p.variant_group || '')}" placeholder="e.g. studio-headphones" maxlength="60"></label>${['color', 'size', 'material'].map((k) => `<label class="capitalize">${k}<input name="${k}" value="${html(JSON.parse(p.attributes_json || '{}')[k] || '')}" placeholder="Enter ${k} if applicable" maxlength="60"></label>`).join('')}<label>Product image<select name="image">${[...productImages, ...(operationsData?.media || []).filter((m) => m.status === 'approved' && (!p.seller || p.seller === m.seller)).map((m) => m.id)].map((i) => `<option value="${i}" ${p.image === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label><label>Description<textarea name="description" placeholder="Describe materials, qualities and use" minlength="10" maxlength="1000" required>${html(p.description || '')}</textarea></label>${p.id ? `<label>Visibility<select name="active"><option value="true" ${p.active||p.queued ? 'selected' : ''}>Publish when approved</option><option value="false" ${!p.active&&!p.queued ? 'selected' : ''}>Hidden</option></select></label>` : ''}<p class="error"></p><button class="button">${p.id ? 'Save product' : 'Publish product'}</button></form>`;
 }
 function tab(name, label, visible = true) {
   return visible
     ? `<button role="tab" type="button" data-tab="${name}" class="${operationsTab === name ? 'active' : ''}" aria-selected="${operationsTab === name}">${label}</button>`
     : '';
 }
+let operationsRequest = 0;
 async function renderOperations() {
+  const target = panel.id === 'team-panel' ? $('#owner-workspace') : panel;
+  if (!target) return;
+  const request = ++operationsRequest;
   const user = state.user;
   if (!user || user.role === 'shopper') {
     panel.replaceChildren(fragment(empty(
@@ -454,8 +598,9 @@ async function renderOperations() {
     )));
     return;
   }
-  operationsData = await api('/operations');
-  const d = operationsData;
+  const d = await api('/operations');
+  if (!target.isConnected || request !== operationsRequest) return;
+  operationsData = d;
   const commerce = ['admin', 'seller', 'staff', 'stock', 'fulfillment'].includes(user.role),
     edit = ['admin', 'seller'].includes(user.role),
     stock = ['admin', 'seller', 'stock'].includes(user.role),
@@ -472,7 +617,7 @@ async function renderOperations() {
     ...extras.map((x) => x[0]),
   ];
   if (!tabs.includes(operationsTab)) operationsTab = tabs[0];
-  panel.replaceChildren(fragment(`<div class="page-heading"><p>${html(user.seller || 'Platform workspace')} · ${html(user.role)}</p></div>${
+  target.replaceChildren(fragment(`<div class="page-heading"><p>${html(user.seller || 'Platform workspace')} · ${html(user.role)}</p>${d.vendorStatus && d.vendorStatus!=='approved'?`<p>Shop status · ${html(d.vendorStatus)}. Listings stay private until approval.</p>`:''}</div>${
     commerce
       ? `<div class="metric-grid">${[
           ['Products', d.metrics.products],
@@ -486,12 +631,12 @@ async function renderOperations() {
           )
           .join('')}</div>`
       : ''
-  }<div class="ops-tabs" role="tablist" aria-label="Operations">${tab('inventory', 'Inventory', commerce)}${tab('orders', 'Fulfillment', commerce)}${tab('product', 'Add product', edit)}${tab('staff', 'Team access', edit)}${tab('tickets', 'Support', support)}${tab('returns', 'Returns', support)}${tab('reviews', 'Moderation', moderate)}${tab('audit', 'Audit', user.role === 'admin')}${extras.map((x) => tab(...x)).join('')}</div>${
+  }${panel.id === 'team-panel' ? ownerToolPicker(tabs,extras) : `<div class="ops-tabs" role="tablist" aria-label="Operations">${tab('inventory', 'Inventory', commerce)}${tab('orders', 'Fulfillment', commerce)}${tab('product', 'Add product', edit)}${tab('staff', 'Team access', edit)}${tab('tickets', 'Support', support)}${tab('returns', 'Returns', support)}${tab('reviews', 'Moderation', moderate)}${tab('audit', 'Audit', user.role === 'admin')}${extras.map((x) => tab(...x)).join('')}</div>`}${
     commerce
       ? `<section class="ops-section" data-section="inventory" ${operationsTab === 'inventory' ? '' : 'hidden'}><div class="panel"><h2>Inventory</h2><label class="search-field"><input id="stock-search" placeholder="Search product or scan barcode" aria-label="Filter inventory"></label><div class="table-wrap"><table><thead><tr><th>Product</th><th>Barcode</th><th>Price</th><th>Stock</th>${stock ? '<th>Adjust units</th>' : ''}${edit ? '<th>Catalog</th>' : ''}</tr></thead><tbody>${d.items
           .map(
             (p) =>
-              `<tr data-stock-row="${html((p.name + ' ' + p.barcode).toLowerCase())}"><td><strong>${html(p.name)}</strong><br><span class="muted">${p.active ? 'Published' : 'Hidden'}</span></td><td>${html(p.barcode)}</td><td>${money(p.price)}</td><td>${p.stock}</td>${
+              `<tr data-stock-row="${html((p.name + ' ' + p.barcode).toLowerCase())}"><td><strong>${html(p.name)}</strong><br><span class="muted">${p.active ? 'Published' : p.queued ? 'Awaiting shop approval' : 'Hidden'}</span></td><td>${html(p.barcode)}</td><td>${money(p.price)}</td><td>${p.stock}</td>${
                 stock
                   ? `<td><form class="inline-form" data-form="stock" data-id="${html(p.id)}" data-version="${p.version}"><input type="number" name="delta" placeholder="± units" aria-label="Stock adjustment for ${html(p.name)}" min="-99999" max="99999" required>${locationSelect(
                       d.inventory.locations.filter((l) => l.seller === p.seller),
@@ -518,13 +663,22 @@ async function renderOperations() {
           )}</tbody></table></div>${d.lines.length ? '' : '<p class="muted">No orders to fulfill yet.</p>'}</div></section>`
       : ''
   }${edit ? `<section class="ops-section" data-section="product" ${operationsTab === 'product' ? '' : 'hidden'}><div class="panel"><h2>Add a product</h2>${productForm()}</div></section><section class="ops-section" data-section="staff" ${operationsTab === 'staff' ? '' : 'hidden'}><div class="panel"><h2>Invite team member</h2><p class="form-note">The team member must have an existing shopper account.</p><form class="form" data-form="staff"><label>Account email<input type="email" name="email" placeholder="staff@example.com" required></label><label>Role<select name="role">${(user.role === 'admin' ? ['seller', 'staff', 'stock', 'fulfillment', 'support', 'moderator'] : ['staff', 'stock', 'fulfillment']).map((r) => `<option>${r}</option>`).join('')}</select></label>${user.role === 'admin' ? '<label>Shop or workspace<input name="seller" placeholder="Shop name or Platform" required></label>' : ''}<p class="error"></p><button class="button">Send invitation</button></form></div></section>` : ''}${support ? `<section class="ops-section" data-section="tickets" ${operationsTab === 'tickets' ? '' : 'hidden'}><div class="panel"><h2>Support requests</h2><div class="stack">${d.tickets.map((t) => `<article class="ticket"><h3>${html(t.subject)}</h3><span class="status">${html(t.status)}</span><p>${html(t.message)}</p>${t.status === 'open' ? `<form class="form" data-form="reply" data-id="${html(t.id)}"><label>Response<textarea name="response" placeholder="Write a helpful response" required minlength="5" maxlength="2000"></textarea></label><p class="error"></p><button class="button">Reply and close</button></form>` : `<p>${html(t.response)}</p>`}</article>`).join('') || '<p class="muted">No support requests.</p>'}</div></div></section><section class="ops-section" data-section="returns" ${operationsTab === 'returns' ? '' : 'hidden'}><div class="panel"><h2>Return requests</h2><div class="stack">${d.returns.map((r) => `<article class="ticket"><h3>Order ${html(r.order_id.slice(0, 8))} · ${html(r.product)}</h3><p>${r.qty} units · ${money(r.qty * r.price)} gross item value</p><p>${html(r.reason)}</p><span class="status">${html(r.status)}</span>${r.status === 'requested' ? `<div class="row-actions"><button class="button" data-return="${html(r.id)}" data-status="approved">Approve received return</button><button class="outline-button" data-return="${html(r.id)}" data-status="rejected">Reject</button></div>` : ''}</article>`).join('') || '<p class="muted">No return requests.</p>'}</div></div></section>` : ''}${moderate ? `<section class="ops-section" data-section="reviews" ${operationsTab === 'reviews' ? '' : 'hidden'}><div class="panel"><h2>Review moderation</h2><div class="stack">${d.reviews.map((r) => `<article class="ticket"><h3>${html(r.name)} · ${r.rating}/5</h3><p>${html(r.body)}</p><button class="outline-button" data-moderate="${html(r.product)}" data-user="${html(r.user_id)}" data-published="${!r.published}">${r.published ? 'Hide review' : 'Publish review'}</button></article>`).join('') || '<p class="muted">No reviews to moderate.</p>'}</div></div></section>` : ''}${user.role === 'admin' ? `<section class="ops-section" data-section="audit" ${operationsTab === 'audit' ? '' : 'hidden'}><div class="panel"><h2>Activity log</h2><p class="status">${d.auditIntegrity.valid ? 'Audit chain verified' : 'Audit chain integrity failure'}</p><div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Target</th></tr></thead><tbody>${d.audit.map((a) => `<tr><td>${html(date(a.created))}</td><td>${html(a.action)}</td><td>${html(a.target)}</td></tr>`).join('')}</tbody></table></div></div></section>` : ''}`));
-  panel.append(fragment(enterpriseSections(d, user, extras)));
+  target.append(fragment(enterpriseSections(d, user, extras)));
+  const picker = $('#owner-tool', target);
+  if (picker) prepareOwnerTools(target, picker);
 }
 async function render() {
   if (!panel) return;
   try {
     if (!state) await ready;
     switch (panel.id) {
+      case 'team-panel':
+        await renderTeam();
+        break;
+      case 'tracking-panel':
+      case 'returns-panel':
+        await serviceOrders();
+        break;
       case 'cart-panel':
         await renderCart();
         break;
@@ -581,14 +735,17 @@ async function submitForm(form) {
   switch (type) {
     case 'mfa-start': {
       const result = await api('/mfa/start', data);
+      if (!form.isConnected) return;
+      form.reset();
       form.hidden = true;
       $('#mfa-setup').replaceChildren(fragment(`<form class="form" data-form="mfa-confirm"><p class="form-note">In your authenticator app, add a time-based account named Cartfletch. Enter this setup key:</p><code class="setup-key">${html(result.secret)}</code><label>Authenticator code<input name="code" inputmode="numeric" placeholder="6-digit code" pattern="[0-9]{6}" required></label><p class="error"></p><button class="button">Verify and enable</button></form>`));
+      $('#mfa-setup input').focus();
       break;
     }
     case 'mfa-confirm': {
       const result = await api('/mfa/confirm', data);
       await getIdentity();
-      renderAccount();
+      if(panel.id==='team-panel') { if(adminView!=='security')return; await renderTeam(); } else renderAccount();
       panel.prepend(fragment(`<div class="panel recovery-panel"><h2>Save your recovery codes</h2><p class="form-note">Each code works once. Keep them somewhere secure. They will only be shown now.</p><pre class="setup-key">${result.recovery.map(html).join('\n')}</pre><button class="button" data-dismiss-recovery>I've saved my codes</button></div>`));
       toast('Authenticator enabled.');
       break;
@@ -623,6 +780,7 @@ async function submitForm(form) {
       break;
     }
     case 'email-verify': {
+      const next = new URLSearchParams(location.search).get('next');
       state = await api('/email/verify', {
         challengeId: authChallenge.challengeId,
         code: data.code,
@@ -630,9 +788,14 @@ async function submitForm(form) {
       authChallenge = null;
       authMode = 'login';
       clearInterval(challengeTimer);
+      if (/^\/admin(?:\/(?:vendors|catalog|support|fulfillment|team|trash|security|operations))?$/.test(next)) {
+        location.replace(next);
+        return;
+      }
+      history.replaceState(null,'','/account');
       updateHeader();
       renderAccount();
-      toast('Email verified. Welcome to Cartfletch.');
+      toast('Email verified. You’re signed in.');
       break;
     }
     case 'password-confirm': {
@@ -643,6 +806,7 @@ async function submitForm(form) {
       });
       authChallenge = null;
       authMode = 'login';
+      history.replaceState(null,'','/account');
       clearInterval(challengeTimer);
       renderAccount();
       toast('Password reset. Sign in with your new password.');
@@ -807,7 +971,16 @@ document.addEventListener('submit', (event) => {
   if (button) button.disabled = true;
   const error = $('.error', form);
   if (error) error.textContent = '';
-  mutation(() => submitForm(form))
+  mutation(async () => {
+    if (panel?.id === 'team-panel' && !['ops-refresh','mfa-start','mfa-confirm'].includes(form.dataset.form)) {
+      const label = button?.textContent.trim() || 'Save';
+      const context = form.closest('details.ticket')?.querySelector('summary small')?.textContent ||
+        form.closest('article,tr,section')?.querySelector('h2,h3,td')?.textContent;
+      if (!await confirmDesk(label+'?', (context ? context+' · ' : '') +
+        deskFormEffect(form),label) || !form.isConnected) return;
+    }
+    await submitForm(form);
+  })
     .catch((e) => {
       if (error) error.textContent = e.message;
       else toast(e.message, true);
@@ -825,12 +998,7 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (d.authMode) {
-    authEmail = $('input[name=cf-email]', panel)?.value?.trim() || authEmail;
-    authMode = d.authMode;
-    authChallenge = null;
-    captchaFallback = false;
-    clearInterval(challengeTimer);
-    renderAccount();
+    if(!$('.auth-form button[type=submit]:disabled',panel))switchAuthMode(d.authMode,true);
     return;
   }
   if (d.passwordToggle) {
@@ -876,6 +1044,14 @@ document.addEventListener('click', (event) => {
     return;
   b.disabled = true;
   mutation(async () => {
+    if (panel?.id === 'team-panel') {
+      const label = b.textContent.trim();
+      const item = b.closest('article,tr')?.querySelector('h3,td')?.textContent;
+      if (!await confirmDesk(label+'?', 'logout' in d ? 'This ends your session on this device.' :
+        (item ? item+' · ' : '')+(d.fulfill ? 'Update tracking to '+d.status+' for this order line.' :
+        d.return ? 'Mark this return '+d.status+'. Approval creates a sandbox refund.' :
+        'Change whether shoppers can read this review.'),label) || !b.isConnected) return;
+    }
     if (d.add) {
       state.cart = await api('/cart', { product: d.add, qty: 1, delta: true });
       updateHeader();
@@ -904,6 +1080,10 @@ document.addEventListener('click', (event) => {
       await renderCart();
     } else if ('logout' in d) {
       state = await api('/logout', {});
+      if (panel?.id === 'team-panel') {
+        lockDesk();
+        return;
+      }
       authMode = 'login';
       authChallenge = null;
       authEmail = '';
@@ -960,14 +1140,15 @@ document.addEventListener('input', (e) => {
       level = value.length < 12 ? 1 : 2;
       if (value.length >= 12 && new Set(value).size >= 8) level = 3;
       if (value.length >= 16 && new Set(value).size >= 10) level = 4;
+      if (/^(?:password|123456|qwerty|cartfletch|letmein)/i.test(value)||/(.{1,6})\1{2}/.test(value))level=Math.min(2,level);
     }
     strength.dataset.level = String(level);
     $('.strength-label', strength).textContent = [
       'Use a unique password of 12 or more characters.',
-      'Too short ? use at least 12 characters.',
-      'Fair ? add length or variety.',
-      'Good password length and variety.',
-      'Strong password length and variety.',
+      'Too short. Use at least 12 characters.',
+      'Weak. Add more unrelated words or characters.',
+      'Good. Try 16 or more characters for a stronger password.',
+      'Strong length and variety. Keep this password unique.',
     ][level];
   }
   if (e.target.id === 'stock-search') {
@@ -996,21 +1177,238 @@ appearance.addEventListener('click', () => {
   const box = appearance.getBoundingClientRect();
   root.style.setProperty('--sun-x', box.left + box.width / 2 + 'px');
   root.style.setProperty('--sun-y', box.top + box.height / 2 + 'px');
-  transition = document.startViewTransition(apply);
+  root.classList.add('theme-change');
+  const current=transition=document.startViewTransition(apply);
+  current.finished.finally(()=>{if(transition===current)root.classList.remove('theme-change')});
 });
 
-const directory = $('#explore');
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && directory.open) {
-    directory.open = false;
-    $('summary', directory).focus();
+if (panel?.id !== 'team-panel') {
+const menus = $$('.browse details');
+const finder = $('.finder');
+const search = $('input', finder);
+const matches = $('#matches');
+const note = $('#search-note');
+let timerSearch,
+  pendingSearch,
+  activeMatch = -1;
+function closeSearch() {
+  clearTimeout(timerSearch);
+  pendingSearch?.abort();
+  matches.hidden = true;
+  search.setAttribute('aria-expanded', 'false');
+  search.removeAttribute('aria-activedescendant');
+  note.textContent = '';
+  activeMatch = -1;
+}
+function recentQueries() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('cf-recent'));
+    if (Array.isArray(saved)) return saved.filter((v) => typeof v === 'string').slice(0, 5);
+  } catch {}
+  return [];
+}
+function remember(query) {
+  if (!query) return;
+  try {
+    localStorage.setItem(
+      'cf-recent',
+      JSON.stringify([query, ...recentQueries().filter((q) => q !== query)].slice(0, 5)),
+    );
+  } catch {}
+}
+function suggest(items) {
+  matches.replaceChildren();
+  for (const [i, item] of items.entries()) {
+    const option = document.createElement('a');
+    option.id = 'match-' + i;
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
+    option.tabIndex = -1;
+    option.href = item.url;
+    if (item.image) {
+      const image = new Image(44, 44);
+      image.alt = '';
+      image.src = '/images/' + item.image + '.jpg';
+      option.append(image);
+    }
+    const label = document.createElement('span');
+    label.textContent = item.label;
+    option.append(label);
+    option.onclick = () => remember(search.value.trim());
+    matches.append(option);
+  }
+  matches.hidden = !items.length;
+  search.setAttribute('aria-expanded', String(!!items.length));
+  note.textContent = '';
+}
+function queryCatalog() {
+  closeSearch();
+  const query = search.value.trim();
+  $('[data-clear-search]', finder).hidden = !search.value;
+  if (!query) {
+    const recent = recentQueries();
+    suggest(
+      recent.length
+        ? recent.map((q) => ({ label: 'Recent · ' + q, url: '/shop?q=' + encodeURIComponent(q) }))
+        : [
+            { label: 'Lighting', image: 'studio-01-1', url: '/shop?q=lamp' },
+            { label: 'Tableware', image: 'studio-13-3', url: '/shop?q=mug' },
+            { label: 'Headphones', image: 'headphones', url: '/shop?q=headphones' },
+            { label: 'Browse all collections', url: '/collections' },
+          ],
+    );
+    return;
+  }
+  timerSearch = setTimeout(async () => {
+    const controller = new AbortController();
+    pendingSearch = controller;
+    try {
+      const response = await fetch('/api/suggest?q=' + encodeURIComponent(query), {
+        signal: controller.signal,
+      });
+      if (!response.ok) throw Error();
+      const rows = await response.json();
+      if (controller.signal.aborted) return;
+      const choices = rows.map((p) => ({
+        label: p.name + ' · ' + money(p.price),
+        image: p.image,
+        url: '/product/' + encodeURIComponent(p.id),
+      }));
+      for (const [key, prefix] of [
+        ['category', 'Department'],
+        ['seller', 'Shop'],
+      ]) {
+        const match = rows.find((p) => p[key].toLowerCase().includes(query.toLowerCase()));
+        if (match)
+          choices.push({
+            label: prefix + ' · ' + match[key],
+            url:
+              '/shop?' + (key === 'category' ? 'category' : 'q') + '=' + encodeURIComponent(match[key]),
+          });
+      }
+      choices.push({
+        label: rows.length ? 'Show all matches for “' + query + '”' : 'No matches · Browse all products',
+        url: rows.length ? '/shop?q=' + encodeURIComponent(query) : '/shop',
+      });
+      suggest(choices);
+    } catch {
+      if (!controller.signal.aborted)
+        note.textContent = 'Suggestions unavailable. Press Enter to search.';
+    }
+  }, 110);
+}
+finder.onsubmit = () => remember(search.value.trim());
+search.addEventListener('input', queryCatalog);
+search.addEventListener('focus', queryCatalog);
+search.addEventListener('click', () => {
+  if (matches.hidden) queryCatalog();
+});
+$('[data-clear-search]', finder).onclick = () => {
+  search.value = '';
+  search.focus();
+  queryCatalog();
+};
+finder.addEventListener('submit', closeSearch);
+search.addEventListener('keydown', (e) => {
+  if (matches.hidden || e.isComposing) return;
+  const list = [...matches.children];
+  if (e.key === 'Enter' && activeMatch >= 0) {
+    e.preventDefault();
+    list[activeMatch].click();
+    return;
+  }
+  if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+  e.preventDefault();
+  activeMatch =
+    e.key === 'ArrowDown'
+      ? (activeMatch + 1) % list.length
+      : activeMatch <= 0
+        ? list.length - 1
+        : activeMatch - 1;
+  list.forEach((a, i) => a.setAttribute('aria-selected', String(i === activeMatch)));
+  search.setAttribute('aria-activedescendant', list[activeMatch].id);
+  list[activeMatch].scrollIntoView({ block: 'nearest' });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  closeSearch();
+  const open = menus.find((d) => d.open);
+  if (open) {
+    open.open = false;
+    $('summary', open).focus();
   }
 });
-for (const type of ['click', 'focusin']) {
-  document.addEventListener(type, event => {
-    if (!directory.contains(event.target) || event.target.closest('.directory a')) directory.open = false;
+for (const type of ['click', 'focusin'])
+  document.addEventListener(type, (event) => {
+    if (!finder.contains(event.target)) closeSearch();
+    menus.forEach((menu) => {
+      if (!menu.contains(event.target)) menu.open = false;
+    });
+  });
+for (const menu of menus) {
+  menu.addEventListener('toggle', () => {
+    if (!menu.open) return;
+    closeSearch();
+    for (const other of menus) if (menu !== other) other.open = false;
+  });
+  menu.addEventListener('keydown', (event) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    menu.open = true;
+    const links = $$('a', menu).filter((a) => a.getClientRects().length);
+    const i = links.indexOf(document.activeElement);
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? links.length - 1
+          : event.key === 'ArrowDown'
+            ? (i + 1) % links.length
+            : i <= 0
+              ? links.length - 1
+              : i - 1;
+    links[next]?.focus();
   });
 }
+addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  closeSearch();
+  menus.forEach((d) => (d.open = false));
+  getIdentity().then(render).catch(errorPanel);
+});
+}
+const smallFooter=matchMedia('(max-width:720px)');
+const foldFooter=()=>$$('.foot-grid details').forEach(d=>{d.open=!smallFooter.matches});
+smallFooter.addEventListener('change',foldFooter);
+foldFooter();
+document.addEventListener('click',e=>{
+  const pick=e.target.closest('[data-swatch]');
+  if(!pick)return;
+  const card=pick.closest('.product-card');
+  const item=JSON.parse(pick.dataset.option);
+  const url='/product/'+encodeURIComponent(item.id);
+  $$('[data-swatch]',card).forEach(b=>b.setAttribute('aria-pressed',String(b===pick)));
+  const picture=$('.product-picture a',card);
+  picture.href=url;
+  picture.setAttribute('aria-label','View '+item.name);
+  const img=$('img',picture);
+  img.src='/images/'+item.image+'.jpg';
+  img.alt=item.name;
+  const title=$('h3 a',card);
+  title.href=url;
+  title.textContent=item.name;
+  $('.price',card).textContent=money(item.price);
+  const add=$('[data-add]',card),save=$('[data-save]',card);
+  add.dataset.add=item.id;
+  add.disabled=!item.stock;
+  add.setAttribute('aria-label','Add '+item.name+' to bag');
+  $('.sold-label',card).hidden=!!item.stock;
+  save.dataset.save=item.id;
+  save.dataset.saveName=item.name;
+  $('[data-compare]',card).dataset.compare=item.id;
+  if(state)updateHeader();
+  updateCompare();
+});
 for (const type of ['contextmenu','dragstart']) {
   document.addEventListener(type, event => {
     if (event.target instanceof HTMLImageElement) event.preventDefault();
@@ -1039,6 +1437,7 @@ for (const [index, tone] of tones.entries()) {
 }
 const returnLink = $('.to-top');
 function readingProgress() {
+  if (!returnLink) return;
   const range = root.scrollHeight - innerHeight;
   returnLink.hidden = scrollY < Math.min(innerHeight * .5, range * .6) || range <= 0;
   $('circle',returnLink).setAttribute('stroke-dashoffset', String(100 - 100 * scrollY / Math.max(1,range)));
@@ -1095,7 +1494,7 @@ function updateCompare() {
     b.setAttribute('aria-pressed', String(compareIds.includes(b.dataset.compare))),
   );
   let bar = $('#compare-bar');
-  if (!compareIds.length || panel?.id === 'compare-panel') {
+  if (!compareIds.length || ['compare-panel','team-panel'].includes(panel?.id)) {
     bar?.remove();
     return;
   }
@@ -1144,14 +1543,14 @@ async function renderCompare() {
     ['Seller', (p) => p.seller],
     ['Availability', (p) => (p.stock ? `${p.stock} available` : 'Sold out')],
     ['Category', (p) => p.category],
-    ...['color', 'size', 'material'].map((k) => [
+    ...[...new Set(items.flatMap(p=>Object.keys(JSON.parse(p.attributes_json||'{}'))))].map((k) => [
       k,
       (p) => JSON.parse(p.attributes_json || '{}')[k] || '—',
     ]),
     ['Description', (p) => p.description],
   ];
   panel.replaceChildren(fragment(items.length
-    ? `<div class="panel table-wrap"><table class="comparison-table"><thead><tr><th>Product</th>${items.map((p) => `<th><img src="/images/${html(p.image)}.jpg" alt="${html(p.name)}"><a href="/product/${html(p.id)}">${html(p.name)}</a><button class="compare-link" data-compare="${html(p.id)}">Remove</button></th>`).join('')}</tr></thead><tbody>${rows.map(([label, value]) => `<tr><th>${html(label)}</th>${items.map((p) => `<td>${html(value(p))}</td>`).join('')}</tr>`).join('')}<tr><th></th>${items.map((p) => `<td><button class="button" data-add="${html(p.id)}" ${p.stock ? '' : 'disabled'}>Add to bag</button></td>`).join('')}</tr></tbody></table></div><a class="text-link" href="/shop">Continue shopping →</a>`
+    ? `<div class="panel table-wrap"><table class="comparison-table"><thead><tr><th>Product</th>${items.map((p) => `<th><img src="/images/${html(p.image)}.jpg" alt="${html(p.name)}"><a href="/product/${html(p.id)}">${html(p.name)}</a><button class="compare-link" data-compare="${html(p.id)}">Remove</button></th>`).join('')}</tr></thead><tbody>${rows.map(([label, value]) => `<tr class="${new Set(items.map(value)).size>1?'diff':''}"><th>${html(label)}</th>${items.map((p) => `<td>${html(value(p))}</td>`).join('')}</tr>`).join('')}<tr><th></th>${items.map((p) => `<td><button class="button" data-add="${html(p.id)}" ${p.stock ? '' : 'disabled'}>Add to bag</button></td>`).join('')}</tr></tbody></table></div><a class="text-link" href="/shop">Continue shopping →</a>`
     : empty('Products unavailable.', 'Browse the collection for current products.')));
   updateCompare();
 }
@@ -1259,7 +1658,7 @@ function enterpriseSections(d, user, tabs) {
         body = `<div class="panel"><h2>Account access</h2>${listing(
           c.users.filter((u) => u.role !== 'admin'),
           (u) =>
-            `<details class="ticket"><summary>${html(u.name)} · ${html(u.email)} · ${u.restricted ? 'Restricted' : html(u.role)}</summary>${ef('account-status', `<input type="hidden" name="user" value="${html(u.id)}"><input type="hidden" name="active" value="${!u.restricted}">` + area('reason', 'Reason', 'Explain this access decision'), u.restricted ? 'Restore access' : 'Restrict account')}</details>`,
+            `<details class="ticket">${panel.id === 'team-panel' ? ownerAccountSummary(u) : `<summary>${html(u.name)} · ${html(u.email)} · ${u.restricted ? 'Restricted' : html(u.role)}</summary>`}${ef('account-status', `<input type="hidden" name="user" value="${html(u.id)}"><input type="hidden" name="active" value="${!u.restricted}">` + area('reason', 'Reason', 'Explain this access decision'), u.restricted ? 'Restore access' : 'Restrict account')}</details>`,
         )}</div><div class="panel"><h2>Appeals</h2>${listing(c.appeals, (a) => `<article class="ticket"><h3>${html(a.name)}</h3><p>${html(a.message)}</p>${statusText(a.status)}${a.status === 'open' ? ef('appeal-resolve', selectField('status', 'Decision', ['approved', 'rejected']) + area('resolution', 'Resolution', 'Explain your decision'), 'Resolve appeal', `data-id="${html(a.id)}"`) : `<p>${html(a.resolution)}</p>`}</article>`)}</div>`;
       if (key === 'payouts')
         body = `<div class="panel"><h2>Sandbox payouts</h2>${seller ? `<p class="detail-price">${money(c.balance.available)} available</p>${ef('payout', field('amount', 'Amount in USD', '20.00', 'number', 'min="0.01" step="0.01" required'), 'Request payout')}` : ''}${listing(c.payouts, (p) => `<article class="ticket"><h3>${html(p.seller)} · ${money(p.amount)}</h3>${statusText(p.status)}${admin && p.status === 'requested' ? ef('payout-resolve', selectField('status', 'Decision', ['paid', 'rejected']), 'Process payout', `data-id="${html(p.id)}"`) : ''}</article>`)}</div>`;
@@ -1305,6 +1704,7 @@ async function renderAccountExtras() {
   if (!target) return;
   const [prefs, sessions] = await Promise.all([api('/preferences'), api('/account/sessions')]);
   if (!target.isConnected) return;
+  if (panel.id === 'team-panel') return renderSecurityExtras(target, prefs, sessions);
   target.replaceChildren(fragment(`<div class="content-columns"><div class="panel"><h2>Preferences</h2>${ef(
     'preferences',
     [
@@ -1406,3 +1806,189 @@ async function submitEnterprise(form, data, type) {
   toast('Saved successfully.');
   return true;
 }
+
+function enableVariantNavigation() {
+  const picture = $('.detail-picture');
+  const copy = $('.detail-copy');
+  if (!picture || !$('.variant-list', copy)) return;
+  let pending,
+    currentPath = location.pathname;
+  const status = document.createElement('p');
+  status.className = 'variant-status';
+  status.setAttribute('role', 'status');
+  copy.after(status);
+  async function choose(url, fromHistory = false) {
+    pending?.abort();
+    if (url.pathname === currentPath) {
+      $('.detail-actions', copy).inert = false;
+      copy.removeAttribute('aria-busy');
+      status.textContent = '';
+      return;
+    }
+    const request = (pending = new AbortController());
+    copy.setAttribute('aria-busy', 'true');
+    $('.detail-actions', copy).inert = true;
+    status.textContent = 'Updating selection…';
+    try {
+      const response = await fetch(url, {
+        signal: request.signal,
+        headers: { Accept: 'application/vnd.cartfletch.variant+json' },
+      });
+      if (!response.ok) throw Error('This option is unavailable.');
+      const view = await response.json();
+      if (request.signal.aborted) return;
+      const detail = fragment(view.content);
+      const nextPicture = $('.detail-picture', detail),
+        nextCopy = $('.detail-copy', detail);
+      const online = $('[data-viewing]', nextCopy);
+      const activeKey = document.activeElement?.dataset.variant;
+      const changed = picture.dataset.finish !== nextPicture.dataset.finish;
+      if (picture.dataset.model !== nextPicture.dataset.model) {
+        location.assign(url);
+        return;
+      }
+      const image = $('img', picture);
+      const nextImage = $('img', nextPicture);
+      if (image.src !== nextImage.src) {
+        image.src = nextImage.src;
+        image.alt = nextImage.alt;
+        if (!reduceMotion.matches && !picture.classList.contains('rendered'))
+          image.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 250 });
+      }
+      if (changed) {
+        picture.dataset.finish = nextPicture.dataset.finish;
+        picture.dispatchEvent(new Event('finishchange'));
+      }
+      presence.dataset.viewing = online.dataset.viewing;
+      presence.hidden = true;
+      online.replaceWith(presence);
+      copy.replaceChildren(...nextCopy.childNodes);
+      for (const selector of ['.breadcrumbs', '.review-section', '.catalog-section']) {
+        const replacement = $(selector, detail);
+        if (replacement) $(selector)?.replaceWith(replacement);
+      }
+      document.title = view.heading;
+      $('link[rel=canonical]').href = view.url;
+      $('meta[name=description]').content = view.description;
+      for (const [key, value] of Object.entries({
+        title: view.heading,
+        description: view.description,
+        image: view.socialImage,
+        url: view.url,
+      })) {
+        $('meta[property="og:' + key + '"]').content = value;
+      }
+      const structured = $('script[type="application/ld+json"]');
+      if (structured)
+        structured.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': view.schema,
+        });
+      currentPath = url.pathname;
+      if (!fromHistory) history.pushState(null, '', url);
+      if (activeKey)
+        $$('[aria-current=page]', copy)
+          .find((a) => a.dataset.variant === activeKey)
+          ?.focus({ preventScroll: true });
+      updateHeader();
+      presence.dispatchEvent(new Event('variant'));
+      status.textContent = $('h1', copy).textContent + ' ' + $('.detail-price', copy).textContent;
+    } catch (error) {
+      if (request.signal.aborted) return;
+      if (fromHistory) {
+        location.reload();
+        return;
+      }
+      status.textContent = 'Could not load this option. Please try again.';
+      toast(status.textContent, true);
+    } finally {
+      if (request === pending) {
+        copy.removeAttribute('aria-busy');
+        $('.detail-actions', copy).inert = false;
+      }
+    }
+  }
+  copy.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-variant]');
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey
+    )
+      return;
+    event.preventDefault();
+    choose(new URL(link.href));
+  });
+  addEventListener('popstate', () => choose(new URL(location.href), true));
+}
+enableVariantNavigation();
+
+function controlledScroll() {
+  const fine = matchMedia('(pointer:fine)');
+  let target = 0,
+    frame = 0,
+    last = 0;
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  function advance(now) {
+    const elapsed = Math.min(50, now - last);
+    last = now;
+    target = Math.min(target, Math.max(0, root.scrollHeight - innerHeight));
+    const remaining = target - scrollY;
+    const done = Math.abs(remaining) < 1.5;
+    const distance =
+      Math.sign(remaining) * Math.max(1, Math.abs(remaining) * (1 - Math.exp(-elapsed / 65)));
+    scrollTo({ top: done ? target : scrollY + distance, behavior: 'instant' });
+    frame = done ? 0 : requestAnimationFrame(advance);
+  }
+  addEventListener(
+    'wheel',
+    (event) => {
+      if (
+        reduceMotion.matches ||
+        !fine.matches ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.metaKey ||
+        !event.deltaY ||
+        event.defaultPrevented ||
+        !event.cancelable ||
+        Math.abs(event.deltaX) > 0 ||
+        event.deltaMode === 2 ||
+        (!event.deltaMode && Math.abs(event.deltaY) < 80)
+      ) {
+        stop();
+        return;
+      }
+      for (let el = event.target; el && el !== document.body && el !== root; el = el.parentElement) {
+        if (
+          el.matches('input,select,textarea,.leaflet-container,[contenteditable]') ||
+          (el.scrollHeight > el.clientHeight && /(auto|scroll)/.test(getComputedStyle(el).overflowY))
+        ) {
+          stop();
+          return;
+        }
+      }
+      const limit = root.scrollHeight - innerHeight;
+      if (limit <= 0) return;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 32 : 1);
+      if (!frame || Math.sign(target - scrollY) !== Math.sign(delta)) target = scrollY;
+      target = Math.max(0, Math.min(limit, target + delta));
+      event.preventDefault();
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(advance);
+      }
+    },
+    { passive: false },
+  );
+  for (const type of ['pointerdown', 'keydown', 'touchstart', 'resize', 'pagehide'])
+    addEventListener(type, stop, { passive: true });
+}
+if (panel?.id !== 'team-panel') controlledScroll();
