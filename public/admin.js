@@ -861,3 +861,83 @@ document.addEventListener(
   },
   true,
 );
+
+function deskEmpty(view) {
+  const [title, description] = {
+    team: [
+      'No delegated access yet',
+      'Granted permissions will appear here. Open a permission to revoke it.',
+    ],
+    catalog: ['No listings yet', 'Products will appear here when shops create them.'],
+    vendors: ['No shops yet', 'Review new shops here before their listings go live.'],
+    trash: [
+      'Trash is empty',
+      'Listings you remove from the catalog will appear here for recovery.',
+    ],
+    support: [
+      'All caught up',
+      'New support tickets, return requests and disputes will appear here.',
+    ],
+    fulfillment: [
+      'No items in progress',
+      'Confirmed orders will appear here for packing, shipping and delivery.',
+    ],
+  }[view];
+  return `<div class="desk-empty">
+    <div class="empty-art" aria-hidden="true"><span>${deskIcon(view)}</span></div>
+    <h3>${title}</h3><p>${description}</p>${view === 'trash' ? deskLink('catalog') : ''}
+  </div>`;
+}
+
+function ownerToolPicker(tabs, extras) {
+  const labels = {
+    inventory: 'Inventory',
+    orders: 'Fulfillment',
+    product: 'Add product',
+    staff: 'Team access',
+    tickets: 'Support',
+    returns: 'Returns',
+    reviews: 'Moderation',
+    audit: 'Audit',
+    ...Object.fromEntries(extras),
+  };
+  const groups = {
+    'Catalog & stock': ['inventory', 'product', 'locations', 'scans', 'media'],
+    'Order management': ['orders', 'tracking', 'returns'],
+    'Customer care': ['tickets', 'disputes', 'reviews'],
+    Business: ['growth', 'payouts', 'reports'],
+    Administration: ['staff', 'accounts', 'audit'],
+  };
+  const options = Object.entries(groups)
+    .map(
+      ([label, ids]) =>
+        `<optgroup label="${label}">${ids
+          .filter((id) => tabs.includes(id))
+          .map(
+            (id) =>
+              `<option value="${id}" ${id === operationsTab ? 'selected' : ''}>${html(labels[id])}</option>`,
+          )
+          .join('')}</optgroup>`,
+    )
+    .join('');
+  return `<label class="owner-toolbox">${deskIcon('operations')}<span>Switch tool</span>
+    <select id="owner-tool">${options}</select></label>`;
+}
+
+function prepareOwnerTools(target, picker) {
+  picker.onchange = () => showTab(picker.value);
+  for (const table of $$('table', target)) {
+    const headers = $$('thead th', table).map((th) => th.textContent);
+    if (headers.length < 3 || !table.tBodies.length) continue;
+    for (const row of table.tBodies[0].rows) {
+      for (const cell of row.cells) cell.dataset.column = headers[cell.cellIndex];
+    }
+  }
+}
+
+function ownerAccountSummary(user) {
+  return `<summary class="setting-row">
+    <span><strong>${html(user.name)}</strong><small>${html(user.email)}</small></span>
+    <span class="account-role">${deskStatus(user.restricted ? 'Restricted' : user.role, false)}${deskIcon('down')}</span>
+  </summary>`;
+}
