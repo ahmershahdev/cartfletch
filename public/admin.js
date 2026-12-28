@@ -188,3 +188,207 @@ document.addEventListener('keydown', (event) => {
     $('#admin-profile details')?.removeAttribute('open');
   }
 });
+
+const reportFormat = (value, key) =>
+  ['sales', 'average'].includes(key) ? money(value) : value.toLocaleString('en-US');
+const reportTime = (time, options) =>
+  new Date(time).toLocaleString('en-US', { timeZone: 'UTC', ...options });
+const dayLabel = (time) => reportTime(time, { month: 'short', day: 'numeric' });
+const totalFor = (series) => {
+  const sum = (key) => series.reduce((total, p) => total + p[key], 0);
+  const sales = sum('sales'),
+    orders = sum('orders');
+  return { sales, orders, units: sum('units'), average: orders ? sales / orders : 0 };
+};
+function kpis(report) {
+  const stats = totalFor(report.series);
+  const prev = report.previous;
+  const names = {
+    sales: 'Net receipts',
+    orders: 'Orders',
+    units: 'Units sold',
+    average: 'Avg. order value',
+  };
+  const details = {
+    sales: 'After refunds',
+    orders: 'Excludes cancellations',
+    units: 'Across all categories',
+    average: 'Net per order',
+  };
+  return `<div class="admin-stats">${Object.keys(names)
+    .map((key) => {
+      const previous = prev && (key === 'average' ? prev.sales / prev.orders : prev[key]);
+      const pct = previous > 0 ? (stats[key] / previous - 1) * 100 : null;
+      const caption =
+        pct === null
+          ? details[key]
+          : `<b class="${pct < 0 ? 'negative' : 'positive'}">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</b> vs. prior ${report.days} days`;
+      return `<article class="metric" data-metric="${key}"><h2>${names[key]}</h2>
+      <strong>${reportFormat(stats[key], key)}</strong><p>${caption}</p>
+      <div aria-hidden="true" class="metric-art"><i></i><i></i><i></i></div></article>`;
+    })
+    .join('')}</div>`;
+}
+const chartLabels = { sales: 'Net receipts', orders: 'Orders', units: 'Units sold' };
+function lineChart(report, key) {
+  const series = report.series;
+  const hasOrders = series.some((row) => row.orders);
+  const max = Math.max(...series.map((row) => row[key]), 1);
+  const unit = Math.pow(10, Math.floor(Math.log10(max / 4)));
+  const tick = Math.ceil(max / 4 / unit) * unit;
+  const scale = Math.max(tick, key === 'sales' ? 25 : 1) * 4;
+  const x = (index) => (series.length === 1 ? 300 : (index * 600) / (series.length - 1));
+  const y = (amount) => 200 - (amount / scale) * 200;
+  const values = series.map((row, i) => [x(i), y(row[key])]);
+  const d = values
+    .map(([a, b], i) => {
+      if (!i) return `M${a} ${b}`;
+      const [p, q] = values[i - 1],
+        mid = (a + p) / 2;
+      return `C${mid} ${q} ${mid} ${b} ${a} ${b}`;
+    })
+    .join(' ');
+  const label = (ms) =>
+    report.step === 86400000
+      ? dayLabel(ms)
+      : reportTime(ms, {
+          hourCycle: 'h23',
+          hour: '2-digit',
+          minute: '2-digit',
+          ...(report.step === 1000 ? { second: '2-digit' } : {}),
+        });
+  const fmt = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+  const axis = (n) => (key === 'sales' ? '$' + fmt.format(n / 100) : fmt.format(n));
+  const index = series.findIndex((p) => p[key] === max);
+  const mean = totalFor(series)[key] / series.length;
+  const labels = Math.min(series.length, 5);
+  const chart = tool('sales-plot');
+  const bucket = { 1000: 'second', 60000: 'minute', 3600000: 'hour', 86400000: 'day' }[report.step];
+  chart.replaceChildren(
+    fragment(`<div class="plot-sub" aria-live="polite"><span>${chartLabels[key]} per ${bucket}</span>
+    <span>Average ${reportFormat(key === 'sales' ? mean : +mean.toFixed(1), key)}</span></div>
+    <div class="plot"><div class="ticks">${[4, 3, 2, 1, 0].map((i) => `<span>${axis((i * scale) / 4)}</span>`).join('')}</div>
+    <div class="graph">
+    <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="chart-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="currentColor" stop-opacity=".26"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs>
+      <path d="M0 0H600M0 50H600M0 100H600M0 150H600M0 200H600" stroke="var(--line)" stroke-dasharray="4 4" fill="none"/>
+      <path d="${d} L${x(series.length - 1)} 200 L${x(0)} 200Z" fill="url(#chart-fill)"/>
+      <path d="M0 ${y(mean)}H600" stroke="var(--muted)" stroke-dasharray="6 5" opacity=".7"/>
+      <path class="trend-line" d="${d}" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="chart-point"></div><output class="chart-note"></output>
+    <input type="range" aria-label="Explore ${chartLabels[key]} by ${bucket}" min="0" max="${series.length - 1}" value="${Math.max(index, 0)}">
+    </div>
+    <div class="dates" data-count="${labels}">${Array.from({ length: labels }, (_, i) => `<span>${label(series[Math.round(((series.length - 1) * i) / Math.max(labels - 1, 1))].time)}</span>`).join('')}</div></div>
+    <p class="time-note">${!hasOrders ? 'No sales recorded in this period' : report.step === 86400000 ? 'Daily totals' : dayLabel(series[0].time) + ' · Active interval'} · UTC</p>`),
+  );
+  const slider = $('input', chart),
+    note = $('output', chart),
+    dot = $('.chart-point', chart);
+  function highlight(i) {
+    const [a, b] = values[i];
+    dot.style.left = a / 6 + '%';
+    dot.style.top = b / 2 + '%';
+    const title = label(series[i].time) + ' · ' + reportFormat(series[i][key], key);
+    note.textContent = title;
+    note.style.left = `clamp(72px, ${a / 6}%, 100% - 72px)`;
+    note.style.top = b / 2 + '%';
+    slider.setAttribute('aria-valuetext', title);
+  }
+  slider.oninput = () => highlight(+slider.value);
+  slider.onpointermove = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const { left, width } = slider.getBoundingClientRect();
+    slider.value = Math.round(((e.clientX - left) / width) * (series.length - 1));
+    highlight(+slider.value);
+  };
+  highlight(+slider.value);
+}
+function categoryRing({ categories, series }) {
+  const total = totalFor(series).units;
+  const palette = ['#7154ee', '#31b9bd', '#ffad52', '#ea789e', '#719bea', '#779b5e'];
+  const groups = categories.slice(0, 5);
+  if (categories.length > 5)
+    groups.push({
+      category: 'Other',
+      units: categories.slice(5).reduce((sum, c) => sum + c.units, 0),
+    });
+  const point = (a, r) => `${150 + r * Math.cos(a)} ${95 + r * 0.79 * Math.sin(a)}`;
+  let angle = -Math.PI * 0.73;
+  const wedges = groups
+    .map(({ units }, i) => {
+      const arc = (Math.PI * 2 * units) / total;
+      const start = angle;
+      angle += arc;
+      const end = angle - Math.min(0.033, arc * 0.1);
+      const big = +(end - start > Math.PI);
+      const d = `M${point(start, 108)}A108 85.32 0 ${big} 1 ${point(end, 108)}L${point(end, 67)}A67 52.93 0 ${big} 0 ${point(start, 67)}Z`;
+      return `<path d="${d}" fill="${palette[i]}"/>`;
+    })
+    .join('');
+  return `<article class="analytics-card mix"><h2>Category mix</h2>
+    ${
+      total
+        ? `<svg class="ring" viewBox="0 0 300 210" role="img" aria-label="${total} units sold by category">
+      <defs><linearGradient id="ring-light" x2=".3" y2="1">
+        <stop stop-color="#fff" stop-opacity=".36"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#110753" stop-opacity=".12"/></linearGradient></defs>
+      ${Array.from({ length: 9 }, (_, i) => `<g transform="translate(0 ${18 - 2 * i})">${wedges}</g>`).join('')}
+      <path fill="#150849" opacity=".32" d="M42 95a108 85.32 0 0 0 216 0v18a108 85.32 0 0 1-216 0Z"/>
+      ${wedges}${wedges.replaceAll(/fill="[^"]+"/g, 'fill="url(#ring-light)" stroke="#fff" stroke-opacity=".24"')}
+      <text x="150" y="98" text-anchor="middle">${total.toLocaleString()}</text>
+      <text x="150" y="117" text-anchor="middle">Units sold</text></svg>
+    <ul>${groups
+      .map(
+        (
+          row,
+          i,
+        ) => `<li><svg width="11" height="11" aria-hidden="true"><circle cx="5.5" cy="5.5" r="5" fill="${palette[i]}"/></svg>
+      ${html(row.category)}<span>${row.units.toLocaleString()}</span><b>${((100 * row.units) / total).toFixed(1)}%</b></li>`,
+      )
+      .join('')}</ul>`
+        : '<p>No items sold in this period.</p>'
+    }</article>`;
+}
+function salesOverview(report) {
+  const products = report.products
+    .map(
+      (p) => `<li><img width="44" height="44" src="/images/${html(p.image)}.jpg" alt="">
+    <span>${html(p.name)}<small>${html(p.category)}</small></span><strong>${p.units} sold</strong></li>`,
+    )
+    .join('');
+  const orders = report.orders
+    .map(
+      (
+        o,
+      ) => `<li><span>#${html(o.code.toUpperCase())}<small>${dayLabel(Date.parse(o.created.replace(' ', 'T') + 'Z'))}</small></span>
+    <span class="order-state">${html(o.status)}</span><strong>${money(o.total)}</strong></li>`,
+    )
+    .join('');
+  return `${kpis(report)}<div class="analytics-grid">
+    <article class="analytics-card trend"><div class="card-head"><h2>Sales performance</h2>
+    <select aria-label="Chart metric" id="select-metric">${Object.entries(chartLabels)
+      .map(([k, v]) => `<option value="${k}">${v}</option>`)
+      .join('')}</select>
+    </div><div id="sales-plot"></div></article>${categoryRing(report)}
+    <article class="analytics-card activity"><div class="card-head"><h2>Recent orders</h2>${deskLink('fulfillment')}</div>
+    <ul class="recent-orders">${orders || '<li>No orders in this period.</li>'}</ul></article>
+    <article class="analytics-card activity"><div class="card-head"><h2>Top products</h2>${deskLink('catalog')}</div>
+    <ul>${products || '<li>No sales in this period.</li>'}</ul></article>
+    </div>`;
+}
+function exportSales(report) {
+  const lines = [
+    'Time (UTC),Net receipts (USD),Orders,Units sold',
+    ...report.series.map((p) =>
+      [new Date(p.time).toISOString(), (p.sales / 100).toFixed(2), p.orders, p.units].join(','),
+    ),
+  ];
+  const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+  const link = document.createElement('a');
+  link.download = `cartfletch-${report.days}d.csv`;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
