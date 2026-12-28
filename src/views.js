@@ -35,7 +35,7 @@ const discover = `<nav class="browse" aria-label="Main navigation">
     ['Orders','/orders','bag'],
     ['Account','/account','watch'],
   ].map(([name,url,image])=>`<a href="${url}"><img src="/images/${image}.jpg" width="50" height="50" alt="">${name}</a>`).join('')}</div></details>
-  <a href="/shop">Shop all</a><a href="/offers">Offers</a><a href="/#studio">Studio edit</a></nav>`;
+  <a href="/shop">Shop all</a><a href="/offers">Offers</a></nav>`;
 const footer = (assetVersion) => `
   <footer class="site-footer">
     <div class="section footer-top">
@@ -57,17 +57,35 @@ const grid = (items) =>
     : '<div class="empty"><h2>No matches yet.</h2><p>Try a different search or explore all products.</p><a class="button" href="/shop">Browse all products</a></div>';
 const privateShell = (title, description, id) =>
   `<section class="section private-section">${bread([{ name: title }])}<div class="page-heading"><h1>${title}</h1><p>${description}</p></div><div id="${id}" class="dynamic-panel" aria-live="polite"><p class="loading">Loading…</p></div></section>`;
-function studioEdit(items) {
-  const lamps = items.filter(p => p.variant_group === 'halo-dome-lamp' && p.seller === 'Fieldwork');
+function spotlight(items) {
+  const lamps = items.filter(p => p.seller === 'Fieldwork' && /^studio-01-[1-5]$/.test(p.image)
+    && p.variant_group === 'halo-dome-lamp');
   if (!lamps.length) return '';
-  return `<section class="section studio" id="studio">
-    <div><span class="eyebrow">Studio edit &nbsp; / &nbsp; Lighting</span>
-    <h2>One shape.<br><em>${lamps.length === 5 ? 'Five finishes.' : 'Your finish.'}</em></h2>
-    <p>${escape(lamps[0].description)}</p>
-    <div class="tones" role="group" aria-label="Lamp finish">${lamps.map((p,i)=>`<button type="button" aria-pressed="${!i}" aria-label="${escape(JSON.parse(p.attributes_json).Finish)}" data-tone="${i}"><img loading="lazy" alt="" width="55" height="55" src="/images/${escape(p.image)}.jpg"></button>`).join('')}</div>
-    <a class="text-link" href="/shop?q=lamp">All lighting ${icon('arrow')}</a></div>
-    <div aria-live="polite">${lamps.map((p,i)=>`<a class="lamp" href="/product/${escape(p.id)}" ${i?'hidden':''}>
-      <img loading="lazy" src="/images/${escape(p.image)}.jpg" width="580" height="580" alt=""><span>${escape(p.name)} · ${money(p.price)} ${icon('arrow')}</span></a>`).join('')}</div>
+  const finish = p => escape(JSON.parse(p.attributes_json).Finish);
+  const number = p => p.image.slice(-1);
+  return `<section class="spotlight" id="studio" aria-labelledby="feature-title" data-finish="${number(lamps[0])}">
+    <div class="exhibit">
+      <h1 id="feature-title">Halo Dome</h1>
+      <div class="object">
+        ${lamps.map((p,i) => `<a class="lamp" href="/product/${escape(p.id)}" ${i ? 'hidden' : ''}>
+          <img src="/images/halo-${number(p)}.webp" width="1120" height="1120" alt="${escape(p.name)}" fetchpriority="${i ? 'low' : 'high'}">
+        </a>`).join('')}
+      </div>
+      <div class="feature-copy">
+        <h2>Table lamp by Fieldwork</h2>
+        <p>A spun dome, a slender brass stem and a pool of light for your bedside.</p>
+        <a href="/shop" class="exhibit-link">Explore the collection ${icon('arrow')}</a>
+      </div>
+      <div class="finishes">
+        <div class="tones" role="group" aria-label="Lamp finish">
+          ${lamps.map((p,i) => `<button type="button" aria-pressed="${!i}" aria-label="${finish(p)}" data-tone="${number(p)}"></button>`).join('')}
+        </div>
+        <div aria-live="polite">
+          ${lamps.map((p,i) => `<a class="finish-link" href="/product/${escape(p.id)}" ${i ? 'hidden' : ''}>${finish(p)} · ${money(p.price)} ${icon('arrow')}</a>`).join('')}
+        </div>
+      </div>
+      <a href="#scene" class="advance" aria-label="Scroll to shop the scene">${icon('arrow')}</a>
+    </div>
   </section>`;
 }
 const parcel = `<div class="glacier-3d" aria-hidden="true"><canvas id="glacier-canvas"></canvas></div>`;
@@ -92,20 +110,19 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
     schema = [];
   if (path === '/') {
     const items = store.catalog();
-    content = `<section class="hero section">
-      <div class="hero-frame">
-        <div class="hero-copy">
-          <span class="edition">The glacier edit &nbsp; / &nbsp; 01</span>
-          <h1>Find your<br><em>kind of good.</em></h1>
-          <p>Four pieces for a day on the move. Tap a marker to shop the photograph.</p>
-          <a class="button hero-button" href="/shop">Explore the collection ${icon('arrow')}</a>
-        </div>
-        <a class="next-edit" href="#studio">Studio edit ↓</a><div class="hero-visual">
-          <img src="/images/hero.jpg" alt="Headphones, a backpack, a lamp and a mug on ice-blue plinths" width="1672" height="941" fetchpriority="high">
-          ${photoLinks(items)}
-        </div>
+    const feature = spotlight(items);
+    const titleTag = feature ? 'h2' : 'h1';
+    content = `${feature}<section class="scene" id="scene" aria-labelledby="scene-title">
+      <div class="scene-copy">
+        <${titleTag} id="scene-title">Find your<br>kind of good.</${titleTag}>
+        <p>Shop the scene. Choose a marker for details and pricing.</p>
+        <a class="exhibit-link" href="${feature ? '#collection' : '/shop'}">${feature ? 'Fresh finds' : 'Explore the collection'} ${icon('arrow')}</a>
       </div>
-    </section><div class="benefit-bar section"><span class="dispatch">${parcel}Independent sellers</span><span>Free shipping on orders $100+</span><span>Sandbox checkout</span></div>${studioEdit(items)}<section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(items.slice(0, 8))}</section>`;
+      <div class="hero-visual">
+        <img src="/images/hero.jpg" alt="Headphones, a backpack, a lamp and a mug on ice-blue plinths" width="1672" height="941" loading="lazy">
+        ${photoLinks(items)}
+      </div>
+    </section><div class="benefit-bar section"><span class="dispatch">${parcel}Independent sellers</span><span>Free shipping on orders $100+</span><span>Sandbox checkout</span></div><section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(items.slice(0, 8))}</section>`;
     schema.push(
       { '@type': 'WebSite', name: 'Cartfletch', url: canonical, description },
       {

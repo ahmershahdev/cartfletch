@@ -40,3 +40,32 @@ test('browse finishes, toggle light, and apply a public code', async ({ page }) 
   await expect(page.getByLabel('Promo code')).toHaveValue('FLETCH10');
   await expect(page.locator('.summary')).toContainText('11.90');
 });
+
+test('spotlight respects keyboard selection, section links and motion preferences', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByRole('link', {name: /studio edit/i})).toHaveCount(0);
+  await expect(page.getByRole('heading', {level:1})).toHaveText('Halo Dome');
+  const finishes = page.getByRole('group', {name:'Lamp finish'});
+  await finishes.getByRole('button', {name:'Cobalt'}).focus();
+  await page.keyboard.press('ArrowRight');
+  const clay = finishes.getByRole('button', {name:'Clay'});
+  await expect(clay).toBeFocused();
+  await expect(clay).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.lamp:visible')).toHaveAttribute('href','/product/halo-dome-lamp-clay');
+  await expect(page.locator('.finish-link:visible')).toContainText('Clay');
+  await expect(page.locator('.lamp:visible img')).toHaveJSProperty('complete',true);
+  const next = page.getByRole('link',{name:'Scroll to shop the scene'});
+  if (await next.isVisible()) {
+    await next.click();
+    await expect(page).toHaveURL(/#scene$/);
+    await expect.poll(() => page.evaluate(() =>
+      Math.abs(document.querySelector('#scene').getBoundingClientRect().top -
+        document.querySelector('header').getBoundingClientRect().bottom)
+    )).toBeLessThan(3);
+  }
+  await page.getByRole('link',{name:'Fresh finds',exact:true}).click();
+  await expect(page).toHaveURL(/#collection$/);
+  await page.getByRole('link',{name:'Back to top'}).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});

@@ -124,5 +124,5 @@ if (canvas) {
       else setTimeout(startScene, 200);
     }
   });
-  observer.observe(document.querySelector('.hero-frame'));
+  observer.observe(document.querySelector('.spotlight, .scene, .recovery') || holder);
 }

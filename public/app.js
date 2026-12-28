@@ -1017,10 +1017,24 @@ for (const type of ['contextmenu','dragstart']) {
   });
 }
 
-for (const tone of $$('[data-tone]')) {
+const spotlight = $('.spotlight');
+const tones = $$('[data-tone]');
+for (const [index, tone] of tones.entries()) {
   tone.addEventListener('click', () => {
-    $$('[data-tone]').forEach(b => b.setAttribute('aria-pressed', String(b === tone)));
-    $$('.lamp').forEach((lamp,i) => { lamp.hidden = i !== Number(tone.dataset.tone); });
+    spotlight.classList.add('changing-finish');
+    spotlight.dataset.finish = tone.dataset.tone;
+    tones.forEach(b => b.setAttribute('aria-pressed', String(b === tone)));
+    for (const selector of ['.lamp', '.finish-link']) {
+      $$(selector, spotlight).forEach((item, i) => { item.hidden = i !== index; });
+    }
+  });
+  tone.addEventListener('keydown', event => {
+    if (!['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
+    event.preventDefault();
+    const offset = event.key === 'ArrowRight' ? 1 : -1;
+    const next = tones[(index + offset + tones.length) % tones.length];
+    next.focus();
+    next.click();
   });
 }
 const returnLink = $('.to-top');
