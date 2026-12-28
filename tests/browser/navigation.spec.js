@@ -1,5 +1,27 @@
 import { test, expect } from './fixture.js';
 
+test('shopper layouts fit the viewport and customer care is keyboard navigable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/', '/shop', '/account', '/collections', '/offers', '/faq']) {
+    const response = await page.goto(path);
+    expect(response.status(), path).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+  const care = page.getByRole('navigation', { name: 'Customer care' });
+  await expect(care.locator('[aria-current="page"]')).toHaveText('Questions');
+  const filter = page.locator('#faq-filter');
+  await filter.fill('nomatchingquestion');
+  await expect(page.locator('#faq-empty')).toBeVisible();
+  await filter.clear();
+  await expect(page.locator('#faq-empty')).toBeHidden();
+  await care.getByRole('link', { name: 'Warranty' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/warranty$/);
+  await expect(care.locator('[aria-current="page"]')).toHaveText('Warranty');
+});
+
 test('shop the photo, return to the top and recover from missing pages', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

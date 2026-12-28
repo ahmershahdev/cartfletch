@@ -153,8 +153,9 @@ export const guides = {
 };
 
 export function guidePage([title, description, sections], escape) {
-  return `<article class="section reading"><header><h1>${title}</h1><p>${description}</p></header>
+  return `<article class="section reading"><header><h1>${title}</h1><p>${description}</p>
+    <nav aria-label="Customer care">${[['/faq','Questions'],['/returns','Returns'],['/warranty','Warranty'],['/terms','Terms'],['/privacy','Privacy']].map(([href,label])=>`<a href="${href}" ${guides[href]?.[0]===title?'aria-current="page"':''}>${label}</a>`).join('')}</nav></header>
     <div>${title === 'Frequently asked questions' ? '<label>Filter questions<input type="search" id="faq-filter" placeholder="Try shipping or coupons"></label><p hidden id="faq-empty">No matching questions. <a href="/support">Contact support</a></p>' : ''}
-    ${sections.map(([label, body, link, url, id], i) => `<details id="${id || 'topic-' + i}" ${i === 0 || id ? 'open' : ''}><summary>${escape(label)}</summary><p>${escape(body)}</p><a class="text-link" href="${url}">${link} →</a></details>`).join('')}</div>
+    ${sections.map(([label, body, link, url, id], i) => `<details id="${id || 'topic-' + i}" ${i === 0 || id ? 'open' : ''}><summary><span aria-hidden="true">${String(i+1).padStart(2,'0')}</span>${escape(label)}</summary><p>${escape(body)}</p><a class="text-link" href="${url}">${link} →</a></details>`).join('')}</div>
   </article>`;
 }

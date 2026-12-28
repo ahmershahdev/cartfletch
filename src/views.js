@@ -219,7 +219,10 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
     title='Collections';
     description='Explore lighting, objects, sound and clothing from independent shops.';
     content=`<section class="section private-section"><div class="page-heading"><h1>Collections.</h1><p>${description}</p></div>
-      <div class="editions">${guides.slice(1).map(([label,url,image],i)=>`<a href="${url}"><img src="/images/${image}.jpg" alt=""><span>0${i+1} / ${label}</span></a>`).join('')}</div></section>`;
+      <div class="editions">${guides.slice(1).map(([label,url,image],i)=>`<a href="${url}">
+      <img src="/images/${image}.jpg" width="680" height="680" alt="" ${i>1?'loading="lazy"':''}>
+      <div><span>0${i+1}</span><h2>${label}</h2>${icon('arrow')}</div>
+      <p>${['From a focused desk light to a softer bedside glow.','Warm terracotta finishes for shelves, tables and everyday objects.','Speakers for a workbench, a bookshelf or a quiet corner.','Cups and mugs for a slow start or a quick espresso.','Layers and accessories for days on the move.'][i]}</p></a>`).join('')}</div></section>`;
   } else if (path === '/offers') {
     title = 'Current offers';
     description = 'Choose one code for your bag. Discounts apply to merchandise before tax.';
@@ -237,8 +240,8 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
         <small>Ends ${new Date(p.ends).toUTCString()}</small></div>
         <div><strong>${escape(p.code)}</strong><a href="/cart?coupon=${encodeURIComponent(p.code)}" class="button">Apply to bag ${icon('arrow')}</a><button type="button" class="text-link" data-wallet="${escape(p.code)}">Save to wallet</button></div>
       </article>`).join('') || '<p>No public offers are available right now.</p>'}</div>
-      <h2>Using your code</h2><p>Add an item first, then apply a pass or enter a private code in your bag. Check the discount before placing your order. Limited codes are claimed at checkout.</p>
-      <a class="text-link" href="/shop">Explore the collection ${icon('arrow')}</a></section>`;
+      <div class="pass-help"><h2>Using your code</h2><p>Add an item first, then apply a pass or enter a private code in your bag. Check the discount before placing your order. Limited codes are claimed at checkout.</p>
+      <a class="text-link" href="/shop">Explore the collection ${icon('arrow')}</a></div></section>`;
   } else if (path === '/shop') {
     const q = (url.searchParams.get('q') || '').slice(0, 120),
       category = categories.find((c) => c === url.searchParams.get('category')) || '',
@@ -387,7 +390,7 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
         <div class="lost-parcel" aria-hidden="true">4<div><img src="/logo.svg" alt="">${parcel}</div>4</div>
         <div>
           <p class="eyebrow">404 / Page not found</p>
-          <h1>This one’s gone missing.</h1>
+          <h1>This one’s gone <em>missing.</em></h1>
           <p>The link may be outdated or the item may have moved. Search the collection or pick a department below.</p>
           <form action="/shop" role="search">
             <input name="q" type="search" placeholder="Try headphones" aria-label="Search the collection">
