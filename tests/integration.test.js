@@ -159,7 +159,7 @@ test('SSR metadata, storefront, nonce CSP and cache validation', async () => {
     }
   }
   const catalog = await fetch(origin + '/api/catalog');
-  assert.equal((await catalog.json()).length, 12);
+  assert.equal((await catalog.json()).length, 162);
   const etag = catalog.headers.get('etag');
   assert.equal(
     (await fetch(origin + '/api/catalog', { headers: { 'If-None-Match': etag } })).status,

@@ -14,6 +14,7 @@ import {
 } from 'node:crypto';
 import { promisify } from 'node:util';
 import { products, categories } from './catalog.js';
+import { seedStudio } from './studio.js';
 import { migrateEnterprise } from './enterprise-schema.js';
 import { inventoryService } from './inventory.js';
 import { marketplaceService, lineAmount } from './marketplace.js';
@@ -226,6 +227,7 @@ export function openStore(path) {
       run('INSERT INTO metadata VALUES(?,?)', 'seed', '1');
     });
   migrateEnterprise(db, all, run, tx);
+  seedStudio({ get, run, tx });
   const inventory = inventoryService({ get, all, run, tx, audit }),
     market = marketplaceService({ get, all, run, tx, audit });
   if (!get('SELECT value FROM metadata WHERE key=?', 'security-migration-v1'))
@@ -340,11 +342,11 @@ export function openStore(path) {
       ['name', 'name,id'],
     ]);
     const order = sorts.get(query.sort) || 'rowid';
-    const limit = Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || 100));
+    const limit = Math.min(200, Math.max(1, Number.parseInt(query.limit, 10) || 200));
     const page = Math.min(9999, Math.max(1, Number.parseInt(query.page, 10) || 1));
     const offset = (page - 1) * limit;
     return all(
-      `SELECT * FROM products WHERE active=1 AND (?='' OR category=?) AND (?='' OR instr(lower(name||' '||description||' '||seller||' '||barcode),?)>0) ORDER BY ${order} LIMIT ? OFFSET ?`,
+      `SELECT * FROM products WHERE active=1 AND (?='' OR category=?) AND (?='' OR instr(lower(name||' '||description||' '||seller||' '||barcode||' '||short_code),?)>0) ORDER BY ${order} LIMIT ? OFFSET ?`,
       category,
       category,
       q,

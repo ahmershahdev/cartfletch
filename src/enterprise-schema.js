@@ -3,7 +3,7 @@
 // All callers use the existing single-writer SQLite transaction boundary.
 export function migrateEnterprise(db, all, run, tx) {
   const columns = {
-    products: { variant_group: 'TEXT', attributes_json: "TEXT NOT NULL DEFAULT '{}'" },
+    products: { short_code: 'TEXT', variant_group: 'TEXT', attributes_json: "TEXT NOT NULL DEFAULT '{}'" },
     orders: { tax: 'INTEGER NOT NULL DEFAULT 0', coupon: 'TEXT' },
     order_lines: { discount: 'INTEGER NOT NULL DEFAULT 0', tax: 'INTEGER NOT NULL DEFAULT 0' },
     stock_moves: { location: 'TEXT', reference: 'TEXT' },
@@ -18,6 +18,11 @@ export function migrateEnterprise(db, all, run, tx) {
     }
     db.exec(`
       CREATE TABLE IF NOT EXISTS stock_locations(id TEXT PRIMARY KEY,seller TEXT NOT NULL,code TEXT NOT NULL,name TEXT NOT NULL,UNIQUE(seller,code));
+      UPDATE products SET short_code=printf('C%05X',rowid) WHERE short_code IS NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS product_code ON products(short_code);
+      CREATE TRIGGER IF NOT EXISTS assign_product_code AFTER INSERT ON products WHEN NEW.short_code IS NULL BEGIN
+        UPDATE products SET short_code=printf('C%05X',NEW.rowid) WHERE id=NEW.id;
+      END;
       CREATE TABLE IF NOT EXISTS stock_levels(product TEXT NOT NULL REFERENCES products(id),location TEXT NOT NULL REFERENCES stock_locations(id),quantity INTEGER NOT NULL CHECK(quantity>=0),PRIMARY KEY(product,location));
       CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY,owner TEXT NOT NULL,revision TEXT NOT NULL,expires INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN ('held','consumed','released','expired')),created INTEGER NOT NULL);
       CREATE UNIQUE INDEX IF NOT EXISTS reservation_owner ON reservations(owner) WHERE state='held';
