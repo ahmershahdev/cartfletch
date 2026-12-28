@@ -1265,3 +1265,444 @@
     display: none;
   }
 }
+
+.admin-mode {
+  --pane-tint: color-mix(in srgb, var(--brand) 9%, var(--paper));
+  --positive: #077453;
+  --danger: #ab2647;
+  --control-line: color-mix(in srgb, var(--muted) 42%, var(--paper));
+}
+[data-theme='dark'] .admin-mode {
+  --positive: #60dfba;
+  --danger: #ffa4bc;
+}
+#team-panel .form {
+  gap: 14px;
+}
+#team-panel .form .error:empty {
+  display: none;
+}
+#team-panel
+  :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea):where(
+    :not(#date-range, #select-metric)
+  ) {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+  font:
+    500 14px/1.4 'DM Sans',
+    sans-serif;
+  min-height: 42px;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+#team-panel input::placeholder,
+#team-panel textarea::placeholder {
+  color: var(--muted);
+}
+#team-panel .form :is(label, .field-group) {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  min-width: 0;
+}
+#team-panel :is(.form-note, .muted, .form > p:not(.error)) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+#team-panel .form .error {
+  color: var(--danger);
+}
+#team-panel :is(.button, .outline-button, .setting-action),
+#desk-confirm :is(.button, .outline-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font:
+    650 13px/1.35 'DM Sans',
+    sans-serif;
+  letter-spacing: normal;
+  padding: 9px 15px;
+  min-height: 39px;
+  height: auto;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+  box-shadow: 0 2px 3px #15123a08;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+  color-scheme: inherit;
+}
+#team-panel :is(.button, .outline-button, .setting-action):hover,
+.method[open] .setting-action {
+  background: var(--pane-tint);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+#team-panel
+  :is(.form:not([data-form='revoke']) > button[type='submit'], .method-form .form > button),
+#desk-confirm .button {
+  background: #6145d8;
+  color: white;
+  border-color: transparent;
+}
+#team-panel
+  :is(.form:not([data-form='revoke']) > button[type='submit'], .method-form .form > button):hover,
+#desk-confirm .button:hover {
+  background: #5034c3;
+}
+#team-panel button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+#team-panel .form :focus-visible,
+#team-panel summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.security-grid,
+.team-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+#account-extras {
+  display: contents;
+}
+.security-grid .methods,
+.protection {
+  align-self: stretch;
+}
+#team-panel .security-grid .panel,
+#team-panel .team-grid .panel {
+  margin: 0;
+  padding: 22px 24px;
+}
+.pane-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pane-title h2 span {
+  color: var(--muted);
+  font-size: 14px;
+  margin-left: 5px;
+  font-weight: 550;
+}
+#team-panel .setting-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 19px 0;
+  margin: 0;
+  min-width: 0;
+  line-height: 1.4;
+}
+#team-panel .setting-row :is(strong, h3) {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.setting-row small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+.setting-row > :last-child {
+  margin-left: auto;
+  flex: none;
+}
+.setting-icon {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 40px;
+  border-radius: 12px;
+  background: var(--pane-tint);
+  color: var(--brand);
+  flex: none;
+}
+.setting-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.desk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: capitalize;
+  background: var(--bg);
+  border-radius: 20px;
+  padding: 5px 10px;
+}
+.desk-status.positive {
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 9%, var(--paper));
+}
+.desk-status:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.method,
+#team-panel .setting-row + .setting-row {
+  border-top: 1px solid var(--line);
+}
+.method summary {
+  cursor: pointer;
+}
+.method summary::-webkit-details-marker {
+  display: none;
+}
+.method:not([open]) .setting-action span + span,
+.method[open] .setting-action span:first-child {
+  display: none;
+}
+#team-panel .method:last-child:not([open]) summary {
+  padding-bottom: 0;
+}
+#team-panel .setting-action {
+  min-width: 83px;
+}
+
+#team-panel .method-form {
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+#team-panel .method-form .password-control input {
+  padding-right: 45px;
+}
+#team-panel .method-form .password-toggle {
+  color: var(--muted);
+}
+#team-panel .method-form .form,
+#team-panel form[data-form='revoke'],
+#team-panel .preferences .form {
+  margin: 0;
+}
+#team-panel .method-form .security-setup > p {
+  margin-bottom: 12px;
+}
+#team-panel .method-form form[hidden] {
+  display: none;
+}
+#team-panel .method-form button:not(.password-toggle) {
+  justify-self: start;
+}
+.protection {
+  color: white;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 20%, #5047ae, transparent 58%),
+    linear-gradient(130deg, #211e50, #171834);
+}
+.protection:before,
+.empty-art:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#cccbff55 1px, transparent 1px) 50% 0/14px 14px;
+  mask-image: linear-gradient(black, transparent 68%);
+  pointer-events: none;
+}
+.security-seal {
+  width: 166px;
+  margin: -14px auto 2px;
+  filter: drop-shadow(0 10px 12px #10084c73);
+}
+.protection > div {
+  position: relative;
+  align-self: stretch;
+}
+.protection small {
+  color: #c6c3ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#team-panel .protection h2 {
+  font-size: 23px;
+  margin: 6px 0;
+}
+.protection p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #dedffb;
+}
+#team-panel [data-form='revoke'] .button,
+#team-panel .form[data-editor='vendor'] .button {
+  color: var(--danger);
+  background: transparent;
+  border-color: var(--line);
+}
+#team-panel [data-form='revoke'] .button:hover {
+  border-color: currentColor;
+}
+#team-panel .preferences .form {
+  gap: 0;
+}
+#team-panel .preferences label {
+  cursor: pointer;
+}
+#team-panel input[role='switch'] {
+  appearance: none;
+  display: block;
+  position: relative;
+  cursor: pointer;
+  margin: 0 0 0 auto;
+  border-radius: 30px;
+  border: 0;
+  padding: 0;
+  background: var(--muted);
+  width: 40px;
+  height: 24px;
+  min-height: 0;
+  transition: background 0.15s;
+}
+#team-panel input[role='switch']:before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.18s;
+  box-shadow: 0 2px 5px #08063333;
+}
+#team-panel input[role='switch']:checked {
+  background: #6b4beb;
+}
+#team-panel input[role='switch']:checked:before {
+  transform: translateX(16px);
+}
+.account-download {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--brand);
+  font-weight: 650;
+}
+.account-download:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1100px) {
+  .security-grid,
+  .team-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .protection {
+    grid-row: 1;
+    flex-direction: row-reverse;
+    gap: 10px;
+  }
+  .security-seal {
+    width: 125px;
+    flex: none;
+    margin: 0;
+  }
+}
+@media (max-width: 680px) {
+  #team-panel .security-grid .panel,
+  #team-panel .team-grid .panel,
+  .protection {
+    padding: 16px;
+  }
+  .protection {
+    display: block;
+  }
+  #team-panel .protection h2 {
+    font-size: 19px;
+  }
+  .security-seal {
+    width: 88px;
+    float: right;
+    margin: -6px -8px 0 0;
+  }
+  #team-panel .setting-row {
+    gap: 9px;
+    flex-wrap: wrap;
+    padding: 16px 0;
+  }
+  .setting-row > :nth-child(2):not(:last-child) {
+    flex: 1 1 115px;
+    min-width: 0;
+  }
+  .setting-row .setting-icon {
+    width: 32px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .setting-row .setting-icon svg {
+    width: 17px;
+  }
+  #team-panel .setting-row :is(strong, h3) {
+    font-size: 14px;
+  }
+  #team-panel .setting-action,
+  #team-panel [data-form='revoke'] .button {
+    font-size: 12px;
+    padding: 8px;
+    min-width: 64px;
+  }
+  #team-panel .desk-status {
+    font-size: 11px;
+    padding: 5px 7px;
+    gap: 4px;
+  }
+  .setting-row small {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #team-panel *,
+  #team-panel *:before {
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  #team-panel input[role='switch'] {
+    appearance: auto;
+  }
+  #team-panel input[role='switch']:before {
+    display: none;
+  }
+}
+
+#team-panel .preferences label.setting-row {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+#team-panel .panel.sessions form[data-form='revoke'] {
+  margin: 0 0 0 auto;
+}

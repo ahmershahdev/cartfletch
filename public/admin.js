@@ -728,3 +728,136 @@ function deskFormEffect(form) {
   };
   return effects[form.dataset.form] || 'Save these changes to the current workspace.';
 }
+
+function securitySeal() {
+  return `<svg class="security-seal" viewBox="0 0 180 154" aria-hidden="true">
+    <defs>
+      <linearGradient id="seal-rim" x1="0" x2=".7" y2="1">
+        <stop stop-color="#fff"/><stop offset=".34" stop-color="#b8caff"/><stop offset=".53" stop-color="#aa90ff"/><stop offset=".84" stop-color="#6959d9"/><stop offset="1" stop-color="#e0e7ff"/>
+      </linearGradient>
+      <linearGradient id="seal-face" x1=".1" y1="0" x2=".85" y2="1">
+        <stop stop-color="#8bf2ff"/><stop offset=".38" stop-color="#817aff"/><stop offset=".8" stop-color="#4e32d4"/><stop offset="1" stop-color="#342289"/>
+      </linearGradient>
+      <linearGradient id="seal-edge" x1="0" x2="0" y2="1">
+        <stop stop-color="#9787ff"/><stop offset=".35" stop-color="#41329a"/><stop offset=".62" stop-color="#7060ff"/><stop offset="1" stop-color="#291581"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-22 90 78)" stroke="#cbc6ff" fill="none" stroke-opacity=".28">
+      <ellipse cx="90" cy="78" rx="88" ry="34"/><ellipse cx="90" cy="78" rx="82" ry="47"/>
+      <circle cx="15" cy="59" r="3" fill="#9ceaff"/><circle cx="159" cy="107" r="2" fill="#d6cfff"/>
+    </g>
+    <g transform="rotate(9 90 74)">
+      <path d="M81 14 95 12 143 29V64Q142 111 94 134L80 137Z" fill="url(#seal-edge)"/>
+      <path d="M81 14Q105 27 130 32V66Q129 113 81 137Q33 116 32 66V32Q57 28 81 14Z" fill="url(#seal-rim)" stroke="#dfe5ff"/>
+      <path d="M81 23Q101 35 122 39V66Q121 106 81 128Q41 108 40 66V39Q62 35 81 23Z" fill="url(#seal-face)" stroke="#c1c5ff" stroke-width="2"/>
+      <path d="M81 24V126Q42 107 41 66V40Q63 35 81 24" fill="#fff" opacity=".14"/>
+      <path d="M61 74 75 88 103 57" fill="none" stroke="#352aa1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M60 70 74 84 102 53" fill="none" stroke="#f8faff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+}
+
+function securityDesk(user) {
+  const method = (icon, name, info, action, form) =>
+    `<details class="method" data-method="${icon}"><summary class="setting-row">
+      <span class="setting-icon">${deskIcon(icon)}</span>
+      <span><strong>${name}</strong><small>${info}</small></span>
+      <span class="setting-action"><span>${action}</span><span>Cancel</span></span>
+    </summary><div class="method-form">${form}</div></details>`;
+  return `<div class="security-grid">
+    <section class="panel methods"><h2>Sign-in methods</h2>
+      <div class="setting-row"><span class="setting-icon">${deskIcon('email')}</span>
+        <span><strong>Primary email</strong><small>${html(user.email)}</small></span>
+        ${deskStatus(user.emailVerified ? 'Verified' : 'Unverified', user.emailVerified)}
+      </div>
+      ${method(
+        'lock',
+        'Password',
+        'At least 12 characters',
+        'Change',
+        editor(
+          'password',
+          credentials() +
+            '<label>New password<input name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>',
+          'Change password',
+        ),
+      )}
+      ${method('phone', 'Authenticator app', user.mfa ? 'Enabled for sign-in' : 'Not set up', user.mfa ? 'Manage' : 'Set up', securityControls(user, true))}
+    </section>
+    <aside class="protection">
+      ${securitySeal()}
+      <div><small>Account protection</small>
+      <h2>${user.mfa ? 'Authenticator enabled' : 'Add an authenticator'}</h2>
+      <p>${user.mfa ? 'Keep your recovery codes somewhere safe in case you lose your phone.' : 'Use a code from your phone to protect sign-ins, even if someone learns your password.'}</p></div>
+    </aside>
+    <div id="account-extras" aria-busy="true">Loading sessions and preferences…</div>
+  </div>`;
+}
+
+function deskStatus(label, active) {
+  return `<span class="desk-status ${active ? 'positive' : ''}">${html(label)}</span>`;
+}
+
+function renderSecurityExtras(target, prefs, sessions) {
+  const time = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const switches = [
+    ['personalized', 'Recommendations', 'Tailor suggestions to your activity.'],
+    ['campaigns', 'Promotional messages', 'Receive offers and product news.'],
+    ['push', 'Device notifications', 'Allow device alerts where supported.'],
+  ]
+    .map(
+      ([
+        name,
+        label,
+        description,
+      ]) => `<label class="setting-row"><span><strong>${label}</strong><small>${description}</small></span>
+    <input type="checkbox" role="switch" name="${name}" ${prefs[name] ? 'checked' : ''}></label>`,
+    )
+    .join('');
+  const devices = sessions
+    .sort((a, b) => Number(b.current) - Number(a.current))
+    .map(
+      (s) =>
+        `<article class="setting-row"><span class="setting-icon">${deskIcon('device')}</span>
+      <div><h3>${html(s.device)}</h3><small>Signed in ${html(time.format(s.created_at))}</small></div>
+      ${s.current ? deskStatus('This session', true) : ef('revoke', '', 'End session', `data-id="${html(s.id)}"`)}
+    </article>`,
+    )
+    .join('');
+  target.replaceChildren(
+    fragment(`<section class="panel sessions">
+    <div class="pane-title"><h2>Active sessions <span>${sessions.length}</span></h2>
+      ${sessions.length > 1 ? ef('revoke', '', 'End other sessions', 'data-id="others"') : ''}</div>
+      ${devices}
+      <a class="account-download" href="/api/account/export" download="cartfletch-account.json">${deskIcon('download')}Export account data</a>
+    </section>
+    <section class="panel preferences"><h2>Preferences</h2>${ef('preferences', switches, 'Save preferences')}</section>`),
+  );
+  target.removeAttribute('aria-busy');
+}
+
+document.addEventListener(
+  'toggle',
+  (event) => {
+    const method = event.target;
+    if (!method.isConnected) return;
+    if (method.matches?.('details.permission-row') && !method.open) {
+      $('form', method).reset();
+      $('.error', method).textContent = '';
+    }
+    if (!method.matches?.('details.method')) return;
+    if (method.open) {
+      for (const other of $$('.method[open]', panel)) if (other !== method) other.open = false;
+      $('input', method)?.focus({ preventScroll: true });
+    } else {
+      const body = $('.method-form', method);
+      if (method.dataset.method === 'phone')
+        body.replaceChildren(fragment(securityControls(state.user, true)));
+      else {
+        $('form', body).reset();
+        $('.error', body).textContent = '';
+      }
+    }
+  },
+  true,
+);
