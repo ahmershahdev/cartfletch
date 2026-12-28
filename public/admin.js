@@ -392,3 +392,339 @@ function exportSales(report) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+async function renderTeam() {
+  if (!state.user) return lockDesk();
+  const request = ++dashboardRequest;
+  const metric = tool('select-metric')?.value || 'sales';
+  panel.setAttribute('aria-busy', 'true');
+  try {
+    const data = await api(`/team?section=${adminView}&days=${reportDays}`);
+    if (request !== dashboardRequest) return;
+    activeScope = scopeKey(data);
+    adminFrame(data);
+    document.title = deskNames[adminView] + ' · Administration | Cartfletch';
+    for (const link of $$('a[href="/"]', tool('admin-rail'))) link.target = '_blank';
+    const report = data.report;
+    const crossYear =
+      report &&
+      new Date(report.start).getUTCFullYear() !== new Date(report.end - 1).getUTCFullYear();
+    const range = report
+      ? `<span>${dayLabel(report.start)}${crossYear ? ', ' + new Date(report.start).getUTCFullYear() : ''} – ${dayLabel(report.end - 1)}, ${new Date(report.end - 1).getUTCFullYear()} · UTC</span>`
+      : '';
+    const controls = report
+      ? `<label>${deskIcon('date')}<select id="date-range" aria-label="Reporting period">
+      ${[7, 14, 30, 90].map((d) => `<option value="${d}" ${d === report.days ? 'selected' : ''}>Last ${d} days</option>`).join('')}</select></label>
+      <button id="admin-export">${deskIcon('download')}Export CSV</button>`
+      : '';
+    const delegated =
+      adminView === 'overview'
+        ? `<h2>Your workspaces</h2>
+      ${data.permissions.map((k) => `<div class="desk-row">${deskLink(k)}</div>`).join('')}`
+        : '';
+    panel.replaceChildren(
+      fragment(`<div class="admin-heading">
+      <div><h1 tabindex="-1">${deskNames[adminView]}</h1>${range}</div>
+      <div class="admin-actions"><button id="admin-refresh" aria-label="Refresh dashboard" title="Refresh">${deskIcon('refresh')}</button>${controls}</div>
+      </div>${deskGuide(data.owner)}${deskContent(data, delegated)}`),
+    );
+    const reload = async (id) => {
+      try {
+        await renderTeam();
+        tool(id)?.focus({ preventScroll: true });
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+    tool('admin-refresh').onclick = () => reload('admin-refresh');
+    if (adminView === 'operations') await renderOperations();
+    if (adminView === 'security') await renderAccountExtras();
+    if (request !== dashboardRequest) return;
+    if (report) {
+      tool('date-range').onchange = (event) => {
+        reportDays = event.target.value;
+        reload('date-range');
+      };
+      tool('admin-export').onclick = () => exportSales(report);
+      tool('select-metric').value = metric;
+      tool('select-metric').onchange = (event) => lineChart(report, event.target.value);
+      lineChart(report, metric);
+    }
+  } catch (error) {
+    if (request !== dashboardRequest) return;
+    if ([401, 403].includes(error.status)) {
+      lockDesk();
+      return;
+    }
+    if (tool('date-range'))
+      tool('date-range').value = reportDays = $('option[selected]', tool('date-range')).value;
+    throw error;
+  } finally {
+    if (request === dashboardRequest) panel.removeAttribute('aria-busy');
+  }
+}
+
+const deskGuides = {
+  overview: [
+    'Read the numbers',
+    'Net receipts include shipping and tax, less refunds. Canceled orders stay in the order list but do not count toward the totals.',
+    'Choose a date range, then switch the chart between receipts, orders and units. Use the arrow keys on the graph to read each point. Export CSV downloads those points in UTC.',
+  ],
+  catalog: [
+    'Manage a listing',
+    'Hide takes a listing off the storefront. Publish makes it available again if the shop is approved. Moving it to Trash keeps its order history.',
+    'Search by product, code or shop. Opening a confirmation reserves that listing for up to 90 seconds. Refresh to check for changes before retrying a locked row.',
+  ],
+  trash: [
+    'Restore a listing',
+    'Trash keeps removed listings out of the catalog and storefront. Order lines, reviews and stock records are preserved.',
+    'Restore returns a listing to Catalog as hidden. Check the price, stock and shop approval there before publishing it again.',
+  ],
+  vendors: [
+    'Review a shop',
+    'Pending shops can prepare listings. Approval publishes their queued listings. Suspension hides published listings from shoppers.',
+    'Check the shop name and listing count before confirming. Approving a suspended shop reopens its queued listings.',
+  ],
+  support: [
+    'Resolve a case',
+    'A reply closes the ticket. Approve a return only after verifying the item and quantity. Approval records a sandbox refund.',
+    'For disputes, choose the outcome and explain the decision. Check your response before confirming. Closed cases leave this queue.',
+  ],
+  fulfillment: [
+    'Move an order forward',
+    'Each row is one product in an order. Match the order code, shop and quantity before updating it.',
+    'Mark items packed after preparation, shipped at handoff and delivered on receipt. Each update advances tracking for the shopper.',
+  ],
+  team: [
+    'Delegate access',
+    'Enter a verified primary email and choose one permission. Catalog includes Trash. Team administration and payouts stay with the owner.',
+    'Confirm your password for each change. A new grant signs the recipient out. Revoking one permission leaves their other permissions in place.',
+  ],
+  operations: [
+    'Use owner tools',
+    'Choose a tool to manage stock, listings, campaigns or payouts. Orders show individual items. Audit lists recorded changes.',
+    'Check the seller, amount and current status before submitting. Return to the same tool to verify the result.',
+  ],
+  security: [
+    'Protect your account',
+    'Set up an authenticator and store its single-use recovery codes somewhere private. Keep your primary email available for sign-in.',
+    'Review the browsers under Active sessions. End sessions you do not recognize. Changing your password signs out your other devices.',
+  ],
+};
+function deskGuide(owner) {
+  const [title, meaning, instructions] =
+    adminView === 'overview' && !owner
+      ? [
+          'Your access',
+          'Only assigned workspaces appear here.',
+          'Choose a workspace to see its queue. Ask the owner if you need a different permission.',
+        ]
+      : deskGuides[adminView];
+  return `<details class="desk-guide"><summary>${deskIcon('guide')}${title}<span>How it works ${deskIcon('down')}</span></summary>
+    <div><p><strong>What it means</strong>${meaning}</p><p><strong>How to use it</strong>${instructions}</p></div></details>`;
+}
+function deskContent(data, delegated) {
+  if (data.report) return salesOverview(data.report);
+  if (adminView === 'operations') return '<div id="owner-workspace"></div>';
+  if (adminView === 'security') return securityDesk(state.user);
+  const content = delegated || staffSections(data, adminView);
+  if (adminView === 'team') return content;
+  const queues = {
+    vendors: ['Shop directory', data.vendors?.length],
+    fulfillment: ['Order items', data.lines?.length],
+    support: [
+      'Open cases',
+      data.tickets?.filter((t) => t.status === 'open').length +
+        data.returns?.length +
+        data.disputes?.filter((d) => d.status === 'open').length,
+    ],
+  };
+  const queue = queues[adminView];
+  return `<section class="panel desk-queue">${queue && content ? `<div class="pane-title"><h2>${queue[0]} <span>${queue[1]}</span></h2></div>` : ''}${content || deskEmpty(adminView)}</section>`;
+}
+
+async function navigateDesk(view) {
+  if (!activeScope) return;
+  adminView = view;
+  tool('desk-confirm').close();
+  finderDialog.close();
+  const target = location.pathname;
+  panel.inert = true;
+  try {
+    await renderTeam();
+  } catch (error) {
+    if (target === location.pathname) errorPanel(error);
+  } finally {
+    if (target === location.pathname) {
+      panel.inert = false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      $('h1', panel)?.focus({ preventScroll: true });
+    }
+  }
+}
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[data-desk]');
+  if (
+    !link ||
+    event.defaultPrevented ||
+    event.button ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  event.preventDefault();
+  if (location.pathname === link.pathname) {
+    finderDialog.close();
+    return;
+  }
+  history.pushState(null, '', link.pathname);
+  navigateDesk(link.dataset.desk);
+});
+addEventListener('popstate', () => navigateDesk(location.pathname.split('/')[2] || 'overview'));
+
+function confirmDesk(title, message, label, expires) {
+  const dialog = tool('desk-confirm');
+  if (dialog.open || !activeScope) return Promise.resolve(false);
+  dialog.replaceChildren(
+    fragment(`<div class="confirm-icon">${deskIcon('security')}</div>
+    <h2 id="confirm-title">${html(title)}</h2><p id="confirm-message">${html(message)}</p>
+    ${expires ? '<p class="lock-note">Reserved for your review for up to 90 seconds.</p>' : ''}
+    <div><button type="button" class="outline-button" autofocus>Cancel</button>
+    <button type="button" class="button">${html(label)}</button></div>`),
+  );
+  return new Promise((resolve) => {
+    let confirmed = false;
+    const timeout = expires
+      ? setTimeout(
+          () => {
+            dialog.close();
+            toast('Review time ended. Refresh before trying again.', true);
+          },
+          Math.max(0, expires - Date.now()),
+        )
+      : null;
+    $('.outline-button', dialog).onclick = () => dialog.close();
+    $('.button', dialog).onclick = () => {
+      confirmed = true;
+      dialog.close();
+    };
+    dialog.onclose = () => {
+      clearTimeout(timeout);
+      dialog.replaceChildren();
+      resolve(confirmed);
+    };
+    dialog.showModal();
+    $('.outline-button', dialog).focus();
+  });
+}
+const rowEffects = {
+  trash:
+    'This will hide the listing and move it to Trash. Its stock, reviews and order history will stay intact.',
+  restore:
+    'This listing will return to the catalog as hidden. Publish it separately when you are ready.',
+  ticket: 'The shopper will see your response and this ticket will close.',
+  fulfillment: 'This advances shipment tracking for the shopper.',
+  password: 'This will replace your password and end your other sessions.',
+  dispute: 'This records your resolution and closes the dispute.',
+};
+async function saveDeskRow(form, editor, values, button) {
+  const action = button?.dataset.action || editor;
+  const label = button?.textContent.trim() || 'Confirm';
+  const name = $('h3', form.closest('article') || form)?.textContent;
+  const filter = $('[data-list-filter]')?.value;
+  const details = {
+    vendor:
+      values.status === 'approved'
+        ? 'Queued listings will become public.'
+        : 'Published listings will be hidden until approval.',
+    grant: `${values.revoke ? 'Remove' : 'Grant'} ${values.permission} access for ${values.email}. ${values.revoke ? 'Other permissions stay unchanged.' : 'They will need to sign in again.'}`,
+    catalog:
+      values.active === 'yes'
+        ? 'Shoppers will be able to see this listing.'
+        : 'This will remove the listing from the storefront until you republish it.',
+    return:
+      values.status === 'approved'
+        ? 'Approve this return and issue a sandbox refund.'
+        : 'Reject this return without a refund.',
+  };
+  const message = details[action] || rowEffects[action];
+  const title =
+    (action === 'grant' ? 'Change team access' : label) + (name ? ' · ' + name : '') + '?';
+  const view = adminView;
+  let lease;
+  try {
+    if (editor === 'catalog') {
+      values.version = Number(values.version);
+      values.active = values.active === 'yes';
+      lease = await api('/team', { action: 'lock', id: values.id, version: values.version });
+      if (!lease.leaseId)
+        throw Error('Could not reserve the listing. Refresh before trying again.');
+      values.token = lease.leaseId;
+    }
+    if (
+      !form.isConnected ||
+      !(await confirmDesk(
+        title,
+        message,
+        action === 'grant' ? 'Confirm change' : label,
+        lease?.expires,
+      )) ||
+      !form.isConnected
+    )
+      return;
+    if (action === 'password') await api('/account/manage/password', values);
+    else if (['grant', 'vendor', 'catalog', 'trash', 'restore'].includes(action))
+      await api('/team', { ...values, action });
+    else await api('/operations/' + action, values);
+    lease = null;
+    if (view === adminView && form.isConnected) {
+      await renderTeam();
+      const search = $('[data-list-filter]');
+      if (search && filter) {
+        search.value = filter;
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    toast(
+      action === 'trash'
+        ? 'Listing moved to Trash.'
+        : action === 'restore'
+          ? 'Restored as hidden.'
+          : 'Changes saved.',
+    );
+  } finally {
+    for (const input of $$('input[type=password]', form)) input.value = '';
+    if (lease)
+      await api('/team', { action: 'unlock', id: values.id, token: lease.leaseId }).catch(() => {});
+  }
+}
+
+function deskFormEffect(form) {
+  const effects = {
+    revoke:
+      form.dataset.id === 'others'
+        ? 'All sessions except this one will be signed out.'
+        : 'The selected session will be signed out.',
+    'mfa-disable': 'Future sign-ins will no longer require your authenticator.',
+    stock: 'Adjust the available units at the chosen location. This creates a stock movement.',
+    product: 'Save the entered price, product details and publication setting.',
+    staff: 'Send an invitation to the selected shop with the chosen role.',
+    'account-status': 'Change this account’s access to marketplace features.',
+    'appeal-resolve': 'Record your decision and close this appeal.',
+    'dispute-resolve': 'Record the outcome and close the dispute.',
+    'payout-resolve': 'Record the payout decision against the seller’s sandbox balance.',
+    campaign: 'Queue this message for eligible shoppers who opted in to promotions.',
+    promotion: 'Create this coupon with the displayed limits and expiry.',
+    'promotion-status': 'Change whether this code can be used at checkout.',
+    transfer: 'Move units between the two selected stock locations.',
+    tracking: 'Update the shipment information shown to the shopper.',
+    scan: 'Record this scan against the selected inventory or order.',
+    location: 'Add this location to the shop’s stock records.',
+    media: 'Upload this file to quarantine for inspection.',
+    'media-retry': 'Submit this file for inspection again.',
+    preferences: 'Use the selected settings for this account.',
+    ticket: 'Send this reply and close the ticket.',
+  };
+  return effects[form.dataset.form] || 'Save these changes to the current workspace.';
+}
