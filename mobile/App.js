@@ -33,6 +33,29 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { parseLink, restoreDraft } from './session-data';
 import NativeInput from './components/NativeInput';
 
+function CatalogImage({ source, accessibilityLabel, ...props }) {
+  const [failedUri, setFailedUri] = useState(null);
+  if (failedUri === source.uri) {
+    return (
+      <Image
+        {...props}
+        source={require('./assets/icon.png')}
+        contentFit="contain"
+        accessibilityLabel={accessibilityLabel + ' · Image unavailable'}
+      />
+    );
+  }
+  return (
+    <Image
+      {...props}
+      source={source}
+      cachePolicy="disk"
+      accessibilityLabel={accessibilityLabel}
+      onError={() => setFailedUri(source.uri)}
+    />
+  );
+}
+
 const API = (process.env.EXPO_PUBLIC_API_ORIGIN || '').replace(/\/$/, '');
 const categories = ['All', 'Technology', 'Living', 'Style', 'Everyday'];
 const money = (cents) =>
@@ -646,11 +669,10 @@ function Marketplace() {
             setScreen('Detail');
           }}
         >
-          <Image
+          <CatalogImage
             source={{ uri: API + '/images/' + p.image + '.jpg?rev=' + mediaRevision }}
             style={s.productImage}
             contentFit="cover"
-            cachePolicy="disk"
             accessibilityLabel={p.name}
           />
           <Text style={s.small}>{p.seller}</Text>
@@ -737,8 +759,9 @@ function Marketplace() {
             .filter((p) => compared.includes(p.id))
             .map((p) => (
               <View style={s.panel} key={p.id}>
-                <Image
-                  source={{ uri: API + '/images/' + p.image + '.jpg' }}
+                <CatalogImage
+                  source={{ uri: API + '/images/' + p.image + '.jpg?rev=' + mediaRevision }}
+                  accessibilityLabel={p.name}
                   style={s.productImage}
                   contentFit="cover"
                 />
@@ -882,11 +905,10 @@ function Marketplace() {
               {screen === 'Shop' && (
                 <>
                   <Text style={s.paragraph}>Thoughtful essentials for everyday life.</Text>
-                  <Image
+                  <CatalogImage
                     source={{ uri: API + '/images/hero.jpg?rev=' + mediaRevision }}
                     style={s.heroImage}
                     contentFit="cover"
-                    cachePolicy="disk"
                     accessibilityLabel="Glacier-blue studio product collection"
                   />
                   <View style={s.searchRow}>
@@ -948,11 +970,10 @@ function Marketplace() {
       return (
         <ScrollView contentContainerStyle={s.scroll}>
           <Back />
-          <Image
+          <CatalogImage
             source={{ uri: API + '/images/' + selected.image + '.jpg?rev=' + mediaRevision }}
             style={s.detailImage}
             contentFit="cover"
-            cachePolicy="disk"
             accessibilityLabel={selected.name}
           />
           <Text style={s.eyebrow}>
@@ -1015,9 +1036,10 @@ function Marketplace() {
           {cart?.items?.length ? (
             cart.items.map((p) => (
               <View key={p.id} style={s.cartRow}>
-                <Image
+                <CatalogImage
                   source={{ uri: API + '/images/' + p.image + '.jpg?rev=' + mediaRevision }}
                   style={s.thumb}
+                  accessibilityLabel={p.name}
                   contentFit="cover"
                 />
                 <View style={s.grow}>
