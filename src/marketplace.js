@@ -76,6 +76,7 @@ export function marketplaceService({ get, all, run, tx, audit }) {
         409,
         'Promotion code is already used.',
       );
+      if (data.listed === true) run('INSERT INTO listed_promotions VALUES(?)', code);
       audit(s.user_id, 'promotion-create', code);
       return { code };
     });
@@ -466,7 +467,7 @@ export function marketplaceService({ get, all, run, tx, audit }) {
     return {
       promotions: admin
         ? all(
-            'SELECT p.*,(SELECT count(*) FROM redemptions r WHERE r.code=p.code) AS uses FROM promotions p ORDER BY code',
+            'SELECT p.*,EXISTS(SELECT 1 FROM listed_promotions l WHERE l.code=p.code) AS listed,(SELECT count(*) FROM redemptions r WHERE r.code=p.code) AS uses FROM promotions p ORDER BY code',
           )
         : [],
       campaigns: admin ? all('SELECT * FROM campaigns ORDER BY created DESC LIMIT 100') : [],

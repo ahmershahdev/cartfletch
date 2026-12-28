@@ -90,6 +90,25 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
         logo: `${canonical}/logo.svg`,
       },
     );
+  } else if (path === '/offers') {
+    title = 'Current offers';
+    description = 'Choose one code for your bag. Discounts apply to merchandise before tax.';
+    const now = Date.now();
+    const offers = store.all(
+      `SELECT p.* FROM promotions p JOIN listed_promotions USING(code)
+       WHERE active=1 AND starts<=? AND ends>?
+       AND (SELECT count(*) FROM redemptions r WHERE r.code=p.code)<max_uses
+       ORDER BY ends LIMIT 50`, now, now);
+    content = `<section class="section private-section">${bread([{name:title}])}
+      <div class="page-heading"><h1>Current offers.</h1><p>${description}</p></div>
+      <div class="passes">${offers.map(p => `<article class="pass">
+        <div><span>Cartfletch / Shopping pass</span><h2>${p.percent}% off</h2>
+        <p>${p.minimum ? 'Spend at least '+money(p.minimum) : 'No minimum spend'} · ${p.per_owner} per shopper</p>
+        <small>Ends ${new Date(p.ends).toUTCString()}</small></div>
+        <div><strong>${escape(p.code)}</strong><a href="/cart?coupon=${encodeURIComponent(p.code)}" class="button">Apply to bag ${icon('arrow')}</a></div>
+      </article>`).join('') || '<p>No public offers are available right now.</p>'}</div>
+      <h2>Using your code</h2><p>Add an item first, then apply a pass or enter a private code in your bag. Check the discount before placing your order. Limited codes are claimed at checkout.</p>
+      <a class="text-link" href="/shop">Explore the collection ${icon('arrow')}</a></section>`;
   } else if (path === '/shop') {
     const q = (url.searchParams.get('q') || '').slice(0, 120),
       category = categories.find((c) => c === url.searchParams.get('category')) || '',

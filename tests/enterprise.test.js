@@ -499,3 +499,34 @@ test('preferences, campaigns, disposable emails, account restrictions and appeal
   );
   assert.equal((await user.request('/api/appeals')).value[0].status, 'approved');
 });
+
+test('only one shopper can redeem the final public coupon and retry that order', async () => {
+  const admin = await new Client().init();
+  await admin.request('/api/login', { email: 'admin@example.test', password: adminPassword });
+  const promotion = { code: 'LAST25', percent: 25, minimum: 100, maxUses: 1, perOwner: 1, days: 1 };
+  const create = (data) => admin.request('/api/operations/promotion', data);
+  assert.equal((await create({ ...promotion, code: 'UNLISTED25' })).status, 201);
+  assert.equal((await create({ ...promotion, listed: true })).status, 201);
+  const offers = () => fetch(origin + '/offers').then((r) => r.text());
+  const before = await offers();
+  assert.match(before, /LAST25/);
+  assert.doesNotMatch(before, /UNLISTED25/);
+  const attempts = await Promise.all(Array.from({ length: 5 }, async () => {
+    const buyer = await new Client().init();
+    await buyer.add('halo-dome-lamp-cobalt');
+    const quote = (await buyer.request('/api/cart?coupon=last25')).value;
+    assert.equal(quote.discount, 2975);
+    const key = randomUUID();
+    return () => buyer.request('/api/checkout', {
+      name: 'Sample Buyer', email: 'buyer@example.test', address: '100 Example Street, Test City',
+      total: quote.total, revision: quote.revision, coupon: 'last25',
+    }, { 'Idempotency-Key': key });
+  }));
+  const results = await Promise.all(attempts.map((submit) => submit()));
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 400, 400, 400, 400]);
+  const winner = results.findIndex((r) => r.status === 201);
+  const retry = await attempts[winner]();
+  assert.ok(results[winner].value.id);
+  assert.equal(retry.value.id, results[winner].value.id);
+  assert.doesNotMatch(await offers(), /LAST25/);
+});

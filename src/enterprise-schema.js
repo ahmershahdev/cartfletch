@@ -33,6 +33,7 @@ export function migrateEnterprise(db, all, run, tx) {
       CREATE TABLE IF NOT EXISTS shipment_events(id TEXT PRIMARY KEY,shipment TEXT NOT NULL REFERENCES shipments(id),status TEXT NOT NULL,created INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS payment_attempts(id TEXT PRIMARY KEY,owner TEXT NOT NULL,idem TEXT NOT NULL,order_id TEXT REFERENCES orders(id),amount INTEGER NOT NULL,status TEXT NOT NULL CHECK(status IN ('paid','declined')),created INTEGER NOT NULL,UNIQUE(owner,idem));
       CREATE TABLE IF NOT EXISTS promotions(code TEXT PRIMARY KEY,percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 75),minimum INTEGER NOT NULL CHECK(minimum>=0),max_uses INTEGER NOT NULL CHECK(max_uses>0),per_owner INTEGER NOT NULL CHECK(per_owner>0),starts INTEGER NOT NULL,ends INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1);
+      CREATE TABLE IF NOT EXISTS listed_promotions(code TEXT PRIMARY KEY REFERENCES promotions(code));
       CREATE TABLE IF NOT EXISTS redemptions(order_id TEXT PRIMARY KEY REFERENCES orders(id),owner TEXT NOT NULL,code TEXT NOT NULL REFERENCES promotions(code),discount INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS account_restrictions(user_id TEXT PRIMARY KEY REFERENCES users(id),active INTEGER NOT NULL,reason TEXT NOT NULL,actor TEXT NOT NULL,updated INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS appeals(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',resolution TEXT,created INTEGER NOT NULL);
@@ -93,6 +94,8 @@ export function migrateEnterprise(db, all, run, tx) {
       0,
       Date.UTC(2099, 0, 1),
     );
+    db.exec("CREATE INDEX IF NOT EXISTS coupon_usage ON redemptions(code,owner)");
+    run("INSERT OR IGNORE INTO listed_promotions VALUES('FLETCH10')");
     run('UPDATE sessions SET created_at=? WHERE created_at IS NULL', Date.now());
   });
 }
