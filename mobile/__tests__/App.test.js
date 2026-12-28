@@ -1,5 +1,7 @@
 ﻿import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
@@ -14,7 +16,7 @@ jest.mock('expo-camera', () => ({
 }));
 jest.mock('expo-image', () => ({ Image: require('react-native').View }));
 jest.mock('expo-secure-store', () => ({
-  getItemAsync: async () => null,
+  getItemAsync: jest.fn(async () => null),
   setItemAsync: async () => {},
   deleteItemAsync: async () => {},
 }));
@@ -152,6 +154,24 @@ beforeEach(() => {
     return { ok: true, json: async () => result };
   });
 });
+afterEach(() => {
+  jest.restoreAllMocks();
+  SecureStore.getItemAsync.mockReset().mockResolvedValue(null);
+});
+
+test('a cold product link uses the restored session and fetches the item once', async () => {
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValueOnce('cartfletch://product/' + product.id);
+  SecureStore.getItemAsync.mockImplementation(async (key) =>
+    key === 'cartfletch.session' ? 'session' : '{corrupt',
+  );
+  await render(<App />);
+  await screen.findByText('Synthetic headphone description');
+  const requests = global.fetch.mock.calls.filter(([url]) => url.includes('/api/products/'));
+  expect(requests).toHaveLength(1);
+  expect(requests[0][1].headers.Authorization).toBe('Bearer session');
+  expect(global.fetch.mock.calls.some(([url]) => url.endsWith('/api/catalog'))).toBe(true);
+});
+
 test('loads catalog, scans with denied camera, opens detail, saves and enters bag', async () => {
   await render(<App />);
   await waitFor(
@@ -255,7 +275,7 @@ test('restricted account can submit an appeal', async () => {
     'Please review my account restriction.',
   );
   await fireEvent.press(screen.getByText('Submit appeal'));
-  await screen.findByText('Appeal submitted.');
+  expect(await screen.findByText('Appeal submitted.')).toBeTruthy();
 });
 
 test('seller operations allow barcode receiving through authenticated native API', async () => {

@@ -31,6 +31,7 @@ Notifications.setNotificationHandler({
 import { Image } from 'expo-image';
 import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { parseLink, restoreDraft } from './session-data';
 import NativeInput from './components/NativeInput';
 
 const API = (process.env.EXPO_PUBLIC_API_ORIGIN || '').replace(/\/$/, '');
@@ -107,6 +108,7 @@ function Marketplace() {
     return () => clearInterval(timer);
   }, [authChallenge]);
   const session = useRef({ token: null, csrf: null }),
+    startup = useRef(null),
     identityRef = useRef(null),
     scanLock = useRef(false),
     operation = useRef(false),
@@ -270,29 +272,22 @@ function Marketplace() {
   }, []);
   useEffect(() => {
     let live = true;
-    (async () => {
+    startup.current = (async () => {
       try {
         session.current.token = await SecureStore.getItemAsync('cartfletch.session');
         const savedTheme = await AsyncStorage.getItem('cartfletch.theme');
         if (['system', 'light', 'dark'].includes(savedTheme)) setTheme(savedTheme);
         const cachedRevision = await AsyncStorage.getItem('cartfletch.media.revision');
         if (cachedRevision) setMediaRevision(cachedRevision);
-        const draft = await SecureStore.getItemAsync('cartfletch.drafts');
-        if (draft && live) {
-          const parsed = JSON.parse(draft);
-          if (parsed.token === session.current.token) {
-            draftsRef.current = parsed.items;
-            setDrafts(parsed.items);
-          }
-        }
-        const interests = await SecureStore.getItemAsync('cartfletch.saved-drafts');
-        if (interests) {
-          const parsed = JSON.parse(interests);
-          if (parsed.token === session.current.token) {
-            savedDraftsRef.current = parsed.items;
-            setSavedDrafts(parsed.items);
-          }
-        }
+        const [draft, interests] = await Promise.all([
+          SecureStore.getItemAsync('cartfletch.drafts'),
+          SecureStore.getItemAsync('cartfletch.saved-drafts'),
+        ]);
+        if (!live) return;
+        draftsRef.current = restoreDraft(draft, session.current.token, 'cart');
+        savedDraftsRef.current = restoreDraft(interests, session.current.token, 'saved');
+        setDrafts(draftsRef.current);
+        setSavedDrafts(savedDraftsRef.current);
         await Promise.all([connect(), loadCatalog()]);
       } catch (error) {
         if (live) setMessage(error.message);
@@ -312,30 +307,27 @@ function Marketplace() {
     };
   }, [loadCatalog]);
   useEffect(() => {
-    const open = (url) => {
-      const orderId = url.match(/(?:\/orders\/|cartfletch:\/\/order\/)([a-f0-9-]{36})$/)?.[1];
-      if (orderId) {
-        void (async () => {
-          if (!session.current.token) await connect();
-          setOrder(await call('/orders/' + orderId));
+    let latest = 0;
+    async function open(url) {
+      const link = parseLink(url, API);
+      if (!link) return;
+      const request = ++latest;
+      try {
+        await startup.current;
+        if (request !== latest) return;
+        const result = await call(link.order ? '/orders/' + link.order : '/products/' + link.product);
+        if (request !== latest) return;
+        if (link.order) {
+          setOrder(result);
           setScreen('Order');
-        })().catch((e) => setMessage(e.message));
-        return;
+        } else {
+          setSelected(result);
+          setScreen('Detail');
+        }
+      } catch (error) {
+        if (request === latest) setMessage(error.message);
       }
-      const product = url.match(/(?:\/product\/|cartfletch:\/\/product\/)([a-z0-9-]+)$/)?.[1];
-      if (product) {
-        setQuery(product.replace(/-/g, ' '));
-        setCategory('All');
-        setScreen('Shop');
-        call('/products/' + product)
-          .then((p) => {
-            setSelected(p);
-            setScreen('Detail');
-            if (!offline) void run(async () => setSelected(await call('/products/' + p.id)));
-          })
-          .catch((e) => setMessage(e.message));
-      }
-    };
+    }
     const sub = Linking.addEventListener('url', (event) => open(event.url));
     const notification = Notifications.addNotificationResponseReceivedListener(() => {
       if (identityRef.current?.user) {
@@ -343,8 +335,9 @@ function Marketplace() {
         void run(async () => setNotices(await call('/notifications')));
       }
     });
-    Linking.getInitialURL().then((url) => url && open(url));
+    Linking.getInitialURL().then((url) => !latest && open(url)).catch(() => {});
     return () => {
+      latest++;
       sub.remove();
       notification.remove();
     };
