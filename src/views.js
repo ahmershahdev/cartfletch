@@ -1,0 +1,219 @@
+﻿import { categories } from './catalog.js';
+export const escape = (value) =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+export const xml = escape;
+const money = (cents) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+const safeJson = (value) =>
+  JSON.stringify(value).replace(
+    /[<>&\u2028\u2029]/g,
+    (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'),
+  );
+const icon = (name) =>
+  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{ search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>', heart: '<path d="M20.5 9c0 4.2-8.5 9-8.5 9S3.5 13.2 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2Z"/>', bag: '<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>', user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>', arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', chevron: '<path d="m9 6 6 6-6 6"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', check: '<path d="m5 12 4 4L19 6"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>' }[name] || ''}</svg>`;
+const logo = (assetVersion) =>
+  `<a class="wordmark" href="/" aria-label="Cartfletch home"><img src="/logo.svg?v=${assetVersion('logo.svg')}" alt="" width="37" height="37"><span>cartfletch<span class="brand-dot">.</span></span></a>`;
+const bread = (items) =>
+  `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a>${items.map((item, i) => `<span aria-hidden="true">/</span>${i === items.length - 1 ? `<span aria-current="page">${escape(item.name)}</span>` : `<a href="${escape(item.url)}">${escape(item.name)}</a>`}`).join('')}</nav>`;
+const card = (p) =>
+  `<article class="product-card"><div class="product-picture"><a href="/product/${escape(p.id)}" aria-label="View ${escape(p.name)}"><img src="/images/${escape(p.image)}.jpg" alt="${escape(p.name)}" width="440" height="440" loading="lazy"></a><button class="save-icon icon-button" type="button" data-save="${escape(p.id)}" data-save-name="${escape(p.name)}" aria-label="Save ${escape(p.name)}" aria-pressed="false">${icon('heart')}</button>${p.stock === 0 ? '<span class="sold-label">Sold out</span>' : ''}</div><div class="card-meta"><div><p class="seller-name">${escape(p.seller)}</p><h3><a href="/product/${escape(p.id)}">${escape(p.name)}</a></h3><p class="price">${money(p.price)}</p><button type="button" class="compare-link" data-compare="${escape(p.id)}" aria-pressed="false">Compare</button></div><button class="quick-add" type="button" aria-label="Add ${escape(p.name)} to bag" data-add="${escape(p.id)}" ${p.stock === 0 ? 'disabled' : ''}>${icon('plus')}</button></div></article>`;
+const grid = (items) =>
+  items.length
+    ? `<div class="product-grid">${items.map(card).join('')}</div>`
+    : '<div class="empty"><h2>No matches yet.</h2><p>Try a different search or explore all products.</p><a class="button" href="/shop">Browse all products</a></div>';
+const privateShell = (title, description, id) =>
+  `<section class="section private-section">${bread([{ name: title }])}<div class="page-heading"><h1>${title}</h1><p>${description}</p></div><div id="${id}" class="dynamic-panel" aria-live="polite"><p class="loading">Loading…</p></div></section>`;
+const links = (url) => {
+  const current = (category) =>
+    url.pathname === '/shop' && (url.searchParams.get('category') || '') === category
+      ? ' aria-current="page"'
+      : '';
+  return `<a href="/shop"${current('')}>Shop all</a>${categories.map((cat) => `<a href="/shop?category=${cat}"${current(cat)}>${escape(cat)}</a>`).join('')}`;
+};
+export function renderPage({ store, url, nonce, canonical, assetVersion }) {
+  const path = url.pathname;
+  let title = 'Everyday, elevated.',
+    description =
+      'Discover thoughtful essentials from independent sellers. Shop technology, living, style and everyday objects on Cartfletch.',
+    content = '',
+    status = 200,
+    privatePage = false,
+    canonicalPath = path,
+    breadcrumbs = [],
+    schema = [];
+  if (path === '/') {
+    const items = store.catalog();
+    content = `<section class="hero section"><div class="hero-frame"><div class="hero-copy"><h1>Find your<br>kind of good.</h1><p>Discover exceptional essentials from independent sellers, curated for the way you live.</p><a class="button hero-button" href="/shop">Explore the collection ${icon('arrow')}</a></div><div class="hero-visual"><img src="/images/hero.jpg" alt="Headphones, a bag and ceramics arranged on frosted glacier-blue plinths" width="1672" height="941" fetchpriority="high"><div class="glacier-3d" aria-hidden="true"><canvas id="glacier-canvas"></canvas></div></div></div></section><div class="benefit-bar section"><span>Independent sellers</span><span>Free shipping on orders $100+</span><span>Sandbox checkout</span></div><section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(items.slice(0, 8))}</section>`;
+    schema.push(
+      { '@type': 'WebSite', name: 'Cartfletch', url: canonical, description },
+      {
+        '@type': 'Organization',
+        name: 'Cartfletch',
+        url: canonical,
+        logo: `${canonical}/logo.svg`,
+      },
+    );
+  } else if (path === '/shop') {
+    const q = (url.searchParams.get('q') || '').slice(0, 120),
+      category = categories.find((c) => c === url.searchParams.get('category')) || '',
+      sort = ['price', 'expensive', 'name'].includes(url.searchParams.get('sort'))
+        ? url.searchParams.get('sort')
+        : '';
+    const page = Math.min(
+      9999,
+      Math.max(1, Number.parseInt(url.searchParams.get('page'), 10) || 1),
+    );
+    const items = store.catalog({ q, category, sort, page, limit: 24 });
+    const hasNext =
+      items.length === 24 &&
+      page < 9999 &&
+      store.catalog({ q, category, sort, page: page + 1, limit: 24 }).length > 0;
+    title = q ? `Search for ${q}` : category || 'Shop the collection';
+    description = `Browse ${category || 'all'} products from independent sellers on Cartfletch.`;
+    canonicalPath = category ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
+    if (page > 1) canonicalPath += (category ? '&' : '?') + 'page=' + page;
+    privatePage = Boolean(q || sort || (page > 1 && !items.length));
+    breadcrumbs = [
+      { name: 'Shop', url: '/shop' },
+      ...(category ? [{ name: category, url: canonicalPath }] : []),
+    ];
+    const filterUrl = (c, targetPage = 1) =>
+      '/shop?' +
+      new URLSearchParams({
+        ...(q ? { q } : {}),
+        ...(c ? { category: c } : {}),
+        ...(sort ? { sort } : {}),
+        ...(targetPage > 1 ? { page: String(targetPage) } : {}),
+      }).toString();
+    content = `<section class="section catalog-section shop-page">${bread(breadcrumbs)}<div class="page-heading"><h1>${escape(title)}<span class="brand-dot">.</span></h1><p>${escape(q ? 'Results for your search.' : 'Good things for wherever life takes you.')}</p></div><form class="shop-filters" method="get" action="/shop"><label class="search-field">${icon('search')}<input type="search" name="q" placeholder="Search by name, brand or barcode" aria-label="Search products" value="${escape(q)}"></label>${category ? `<input type="hidden" name="category" value="${escape(category)}">` : ''}<label class="sort-label">Sort by <select name="sort"><option value="">Featured</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Price: low to high</option><option value="expensive" ${sort === 'expensive' ? 'selected' : ''}>Price: high to low</option><option value="name" ${sort === 'name' ? 'selected' : ''}>Name A–Z</option></select></label><button class="button" type="submit">Apply</button></form><div class="shop-toolbar"><div class="category-tabs"><a class="${!category ? 'active' : ''}" href="${escape(filterUrl(''))}">All finds</a>${categories.map((c) => `<a class="${category === c ? 'active' : ''}" href="${escape(filterUrl(c))}">${c}</a>`).join('')}</div><span>${items.length} ${items.length === 1 ? 'item' : 'items'}</span></div>${grid(items)}${page > 1 || hasNext ? `<nav class="pagination" aria-label="Catalog pages">${page > 1 ? `<a class="outline-button" href="${escape(filterUrl(category, page - 1))}">Previous page</a>` : ''}<span>Page ${page}</span>${hasNext ? `<a class="outline-button" href="${escape(filterUrl(category, page + 1))}">Next page ${icon('arrow')}</a>` : ''}</nav>` : ''}</section>`;
+    schema.push({
+      '@type': 'CollectionPage',
+      name: title,
+      url: canonical + canonicalPath,
+      description,
+    });
+  } else if (path.startsWith('/product/')) {
+    const p = store.product(path.slice(9));
+    if (p) {
+      title = p.name;
+      description = p.description;
+      breadcrumbs = [
+        { name: 'Shop', url: '/shop' },
+        { name: p.category, url: '/shop?category=' + p.category },
+        { name: p.name, url: path },
+      ];
+      const reviews = store.all(
+        'SELECT r.rating,r.body,u.name FROM reviews r JOIN users u ON u.id=r.user_id WHERE product=? AND published=1',
+        p.id,
+      );
+      schema.push({
+        '@type': 'Product',
+        name: p.name,
+        description: p.description,
+        image: `${canonical}/images/${p.image}.jpg`,
+        sku: p.barcode,
+        brand: { '@type': 'Brand', name: p.seller },
+        offers: {
+          '@type': 'Offer',
+          url: canonical + path,
+          priceCurrency: 'USD',
+          price: (p.price / 100).toFixed(2),
+          availability: `https://schema.org/${p.stock ? 'InStock' : 'OutOfStock'}`,
+        },
+        ...(reviews.length
+          ? {
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: reviews.reduce((n, r) => n + r.rating, 0) / reviews.length,
+                reviewCount: reviews.length,
+              },
+            }
+          : {}),
+      });
+      content = `<section class="section detail">${bread(breadcrumbs)}<div class="detail-grid"><div class="detail-picture"><img src="/images/${escape(p.image)}.jpg" alt="${escape(p.name)}" width="880" height="880" fetchpriority="high"></div><div class="detail-copy"><p class="eyebrow">${escape(p.seller)} / ${escape(p.category)}</p><h1>${escape(p.name)}<span class="brand-dot">.</span></h1><div class="detail-price">${money(p.price)}</div><p class="detail-description">${escape(p.description)}</p><div class="availability"><span class="${p.stock ? 'accent-dot' : 'out-dot'}"></span>${p.stock ? `${p.stock} available` : 'Sold out'}</div><div class="detail-actions"><button class="button" data-add="${escape(p.id)}" ${p.stock ? '' : 'disabled'}>Add to bag ${icon('bag')}</button><button class="outline-button" data-save="${escape(p.id)}" aria-pressed="false">${icon('heart')}<span data-save-label>Save</span></button></div><button class="compare-link" data-compare="${escape(p.id)}" aria-pressed="false">Compare product</button>${
+        p.variant_group
+          ? `<div class="variant-list"><strong>Choose a variant</strong>${store
+              .all(
+                'SELECT id,name,attributes_json FROM products WHERE seller=? AND variant_group=? AND active=1 ORDER BY name',
+                p.seller,
+                p.variant_group,
+              )
+              .map(
+                (v) =>
+                  `<a class="outline-button" href="/product/${escape(v.id)}" ${v.id === p.id ? 'aria-current="page"' : ''}>${escape(Object.values(JSON.parse(v.attributes_json)).join(' / ') || v.name)}</a>`,
+              )
+              .join('')}</div>`
+          : ''
+      }<dl class="details-list">${Object.entries(JSON.parse(p.attributes_json || '{}'))
+        .map(([k, v]) => `<div><dt>${escape(k)}</dt><dd>${escape(v)}</dd></div>`)
+        .join(
+          '',
+        )}<div><dt>Seller</dt><dd>${escape(p.seller)}</dd></div><div><dt>Product code</dt><dd>${escape(p.barcode)}</dd></div><div><dt>Shipping</dt><dd>Free on orders $100+</dd></div></dl></div></div></section><section class="section review-section"><div class="section-heading"><h2>Customer reviews.</h2><span>${reviews.length} verified ${reviews.length === 1 ? 'review' : 'reviews'}</span></div>${reviews.length ? reviews.map((r) => `<article class="review"><p aria-label="${r.rating} out of 5 stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</p><strong>${escape(r.name)}</strong><p>${escape(r.body)}</p></article>`).join('') : '<p class="muted">No verified reviews yet.</p>'}</section><section class="section catalog-section"><div class="section-heading"><h2>More to discover.</h2><a class="text-link" href="/shop?category=${p.category}">Explore ${p.category} ${icon('arrow')}</a></div>${grid(
+        store
+          .catalog({ category: p.category })
+          .filter((x) => x.id !== p.id)
+          .slice(0, 4),
+      )}</section>`;
+    } else status = 404;
+  } else {
+    const pages = {
+      '/cart': ['Your bag.', 'Review your finds before checkout.', 'cart-panel'],
+      '/checkout': ['Checkout.', 'Complete your sandbox order securely.', 'checkout-panel'],
+      '/compare': ['Compare products.', 'Choose the right fit for your everyday.', 'compare-panel'],
+      '/notifications': [
+        'Notifications.',
+        'Updates about your purchases and preferences.',
+        'notifications-panel',
+      ],
+      '/saved': ['Saved finds.', 'Keep the things you love close.', 'saved-panel'],
+      '/account': ['Your account.', 'Manage your profile and shopping journey.', 'account-panel'],
+      '/orders': ['Your orders.', 'Track your purchases and manage returns.', 'orders-panel'],
+      '/operations': [
+        'Shop operations.',
+        'Manage catalog, inventory and fulfillment.',
+        'operations-panel',
+      ],
+      '/support': [
+        'How can we help?',
+        'Contact support and keep track of your requests.',
+        'support-panel',
+      ],
+    };
+    if (pages[path]) {
+      privatePage = true;
+      [title, description] = pages[path];
+      content = privateShell(...pages[path]);
+    } else if (/^\/orders\/[a-f0-9-]{36}$/.test(path)) {
+      privatePage = true;
+      title = 'Order details';
+      description = 'Track the status of your purchase.';
+      content = privateShell(title, description, 'order-panel');
+    } else status = 404;
+  }
+  if (status === 404) {
+    title = 'Page not found';
+    description = 'This page could not be found.';
+    privatePage = true;
+    content = `<section class="section not-found"><p class="eyebrow">404</p><h1>Lost your way?</h1><p>There’s still plenty to discover.</p><a href="/shop" class="button">Back to shopping ${icon('arrow')}</a></section>`;
+  }
+  if (breadcrumbs.length && !privatePage)
+    schema.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: 'Home', url: '/' }, ...breadcrumbs].map((b, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: b.name,
+        item: canonical + b.url,
+      })),
+    });
+  const heading = `${title} | Cartfletch`;
+  const socialImage =
+    path.startsWith('/product/') && status === 200
+      ? `${canonical}/images/${store.product(path.slice(9)).image}.jpg`
+      : `${canonical}/images/hero.jpg`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f9fc"><title>${escape(heading)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${privatePage ? 'noindex, nofollow' : 'index, follow'}"><link rel="canonical" href="${escape(canonical + canonicalPath)}"><meta property="og:type" content="${path.startsWith('/product/') && status === 200 ? 'product' : 'website'}"><meta property="og:site_name" content="Cartfletch"><meta property="og:title" content="${escape(heading)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical + canonicalPath)}"><meta property="og:image" content="${escape(socialImage)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico?v=${assetVersion('favicon.ico')}" type="image/x-icon" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg?v=${assetVersion('favicon.svg')}" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=${assetVersion('images/apple-touch-icon.png')}" sizes="180x180"><link rel="stylesheet" href="/style.css?v=${assetVersion('style.css')}"><script nonce="${nonce}" src="/app.js?v=${assetVersion('app.js')}" defer></script>${path === '/' ? `<script nonce="${nonce}" type="module" src="/glacier.js?v=${assetVersion('glacier.js')}"></script>` : ''}${schema.length ? `<script nonce="${nonce}" type="application/ld+json">${safeJson({ '@context': 'https://schema.org', '@graph': schema })}</script>` : ''}</head><body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="header-row section">${logo(assetVersion)}<nav class="desktop-nav" aria-label="Main navigation">${links(url)}</nav><div class="header-actions"><form class="header-search" method="get" action="/shop"><label>${icon('search')}<input name="q" type="search" placeholder="Search products" aria-label="Search products"></label></form><a class="icon-button mobile-search" href="/shop" aria-label="Search">${icon('search')}</a><a href="/saved" class="icon-button" aria-label="Saved products">${icon('heart')}</a><a href="/account" class="icon-button account-link" aria-label="Account">${icon('user')}</a><a href="/cart" class="bag-link" aria-label="Shopping bag">${icon('bag')}<span id="bag-count">0</span></a></div></div><nav class="mobile-nav section" aria-label="Shop categories">${links(url)}</nav></header><main id="main">${content}</main><footer class="site-footer"><div class="section footer-top"><div>${logo(assetVersion)}<p>Good things for everyday life.</p></div><div><strong>Shopping</strong><a href="/shop">Shop all</a><a href="/orders">Orders</a></div><div><strong>Account &amp; support</strong><a href="/account">Account</a><a href="/support">Support</a><a href="/account#seller">Become a seller</a></div></div><div class="section footer-bottom"><span>© ${new Date().getFullYear()} Cartfletch</span><span>Sandbox marketplace · USD</span><label class="theme-picker" for="theme-select">${icon('sun')}<select id="theme-select" aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></footer><div id="toast" role="status" aria-live="polite"></div></body></html>`;
+  return { status, html };
+}
