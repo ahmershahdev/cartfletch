@@ -1,0 +1,35 @@
+﻿services:
+  cartfletch:
+    build: .
+    ports:
+      - '127.0.0.1:3000:3000'
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
+      CANONICAL_ORIGIN: ${CANONICAL_ORIGIN:-https://cartfletch.ahmershah.dev}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+      EMAIL_CODE_SECRET: ${EMAIL_CODE_SECRET:-}
+      EMAIL_CODE_SECRET_FILE: ${EMAIL_CODE_SECRET_FILE:-/data/email-code.key}
+      MAIL_OUTBOX_PATH: /mail
+      RECAPTCHA_MODE: ${RECAPTCHA_MODE:-off}
+      RECAPTCHA_V2_SITE_KEY: ${RECAPTCHA_V2_SITE_KEY:-}
+      RECAPTCHA_V2_SECRET_KEY: ${RECAPTCHA_V2_SECRET_KEY:-}
+      RECAPTCHA_V3_SITE_KEY: ${RECAPTCHA_V3_SITE_KEY:-}
+      RECAPTCHA_V3_SECRET_KEY: ${RECAPTCHA_V3_SECRET_KEY:-}
+      RECAPTCHA_MIN_SCORE: ${RECAPTCHA_MIN_SCORE:-0.5}
+    volumes:
+      - cartfletch-data:/data
+      - ./runtime/mail:/mail
+    read_only: true
+    tmpfs: [/tmp]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    pids_limit: 128
+volumes:
+  cartfletch-data:

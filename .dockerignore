@@ -1,0 +1,11 @@
+﻿.git
+.github
+node_modules
+mobile
+runtime
+coverage
+test-results
+playwright-report
+.env
+.env.*
+*.log
