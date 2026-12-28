@@ -596,9 +596,9 @@ test('profile changes, contact ownership, wallet and vendor publication permissi
   assert.equal((await admin.request('/api/team',{...grant,password:'wrong'})).status,403);
   assert.equal((await admin.request('/api/team?section=overview&days=999')).status,400);
   assert.equal((await buyer.request('/api/team')).status,403);
-  assert.equal((await new Client().request('/admin')).status,401);
-  assert.equal((await buyer.request('/admin')).status,403);
-  assert.equal((await admin.request('/admin/team')).status,200);
+  assert.equal((await new Client().request('/api/team/access?section=overview')).status,401);
+  assert.equal((await buyer.request('/api/team/access?section=overview')).status,403);
+  assert.equal((await admin.request('/api/team/access?section=team')).status,200);
   const summary=await admin.request('/api/team?section=overview');
   assert.ok(summary.value.metrics.listings>0);
   assert.equal(summary.value.report.days,30);
@@ -614,9 +614,9 @@ test('profile changes, contact ownership, wallet and vendor publication permissi
     assert.match(login.headers.get('set-cookie'),/Max-Age=3[56]\d\d/);
   }
   await delegate('vendors');
-  assert.equal((await buyer.request('/admin/vendors')).status,200);
-  assert.equal((await buyer.request('/admin/team')).status,403);
-  assert.equal((await buyer.request('/admin/catalog')).status,403);
+  assert.equal((await buyer.request('/api/team/access?section=vendors')).status,200);
+  assert.equal((await buyer.request('/api/team/access?section=team')).status,403);
+  assert.equal((await buyer.request('/api/team/access?section=catalog')).status,403);
   assert.equal((await buyer.request('/api/team?section=catalog')).status,403);
   const dashboard=(await buyer.request('/api/team')).value;
   assert.ok(dashboard.vendors.some(v=>v.seller===shop&&v.status==='pending'));
@@ -633,7 +633,7 @@ test('profile changes, contact ownership, wallet and vendor publication permissi
   await buyer.request('/api/team',{...review,previous:'approved',status:'suspended'});
   assert.equal(await visibility(),404);
   await admin.request('/api/team',{...grant,revoke:true});
-  assert.equal((await buyer.request('/admin/vendors')).status,403);
+  assert.equal((await buyer.request('/api/team/access?section=vendors')).status,403);
   assert.equal((await buyer.request('/api/team')).status,403);
 
   const shopper=await new Client().init();
