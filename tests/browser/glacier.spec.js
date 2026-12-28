@@ -1,6 +1,6 @@
 ﻿import { test, expect } from './fixture.js';
 
-test('glacier motion, torch toggle, password visibility, strength and email reset', async ({
+test('glacier motion, day and night toggle, password visibility, strength and email reset', async ({
   page,
 }, testInfo) => {
   const faults = [];

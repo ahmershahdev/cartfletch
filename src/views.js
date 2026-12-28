@@ -16,9 +16,11 @@ const icon = (name) =>
   `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{ search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>', heart: '<path d="M20.5 9c0 4.2-8.5 9-8.5 9S3.5 13.2 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2Z"/>', bag: '<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>', user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>', arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', chevron: '<path d="m9 6 6 6-6 6"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', check: '<path d="m5 12 4 4L19 6"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>' }[name] || ''}</svg>`;
 const logo = (assetVersion) =>
   `<a class="wordmark" href="/" aria-label="Cartfletch home"><img src="/logo.svg?v=${assetVersion('logo.svg')}" alt="" width="37" height="37"><span>Cartfletch</span></a>`;
-const appearance = `<button id="torch" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch between light and dark">
-  <svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M4 24 14 14l1-5 8 8-5 1L8 28Z"/><path d="m11 17 4 4M19 6l1-3m4 5 3-3m-1 8 3-1"/>
+const appearance = `<button id="appearance" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch between light and dark">
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+    <defs><mask id="eclipse"><rect width="24" height="24" fill="white"/><circle class="shade" cx="25" cy="0" r="8" fill="black"/></mask></defs>
+    <circle cx="12" cy="12" r="8.5" fill="currentColor" mask="url(#eclipse)"/>
+    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/>
   </svg></button>`;
 const discover = `<nav class="browse" aria-label="Main navigation">
   <details id="explore"><summary aria-label="Discover"><span>Discover</span>${icon('chevron')}${icon('menu')}</summary>
@@ -44,7 +46,7 @@ const footer = (assetVersion) => `
     <div class="section footer-bottom"><span>© ${new Date().getFullYear()} Cartfletch</span><span>Sandbox marketplace · USD</span>
       <a href="/offers">Current offers</a>
     </div>
-  </footer><a class="to-top" href="#top" aria-label="Back to top" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" pathLength="100"/></svg>${icon('arrow')}</a><div class="beam" aria-hidden="true"><div class="torch-body"><i></i></div></div>`;
+  </footer><a class="to-top" href="#top" aria-label="Back to top" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" pathLength="100"/></svg>${icon('arrow')}</a>`;
 const bread = (items) =>
   `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a>${items.map((item, i) => `<span aria-hidden="true">/</span>${i === items.length - 1 ? `<span aria-current="page">${escape(item.name)}</span>` : `<a href="${escape(item.url)}">${escape(item.name)}</a>`}`).join('')}</nav>`;
 const card = (p) =>

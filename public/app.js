@@ -976,21 +976,27 @@ document.addEventListener('input', (e) => {
   }
 });
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const torch = $('#torch');
-const beam = $('.beam');
+const appearance = $('#appearance');
 const root = document.documentElement;
-torch.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
-torch.addEventListener('click', async () => {
-  if (beam.classList.contains('lit')) return;
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  if (!reduceMotion.matches) {
-    beam.classList.add('lit');
-    await new Promise(resolve => setTimeout(resolve, 840));
+appearance.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+let transition;
+appearance.addEventListener('click', () => {
+  transition?.skipTransition();
+  $('.spotlight')?.classList.remove('changing-finish');
+  const dark = appearance.getAttribute('aria-pressed') !== 'true';
+  appearance.setAttribute('aria-pressed', String(dark));
+  const apply = () => {
+    root.dataset.theme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('cartfletch-theme', root.dataset.theme); } catch {}
+  };
+  if (reduceMotion.matches || !document.startViewTransition) {
+    apply();
+    return;
   }
-  root.dataset.theme = next;
-  torch.setAttribute('aria-pressed', String(next === 'dark'));
-  try { localStorage.setItem('cartfletch-theme', next); } catch {}
-  setTimeout(() => beam.classList.remove('lit'), 410);
+  const box = appearance.getBoundingClientRect();
+  root.style.setProperty('--sun-x', box.left + box.width / 2 + 'px');
+  root.style.setProperty('--sun-y', box.top + box.height / 2 + 'px');
+  transition = document.startViewTransition(apply);
 });
 
 const directory = $('#explore');

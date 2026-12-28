@@ -2870,7 +2870,7 @@ html { scroll-padding-top:80px }
 }
 [data-theme=dark] .wordmark span,.site-footer .wordmark span { background-image:linear-gradient(105deg,#ecf7ff,#87d9ff,#ddb9ff,#91f3db,#ecf7ff) }
 @keyframes current { to { background-position:100% 50% } }
-.browse,.browse summary,.directory a,#torch { display:flex; align-items:center }
+.browse,.browse summary,.directory a,#appearance { display:flex; align-items:center }
 .browse { gap:clamp(16px,2.2vw,40px); white-space:nowrap; font-size:14px; font-weight:600 }
 .browse summary { gap:4px; cursor:pointer; list-style:none; min-height:42px }
 .browse summary::-webkit-details-marker,.browse summary svg:last-child { display:none }
@@ -2886,8 +2886,35 @@ html { scroll-padding-top:80px }
 .directory img { width:52px; height:52px; flex:none; border-radius:9px; object-fit:cover; transition:transform .34s }
 .directory a:is(:hover,:focus-visible) { background:var(--hero); color:var(--ink) }
 .directory a:hover img { transform:rotate(-6deg) scale(1.08) }
-#torch { background:transparent; justify-content:center; border-radius:50%; width:42px; height:42px; color:var(--ink); border:1px solid var(--line); padding:0 }
-#torch:hover,#torch[aria-pressed=true] { color:#ffc966; background:#142841 }
+#appearance {
+  width:42px;
+  height:42px;
+  padding:0;
+  justify-content:center;
+  border-radius:50%;
+  background:transparent;
+  color:var(--ink);
+  border:0;
+}
+#appearance:hover { background:var(--hero) }
+#appearance svg > circle, #appearance path, .shade {
+  transform-origin:12px 12px;
+  transition:transform .42s cubic-bezier(.2,.75,.15,1), opacity .22s;
+}
+#appearance svg > circle { transform:scale(.62) }
+#appearance[aria-pressed=true] svg > circle { transform:scale(1) }
+#appearance[aria-pressed=true] .shade { transform:translate(-9px,8px) }
+#appearance[aria-pressed=true] path { opacity:0; transform:rotate(50deg) scale(.4) }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation:none;
+  mix-blend-mode:normal;
+}
+::view-transition-new(root) { animation:eclipse .52s cubic-bezier(.3,.05,.15,1) both }
+@keyframes eclipse {
+  from { clip-path:circle(0 at var(--sun-x) var(--sun-y)) }
+  to { clip-path:circle(145vmax at var(--sun-x) var(--sun-y)) }
+}
+
 .hero .hero-copy em { color:#c4e5ff }
 .hero .hero-frame { position:relative }
 .next-edit { position:absolute; bottom:5%; right:4%; z-index:3; color:white; background:#0a1f38e6; padding:11px 18px; border-radius:30px; font-size:13px }
@@ -2921,7 +2948,7 @@ html { scroll-padding-top:80px }
  .browse summary { justify-content:center; width:38px }
  .header-row.section { height:64px; gap:4px }
  .header-actions { gap:2px }
- .header-actions .icon-button,#torch { width:36px; height:38px }
+ .header-actions .icon-button,#appearance { width:36px; height:38px }
  .browse { order:-1 }
  .directory { font-size:12px; padding:8px; gap:4px }
  .directory img { width:min(21vw,85px); height:min(21vw,85px) }
@@ -2947,15 +2974,5 @@ html { scroll-padding-top:80px }
  .header-row .wordmark { font-size:17px }
 }
 
-.beam { display:none; position:fixed; inset:0; pointer-events:none; z-index:100; perspective:700px; overflow:hidden }
-.beam.lit { display:block; animation:dim 1.25s both }
-.torch-body { position:absolute; bottom:16%; left:calc(50% - 22px); width:44px; height:138px; border-radius:12px; background:linear-gradient(90deg,#081325,#47759a 32%,#173a5c 67%,#071426); transform-origin:50% 80%; transform-style:preserve-3d; animation:scan 1.2s both }
-.torch-body i { position:absolute; inset:-14px -14px auto; height:48px; border-radius:10px 10px 22px 22px; background:linear-gradient(90deg,#081528,#92b7ce,#244870,#091627); border-top:7px solid #fff9d6; box-shadow:0 -9px 25px #fffaca }
-.torch-body::after { content:''; position:absolute; left:15px; top:60px; border-radius:8px; width:14px; height:22px; background:#c7fc78 }
-.torch-body::before { content:''; position:absolute; bottom:109%; left:50%; width:95vmax; height:110vmax; translate:-50%; background:linear-gradient(transparent,#fff9caab); clip-path:polygon(0 0,100% 0,calc(50% + 31px) 100%,calc(50% - 31px) 100%) }
-.beam::after { content:''; position:absolute; inset:-50%; background:radial-gradient(circle closest-side,#fffef1 80%,transparent); animation:shine 1.25s both }
-@keyframes dim { 0%,100% { background:transparent } 24%,60% { background:#041024aa } }
-@keyframes scan { 0%,100% { transform:translateY(45vh) } 24% { transform:rotate(-32deg) } 44% { transform:rotate(31deg) } 56% { transform:rotate(0) } 70%,86% { transform:translateY(-16vh) rotateX(-86deg) scale(2) } }
-@keyframes shine { 0%,50% { transform:scale(0); opacity:0 } 67%,73% { transform:scale(3); opacity:1 } 100% { transform:scale(3); opacity:0 } }
-@media(prefers-reduced-motion:reduce){ .beam.lit { display:none } .wordmark span,.hero-visual>img,.directory,.lamp:not([hidden]),.to-top:not([hidden]) { animation:none } }
+@media(prefers-reduced-motion:reduce){ .wordmark span,.hero-visual>img,.directory,.lamp:not([hidden]),.to-top:not([hidden]) { animation:none } }
 @media(forced-colors:active){.wordmark span{color:LinkText}}
