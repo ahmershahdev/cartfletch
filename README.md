@@ -2,13 +2,24 @@
 <h1 align="center">Cartfletch</h1>
 <p align="center">A marketplace sandbox for shoppers, independent sellers and fulfillment teams</p>
 
-**Preview status** · Checkout, payments and refunds are simulated. The coverage gate and native device validation remain open. See [release validation](docs/RELEASE-VALIDATION.md) for the remaining work.
+**Local preview** · Checkout, payments, shipping and refunds are simulated. You can explore the seeded marketplace without external services. [Release requirements](#sandbox-scope-and-release-requirements) remain open.
 
 ![Halo Dome lamp with seven interactive finishes](docs/screenshots/preview.jpg)
 
 | Mobile collection | Missing page | Shopping tools | Footer |
 | --- | --- | --- | --- |
 | ![Mobile lamp finish selector](docs/screenshots/home390.jpg) | ![3D parcel and search](docs/screenshots/lost390.jpg) | ![Catalog search and sorting](docs/screenshots/shop390.jpg) | ![Mobile footer and floating scroll control](docs/screenshots/footer390.jpg) |
+
+## Website and mobile app
+
+Cartfletch has two clients. Open the website to shop, manage a store or use the full admin dashboard. Run the Expo app for native Android and iOS shopping, saved items, order tracking and barcode workflows. Both clients use the same marketplace API.
+
+| Layer | Implementation |
+| --- | --- |
+| Website | HTML rendered by Node.js, CSS and browser JavaScript modules. Three.js displays the product models. Leaflet powers the optional address map. |
+| Mobile | React Native 0.88, React 19 and Expo SDK 58. SecureStore holds credentials and offline drafts. AsyncStorage stores the public catalog cache. |
+| Shared backend | Node.js 22, JavaScript and the built-in HTTP server. SQLite in WAL mode stores orders, inventory and background jobs. |
+| Testing and packaging | Node test runner, Playwright, Jest, React Native Testing Library, Docker, k6 and GitHub Actions. |
 
 ## Run locally
 
@@ -153,6 +164,21 @@ The integration suite starts a temporary isolated server and verifies public met
 The app is designed for one persistent instance behind an HTTPS reverse proxy. Use a durable database volume and configure the public HTTPS origin. `CANONICAL_ORIGIN` defaults to `https://cartfletch.ahmershah.dev`. A container image and compose setup are provided. Production secrets belong in the runtime environment, not in source or frontend bundles. Domain provisioning, real payments, account email delivery and app-store releases require external service configuration. See the architecture and security documentation for remaining enterprise roadmap work.
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+## Sandbox scope and release requirements
+
+The sandbox runs on one Node.js instance with SQLite. This keeps sign-up, order processing and stock reservations reproducible on a developer machine. The Expo client shares the same API. PostgreSQL, Redis, background workers and a TypeScript migration remain outside this single-instance build. Validate cross-instance locking, shared rate limits and recovery before scaling it horizontally.
+
+| Milestones | What you can try | What still needs verification |
+| --- | --- | --- |
+| 1–2 · Foundation and identity | Start a seeded store, verify a local email code, sign in and manage sessions. | Configure and validate external mail, bot protection and production secrets in the target environment. |
+| 3–6 · Marketplace | Browse finishes, compare products, apply coupons, check out, fulfill orders and review delivered items. | Payment, shipping, seller payouts and refunds remain simulations. |
+| 7 · Native reliability | Run the Expo client and component tests with simulated platform capabilities. | Exercise camera permissions, secure storage, deep links, offline recovery and resume on Android and iOS. |
+| 8 · Experience and resilience | Try the light and dark themes, keyboard navigation and reduced motion. Reproduce local contention and restart tests. | Complete assistive technology, operational security and sustained load validation on the release build. |
+| 9 · Quality | Run the [verification commands](#verification) and inspect the [measured coverage](docs/QUALITY.md). [Issue #9](https://github.com/ahmershahdev/cartfletch/issues/9) was closed as deferred for the sandbox. | The required 100% branch coverage remains unmet for server, browser and native code. Device tests and coverage gates still block release. |
+| 10 · Release | Review the diagrams, screenshots, local demo and [wiki source](docs/wiki). | Reproduce the final clean build, generate its dependency inventories, pass CI and device checks, then tag an approved release. |
+
+Closing a sandbox tracking issue records the scope reviewed for the local demo. It does not waive a release check. The [release checklist](docs/RELEASE-VALIDATION.md) and [original milestone criteria](docs/ROADMAP.md) retain the outstanding requirements.
 
 ## Enterprise milestone evidence
 
