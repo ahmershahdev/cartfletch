@@ -11,7 +11,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  useColorScheme,
   View,
   Switch,
 } from 'react-native';
@@ -58,9 +57,8 @@ const colors = {
 };
 
 function Marketplace() {
-  const systemScheme = useColorScheme();
-  const [theme, setTheme] = useState('system');
-  const palette = colors[(theme === 'system' ? systemScheme : theme) === 'dark' ? 'dark' : 'light'];
+  const [theme, setTheme] = useState('light');
+  const palette = colors[theme];
   const [fontsLoaded] = useFonts({
     InstrumentSerif: require('./assets/fonts/instrument-serif.ttf'),
     DMSans: require('./assets/fonts/dm-sans-regular.ttf'),
@@ -276,7 +274,7 @@ function Marketplace() {
       try {
         session.current.token = await SecureStore.getItemAsync('cartfletch.session');
         const savedTheme = await AsyncStorage.getItem('cartfletch.theme');
-        if (['system', 'light', 'dark'].includes(savedTheme)) setTheme(savedTheme);
+        if (['light', 'dark'].includes(savedTheme)) setTheme(savedTheme);
         const cachedRevision = await AsyncStorage.getItem('cartfletch.media.revision');
         if (cachedRevision) setMediaRevision(cachedRevision);
         const [draft, interests] = await Promise.all([
@@ -686,7 +684,7 @@ function Marketplace() {
     (p) =>
       (category === 'All' || p.category === category) &&
       (!query ||
-        `${p.id} ${p.name} ${p.seller} ${p.category} ${p.barcode} ${p.description}`
+        `${p.id} ${p.name} ${p.seller} ${p.category} ${p.barcode} ${p.short_code} ${p.description}`
           .toLowerCase()
           .includes(query.toLowerCase())),
   );
@@ -790,7 +788,7 @@ function Marketplace() {
           <View style={s.panel}>
             <Text style={s.productName}>Appearance</Text>
             <View style={s.row}>
-              {['system', 'light', 'dark'].map((t) => (
+              {['light', 'dark'].map((t) => (
                 <Pressable
                   key={t}
                   accessibilityRole="button"
@@ -977,7 +975,7 @@ function Marketplace() {
             </View>
           ))}
           <Text style={s.small}>
-            {selected.stock ? `${selected.stock} available` : 'Sold out'} · SKU {selected.barcode}
+            {selected.stock ? `${selected.stock} available` : 'Sold out'} · SKU {selected.short_code}
           </Text>
           <Button
             label="Add to bag"
