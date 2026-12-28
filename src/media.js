@@ -153,12 +153,13 @@ export function mediaService(
   function list(s) {
     const seller = s.role === 'admin' ? '' : s.seller;
     return store.all(
-      "SELECT id,seller,filename,bytes,mime,status,reason,created,updated FROM media_uploads WHERE (?='' OR seller=?) ORDER BY created DESC LIMIT 150",
+      "SELECT id,seller,filename,bytes,mime,status,reason,created,updated FROM media_uploads WHERE seller NOT LIKE '@avatar/%' AND (?='' OR seller=?) ORDER BY created DESC LIMIT 150",
       seller,
       seller,
     );
   }
   function isApproved(seller, id) {
+    if(seller?.startsWith('@avatar/'))return false;
     return Boolean(
       /^upload-[a-f0-9-]{36}$/.test(id) &&
         store.get(
@@ -173,7 +174,7 @@ export function mediaService(
     requireThat(/^upload-[a-f0-9-]{36}$/.test(id), 400, 'Invalid image identifier.');
     const row = store.get("SELECT * FROM media_uploads WHERE id=? AND status='failed'", id);
     requireThat(
-      row && (s.role === 'admin' || row.seller === s.seller),
+      row && ((s.role === 'admin' && !row.seller.startsWith('@avatar/')) || row.seller === s.seller),
       404,
       'Quarantined image not found.',
     );
@@ -204,7 +205,7 @@ export function mediaService(
   function readPrivate(s, id) {
     const row = store.get("SELECT * FROM media_uploads WHERE id=? AND status='approved'", id);
     requireThat(
-      row && (s.role === 'admin' || row.seller === s.seller),
+      row && ((s.role === 'admin' && !row.seller.startsWith('@avatar/')) || row.seller === s.seller),
       404,
       'Approved image not found.',
     );
