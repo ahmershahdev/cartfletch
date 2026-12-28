@@ -142,23 +142,23 @@ function spotlight(items) {
   const number = p => p.image.slice(-1);
   return `<section class="spotlight" id="studio" aria-labelledby="feature-title" data-finish="${number(lamps[0])}">
     <div class="exhibit">
-      <h1 id="feature-title">Halo Dome</h1>
+      <div class="feature-copy">
+        <p class="maker-line"><span>Fieldwork</span> Table lighting</p>
+        <h1 id="feature-title">Halo <em>Dome</em></h1>
+        <p class="feature-note">A spun shade on a slender brass stem. A soft pool of light for the last chapter of the night.</p>
+      </div>
+      <div class="plinth" aria-hidden="true"></div>
       <div class="object" data-model="studio-01">
         ${lamps.map((p,i) => `<a class="lamp" href="/product/${escape(p.id)}" ${i ? 'hidden' : ''}>
           <img src="/images/halo-${number(p)}.webp" width="1120" height="1120" alt="${escape(p.name)}" fetchpriority="${i ? 'low' : 'high'}">
         </a>`).join('')}
-      </div>
-      <div class="feature-copy">
-        <h2>Table lamp by Fieldwork</h2>
-        <p>A spun dome, a slender brass stem and a pool of light for your bedside.</p>
-        <a href="/shop" class="exhibit-link">Explore the collection ${icon('arrow')}</a>
       </div>
       <div class="finishes">
         <div class="tones" role="group" aria-label="Lamp finish">
           ${lamps.map((p,i) => `<button type="button" aria-pressed="${!i}" aria-label="${finish(p)}" data-tone="${number(p)}"></button>`).join('')}
         </div>
         <div aria-live="polite">
-          ${lamps.map((p,i) => `<a class="finish-link" href="/product/${escape(p.id)}" ${i ? 'hidden' : ''}>${finish(p)} · ${money(p.price)} ${icon('arrow')}</a>`).join('')}
+          ${lamps.map((p,i) => `<a class="finish-link" href="/product/${escape(p.id)}" ${i ? 'hidden' : ''}>View in ${finish(p)} <span>${money(p.price)}</span></a>`).join('')}
         </div>
       </div>
 
