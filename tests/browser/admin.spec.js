@@ -26,6 +26,7 @@ test('administrator promotions, campaign, account restriction and appeal workflo
   await promo.getByRole('button', { name: 'Pause promotion' }).click();
   await expect(promo.getByRole('button', { name: 'Activate promotion' })).toBeVisible();
   await promo.getByRole('button', { name: 'Activate promotion' }).click();
+  await expect(promo.getByRole('button', { name: 'Pause promotion' })).toBeVisible();
   const campaign = page.locator('form[data-form=campaign]');
   const campaignTitle = 'Local fixture campaign ' + testInfo.project.name + ' ' + Date.now();
   await campaign.getByLabel('Campaign title').fill(campaignTitle);
