@@ -16,7 +16,24 @@ const icon = (name) =>
   `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{ search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>', heart: '<path d="M20.5 9c0 4.2-8.5 9-8.5 9S3.5 13.2 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2Z"/>', bag: '<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>', user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>', arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', chevron: '<path d="m9 6 6 6-6 6"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', check: '<path d="m5 12 4 4L19 6"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>' }[name] || ''}</svg>`;
 const logo = (assetVersion) =>
   `<a class="wordmark" href="/" aria-label="Cartfletch home"><img src="/logo.svg?v=${assetVersion('logo.svg')}" alt="" width="37" height="37"><span>Cartfletch</span></a>`;
-const appearance = `<label class="theme-picker" for="theme-select">${icon('sun')}<select id="theme-select" aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>`;
+const appearance = `<button id="torch" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch between light and dark">
+  <svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 24 14 14l1-5 8 8-5 1L8 28Z"/><path d="m11 17 4 4M19 6l1-3m4 5 3-3m-1 8 3-1"/>
+  </svg></button>`;
+const discover = `<nav class="browse" aria-label="Main navigation">
+  <details id="explore"><summary aria-label="Discover"><span>Discover</span>${icon('chevron')}${icon('menu')}</summary>
+  <div class="directory">${[
+    ['Shop all','/shop','studio-01-1'],
+    ['Offers','/offers','studio-06-2'],
+    ['Saved','/saved','studio-13-3'],
+    ['Technology','/shop?category=Technology','speaker'],
+    ['Living','/shop?category=Living','chair'],
+    ['Style','/shop?category=Style','shoes'],
+    ['Everyday','/shop?category=Everyday','mug'],
+    ['Orders','/orders','bag'],
+    ['Account','/account','watch'],
+  ].map(([name,url,image])=>`<a href="${url}"><img src="/images/${image}.jpg" width="50" height="50" alt="">${name}</a>`).join('')}</div></details>
+  <a href="/shop">Shop all</a><a href="/offers">Offers</a><a href="/#studio">Studio edit</a></nav>`;
 const footer = (assetVersion) => `
   <footer class="site-footer">
     <div class="section footer-top">
@@ -25,9 +42,9 @@ const footer = (assetVersion) => `
       <div><strong>Shopping</strong><a href="/saved">Saved items</a><a href="/orders">Orders</a><a href="/support">Support</a><a href="/account#seller">Become a seller</a></div>
     </div>
     <div class="section footer-bottom"><span>© ${new Date().getFullYear()} Cartfletch</span><span>Sandbox marketplace · USD</span>
-      <a class="to-top" href="#top">Back to top ${icon('arrow')}</a>
+      <a href="/offers">Current offers</a>
     </div>
-  </footer>`;
+  </footer><a class="to-top" href="#top" aria-label="Back to top" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" pathLength="100"/></svg>${icon('arrow')}</a><div class="beam" aria-hidden="true"><div class="torch-body"><i></i></div></div>`;
 const bread = (items) =>
   `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a>${items.map((item, i) => `<span aria-hidden="true">/</span>${i === items.length - 1 ? `<span aria-current="page">${escape(item.name)}</span>` : `<a href="${escape(item.url)}">${escape(item.name)}</a>`}`).join('')}</nav>`;
 const card = (p) =>
@@ -38,13 +55,19 @@ const grid = (items) =>
     : '<div class="empty"><h2>No matches yet.</h2><p>Try a different search or explore all products.</p><a class="button" href="/shop">Browse all products</a></div>';
 const privateShell = (title, description, id) =>
   `<section class="section private-section">${bread([{ name: title }])}<div class="page-heading"><h1>${title}</h1><p>${description}</p></div><div id="${id}" class="dynamic-panel" aria-live="polite"><p class="loading">Loading…</p></div></section>`;
-const links = (url) => {
-  const current = (category) =>
-    url.pathname === '/shop' && (url.searchParams.get('category') || '') === category
-      ? ' aria-current="page"'
-      : '';
-  return `<a href="/shop"${current('')}>Shop all</a>${categories.map((cat) => `<a href="/shop?category=${cat}"${current(cat)}>${escape(cat)}</a>`).join('')}`;
-};
+function studioEdit(items) {
+  const lamps = items.filter(p => p.variant_group === 'halo-dome-lamp' && p.seller === 'Fieldwork');
+  if (!lamps.length) return '';
+  return `<section class="section studio" id="studio">
+    <div><span class="eyebrow">Studio edit &nbsp; / &nbsp; Lighting</span>
+    <h2>One shape.<br><em>${lamps.length === 5 ? 'Five finishes.' : 'Your finish.'}</em></h2>
+    <p>${escape(lamps[0].description)}</p>
+    <div class="tones" role="group" aria-label="Lamp finish">${lamps.map((p,i)=>`<button type="button" aria-pressed="${!i}" aria-label="${escape(JSON.parse(p.attributes_json).Finish)}" data-tone="${i}"><img loading="lazy" alt="" width="55" height="55" src="/images/${escape(p.image)}.jpg"></button>`).join('')}</div>
+    <a class="text-link" href="/shop?q=lamp">All lighting ${icon('arrow')}</a></div>
+    <div aria-live="polite">${lamps.map((p,i)=>`<a class="lamp" href="/product/${escape(p.id)}" ${i?'hidden':''}>
+      <img loading="lazy" src="/images/${escape(p.image)}.jpg" width="580" height="580" alt=""><span>${escape(p.name)} · ${money(p.price)} ${icon('arrow')}</span></a>`).join('')}</div>
+  </section>`;
+}
 const parcel = `<div class="glacier-3d" aria-hidden="true"><canvas id="glacier-canvas"></canvas></div>`;
 const photoLinks = (items) => ['headphones', 'bag', 'lamp', 'mug'].map((image) => {
   const item = items.find((product) => product.image === image);
@@ -72,15 +95,15 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
         <div class="hero-copy">
           <span class="edition">The glacier edit &nbsp; / &nbsp; 01</span>
           <h1>Find your<br><em>kind of good.</em></h1>
-          <p>Small studios, everyday objects. Explore the pieces we picked for your desk, your home and the road between.</p>
+          <p>Four pieces for a day on the move. Tap a marker to shop the photograph.</p>
           <a class="button hero-button" href="/shop">Explore the collection ${icon('arrow')}</a>
         </div>
-        <div class="hero-visual">
+        <a class="next-edit" href="#studio">Studio edit ↓</a><div class="hero-visual">
           <img src="/images/hero.jpg" alt="Headphones, a backpack, a lamp and a mug on ice-blue plinths" width="1672" height="941" fetchpriority="high">
           ${photoLinks(items)}
         </div>
       </div>
-    </section><div class="benefit-bar section"><span class="dispatch">${parcel}Independent sellers</span><span>Free shipping on orders $100+</span><span>Sandbox checkout</span></div><section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(items.slice(0, 8))}</section>`;
+    </section><div class="benefit-bar section"><span class="dispatch">${parcel}Independent sellers</span><span>Free shipping on orders $100+</span><span>Sandbox checkout</span></div>${studioEdit(items)}<section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(items.slice(0, 8))}</section>`;
     schema.push(
       { '@type': 'WebSite', name: 'Cartfletch', url: canonical, description },
       {
@@ -141,7 +164,7 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
         ...(sort ? { sort } : {}),
         ...(targetPage > 1 ? { page: String(targetPage) } : {}),
       }).toString();
-    content = `<section class="section catalog-section shop-page">${bread(breadcrumbs)}<div class="page-heading"><h1>${escape(title)}<span class="brand-dot">.</span></h1><p>${escape(q ? 'Results for your search.' : 'Good things for wherever life takes you.')}</p></div><form class="shop-filters" method="get" action="/shop"><label class="search-field">${icon('search')}<input type="search" name="q" placeholder="Search by name, brand or code" aria-label="Search products" value="${escape(q)}"></label>${category ? `<input type="hidden" name="category" value="${escape(category)}">` : ''}<label class="sort-label">Sort by <select name="sort"><option value="">Featured</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Price: low to high</option><option value="expensive" ${sort === 'expensive' ? 'selected' : ''}>Price: high to low</option><option value="name" ${sort === 'name' ? 'selected' : ''}>Name A–Z</option></select></label><button class="button" type="submit">Apply</button></form><div class="shop-toolbar"><div class="category-tabs"><a class="${!category ? 'active' : ''}" href="${escape(filterUrl(''))}">All finds</a>${categories.map((c) => `<a class="${category === c ? 'active' : ''}" href="${escape(filterUrl(c))}">${c}</a>`).join('')}</div><span>${items.length} ${items.length === 1 ? 'item' : 'items'}</span></div>${grid(items)}${page > 1 || hasNext ? `<nav class="pagination" aria-label="Catalog pages">${page > 1 ? `<a class="outline-button" href="${escape(filterUrl(category, page - 1))}">Previous page</a>` : ''}<span>Page ${page}</span>${hasNext ? `<a class="outline-button" href="${escape(filterUrl(category, page + 1))}">Next page ${icon('arrow')}</a>` : ''}</nav>` : ''}</section>`;
+    content = `<section class="section catalog-section shop-page">${bread(breadcrumbs)}<div class="page-heading"><h1>${escape(title)}<span class="brand-dot">.</span></h1><p>${escape(q ? 'Results for your search.' : 'Browse by department or search by seller and product code. Compare finishes, prices and availability before you choose.')}</p></div><form class="shop-filters" method="get" action="/shop"><label class="search-field">${icon('search')}<input type="search" name="q" placeholder="Search by name, brand or code" aria-label="Search products" value="${escape(q)}"></label>${category ? `<input type="hidden" name="category" value="${escape(category)}">` : ''}<label class="sort-label">Sort by <select name="sort"><option value="">Featured</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Price: low to high</option><option value="expensive" ${sort === 'expensive' ? 'selected' : ''}>Price: high to low</option><option value="name" ${sort === 'name' ? 'selected' : ''}>Name A–Z</option></select></label><button class="button" type="submit">Apply</button></form><div class="shop-toolbar"><div class="category-tabs"><a class="${!category ? 'active' : ''}" href="${escape(filterUrl(''))}">All finds</a>${categories.map((c) => `<a class="${category === c ? 'active' : ''}" href="${escape(filterUrl(c))}">${c}</a>`).join('')}</div><span>${items.length} ${items.length === 1 ? 'item' : 'items'}</span></div>${grid(items)}${page > 1 || hasNext ? `<nav class="pagination" aria-label="Catalog pages">${page > 1 ? `<a class="outline-button" href="${escape(filterUrl(category, page - 1))}">Previous page</a>` : ''}<span>Page ${page}</span>${hasNext ? `<a class="outline-button" href="${escape(filterUrl(category, page + 1))}">Next page ${icon('arrow')}</a>` : ''}</nav>` : ''}</section>`;
     schema.push({
       '@type': 'CollectionPage',
       name: title,
@@ -213,17 +236,17 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
     } else status = 404;
   } else {
     const pages = {
-      '/cart': ['Your bag.', 'Review your finds before checkout.', 'cart-panel'],
-      '/checkout': ['Checkout.', 'Complete your sandbox order securely.', 'checkout-panel'],
-      '/compare': ['Compare products.', 'Choose the right fit for your everyday.', 'compare-panel'],
+      '/cart': ['Your bag.', 'Adjust quantities or apply a code. Shipping is free from $100 before discounts.', 'cart-panel'],
+      '/checkout': ['Checkout.', 'Check your address, discount and final total. Sandbox payments use simulated funds.', 'checkout-panel'],
+      '/compare': ['Compare products.', 'Check prices and availability side by side. Choose Compare on a product to add it here.', 'compare-panel'],
       '/notifications': [
         'Notifications.',
-        'Updates about your purchases and preferences.',
+        'Check order updates and shop announcements. Manage marketing preferences in your account.',
         'notifications-panel',
       ],
-      '/saved': ['Saved finds.', 'Keep the things you love close.', 'saved-panel'],
-      '/account': ['Your account.', 'Manage your profile and shopping journey.', 'account-panel'],
-      '/orders': ['Your orders.', 'Track your purchases and manage returns.', 'orders-panel'],
+      '/saved': ['Saved finds.', 'Select the heart on any product to keep a shortlist. Open a saved item to check its current stock and finishes.', 'saved-panel'],
+      '/account': ['Your account.', 'Manage your profile, sign-in sessions and shopping preferences. You can also apply to open a shop.', 'account-panel'],
+      '/orders': ['Your orders.', 'Open an order to check shipment progress, review individual items or request a return.', 'orders-panel'],
       '/operations': [
         'Shop operations.',
         'Manage catalog, inventory and fulfillment.',
@@ -282,6 +305,6 @@ export function renderPage({ store, url, nonce, canonical, assetVersion }) {
     path.startsWith('/product/') && status === 200
       ? `${canonical}/images/${store.product(path.slice(9)).image}.jpg`
       : `${canonical}/images/hero.jpg`;
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f9fc"><title>${escape(heading)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${privatePage ? 'noindex, nofollow' : 'index, follow'}"><link rel="canonical" href="${escape(canonical + canonicalPath)}"><meta property="og:type" content="${path.startsWith('/product/') && status === 200 ? 'product' : 'website'}"><meta property="og:site_name" content="Cartfletch"><meta property="og:title" content="${escape(heading)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical + canonicalPath)}"><meta property="og:image" content="${escape(socialImage)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico?v=${assetVersion('favicon.ico')}" type="image/x-icon" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg?v=${assetVersion('favicon.svg')}" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=${assetVersion('images/apple-touch-icon.png')}" sizes="180x180"><link rel="stylesheet" href="/style.css?v=${assetVersion('style.css')}"><script nonce="${nonce}" src="/vendor/purify.min.js" defer></script><script nonce="${nonce}" src="/app.js?v=${assetVersion('app.js')}" defer></script>${path === '/' || status === 404 ? `<script nonce="${nonce}" type="module" src="/glacier.js?v=${assetVersion('glacier.js')}"></script>` : ''}${schema.length ? `<script nonce="${nonce}" type="application/ld+json">${safeJson({ '@context': 'https://schema.org', '@graph': schema })}</script>` : ''}</head><body id="top" tabindex="-1"><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="header-row section">${logo(assetVersion)}<nav class="desktop-nav" aria-label="Main navigation">${links(url)}</nav><div class="header-actions">${appearance}<form class="header-search" method="get" action="/shop"><label>${icon('search')}<input name="q" type="search" placeholder="Search products" aria-label="Search products"></label></form><a class="icon-button mobile-search" href="/shop" aria-label="Search">${icon('search')}</a><a href="/saved" class="icon-button" aria-label="Saved products">${icon('heart')}</a><a href="/account" class="icon-button account-link" aria-label="Account">${icon('user')}</a><a href="/cart" class="bag-link" aria-label="Shopping bag">${icon('bag')}<span id="bag-count">0</span></a></div></div><nav class="mobile-nav section" aria-label="Shop categories">${links(url)}</nav></header><main id="main">${content}</main>${footer(assetVersion)}<div id="toast" role="status" aria-live="polite"></div></body></html>`;
+  const html = `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><script nonce="${nonce}">try{if(localStorage.getItem('cartfletch-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f9fc"><title>${escape(heading)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${privatePage ? 'noindex, nofollow' : 'index, follow'}"><link rel="canonical" href="${escape(canonical + canonicalPath)}"><meta property="og:type" content="${path.startsWith('/product/') && status === 200 ? 'product' : 'website'}"><meta property="og:site_name" content="Cartfletch"><meta property="og:title" content="${escape(heading)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical + canonicalPath)}"><meta property="og:image" content="${escape(socialImage)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico?v=${assetVersion('favicon.ico')}" type="image/x-icon" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg?v=${assetVersion('favicon.svg')}" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=${assetVersion('images/apple-touch-icon.png')}" sizes="180x180"><link rel="stylesheet" href="/style.css?v=${assetVersion('style.css')}"><script nonce="${nonce}" src="/vendor/purify.min.js" defer></script><script nonce="${nonce}" src="/app.js?v=${assetVersion('app.js')}" defer></script>${path === '/' || status === 404 ? `<script nonce="${nonce}" type="module" src="/glacier.js?v=${assetVersion('glacier.js')}"></script>` : ''}${schema.length ? `<script nonce="${nonce}" type="application/ld+json">${safeJson({ '@context': 'https://schema.org', '@graph': schema })}</script>` : ''}</head><body id="top" tabindex="-1"><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="header-row section">${logo(assetVersion)}${discover}<div class="header-actions">${appearance}<form class="header-search" method="get" action="/shop"><label>${icon('search')}<input name="q" type="search" placeholder="Search products" aria-label="Search products"></label></form><a class="icon-button mobile-search" href="/shop" aria-label="Search">${icon('search')}</a><a href="/saved" class="icon-button" aria-label="Saved products">${icon('heart')}</a><a href="/account" class="icon-button account-link" aria-label="Account">${icon('user')}</a><a href="/cart" class="bag-link" aria-label="Shopping bag">${icon('bag')}<span id="bag-count">0</span></a></div></div></header><main id="main">${content}</main>${footer(assetVersion)}<div id="toast" role="status" aria-live="polite"></div></body></html>`;
   return { status, html };
 }

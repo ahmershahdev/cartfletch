@@ -1401,7 +1401,7 @@ const server = createServer(
           req,
           res,
           200,
-          `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/shop', ...categories.map((c) => '/shop?category=' + encodeURIComponent(c)), ...store.all('SELECT id FROM products WHERE active=1 ORDER BY id LIMIT 49994').map((p) => '/product/' + p.id)].map((p) => `<url><loc>${xml(canonical + p)}</loc></url>`).join('')}</urlset>`,
+          `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/shop', '/offers', ...categories.map((c) => '/shop?category=' + encodeURIComponent(c)), ...store.all('SELECT id FROM products WHERE active=1 ORDER BY id LIMIT 49994').map((p) => '/product/' + p.id)].map((p) => `<url><loc>${xml(canonical + p)}</loc></url>`).join('')}</urlset>`,
           'application/xml; charset=utf-8',
           'public, max-age=0, must-revalidate',
         );

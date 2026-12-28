@@ -1,6 +1,6 @@
 ﻿import { test, expect } from './fixture.js';
 
-test('glacier motion, appearance dropdown, password visibility, strength and email reset', async ({
+test('glacier motion, torch toggle, password visibility, strength and email reset', async ({
   page,
 }, testInfo) => {
   const faults = [];
@@ -26,7 +26,7 @@ test('glacier motion, appearance dropdown, password visibility, strength and ema
       caret: 'initial',
       path: `test-results/${testInfo.project.name}-glacier-home.png`,
     });
-  await page.getByLabel('Appearance').selectOption('dark');
+  await page.getByRole('button', {name:'Dark mode'}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.goto('/shop');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -53,7 +53,7 @@ test('glacier motion, appearance dropdown, password visibility, strength and ema
       path: `test-results/${testInfo.project.name}-auth-dark.png`,
       fullPage: true,
     });
-  await page.getByLabel('Appearance').selectOption('light');
+  await page.getByRole('button', {name:'Dark mode'}).click();
   await page.evaluate(() => window.scrollTo(0, 0));
   if (testInfo.project.name !== 'webkit')
     await page.screenshot({

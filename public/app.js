@@ -282,8 +282,7 @@ async function mountCaptcha(form) {
   const slot = $('.captcha-slot', form);
   if (!slot) return;
   const dark =
-    document.documentElement.dataset.theme === 'dark' ||
-    (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme === 'dark';
   try {
     const recaptcha = await loadCaptcha();
     if (!form.isConnected) return;
@@ -880,6 +879,7 @@ document.addEventListener('click', (event) => {
     if (d.add) {
       state.cart = await api('/cart', { product: d.add, qty: 1, delta: true });
       updateHeader();
+      flyToBag(b);
       toast('Added to your bag.');
     } else if (d.save) {
       const saved = !state.wishlist.includes(d.save);
@@ -975,19 +975,79 @@ document.addEventListener('input', (e) => {
     $$('[data-stock-row]').forEach((row) => (row.hidden = !row.dataset.stockRow.includes(term)));
   }
 });
-try {
-  const theme = localStorage.getItem('cartfletch-theme');
-  if (['light', 'dark'].includes(theme)) document.documentElement.dataset.theme = theme;
-  if ($('#theme-select')) $('#theme-select').value = theme || 'system';
-} catch {}
-$('#theme-select')?.addEventListener('change', (event) => {
-  const next = event.target.value;
-  try {
-    localStorage.setItem('cartfletch-theme', next);
-  } catch {}
-  if (next === 'system') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = next;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const torch = $('#torch');
+const beam = $('.beam');
+const root = document.documentElement;
+torch.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+torch.addEventListener('click', async () => {
+  if (beam.classList.contains('lit')) return;
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (!reduceMotion.matches) {
+    beam.classList.add('lit');
+    await new Promise(resolve => setTimeout(resolve, 840));
+  }
+  root.dataset.theme = next;
+  torch.setAttribute('aria-pressed', String(next === 'dark'));
+  try { localStorage.setItem('cartfletch-theme', next); } catch {}
+  setTimeout(() => beam.classList.remove('lit'), 410);
 });
+
+const directory = $('#explore');
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && directory.open) {
+    directory.open = false;
+    $('summary', directory).focus();
+  }
+});
+for (const type of ['click', 'focusin']) {
+  document.addEventListener(type, event => {
+    if (!directory.contains(event.target) || event.target.closest('.directory a')) directory.open = false;
+  });
+}
+for (const type of ['contextmenu','dragstart']) {
+  document.addEventListener(type, event => {
+    if (event.target instanceof HTMLImageElement) event.preventDefault();
+  });
+}
+
+for (const tone of $$('[data-tone]')) {
+  tone.addEventListener('click', () => {
+    $$('[data-tone]').forEach(b => b.setAttribute('aria-pressed', String(b === tone)));
+    $$('.lamp').forEach((lamp,i) => { lamp.hidden = i !== Number(tone.dataset.tone); });
+  });
+}
+const returnLink = $('.to-top');
+function readingProgress() {
+  const range = root.scrollHeight - innerHeight;
+  returnLink.hidden = scrollY < Math.min(innerHeight * .5, range * .6) || range <= 0;
+  $('circle',returnLink).setAttribute('stroke-dashoffset', String(100 - 100 * scrollY / Math.max(1,range)));
+}
+addEventListener('scroll', readingProgress, { passive:true });
+new ResizeObserver(readingProgress).observe(document.body);
+readingProgress();
+
+function flyToBag(button) {
+  if (reduceMotion.matches || !button.animate) return;
+  const source = button.closest('.product-card,.detail-grid')?.querySelector('img');
+  const bag = $('.bag-link');
+  const from = button.getBoundingClientRect();
+  const to = bag.getBoundingClientRect();
+  const photo = document.createElement('img');
+  photo.src = source?.src || '/logo.svg';
+  photo.alt = '';
+  photo.className = 'flying';
+  document.body.append(photo);
+  const x = from.left + from.width/2, y = from.top + from.height/2;
+  const endX = to.left + to.width/2, endY = to.top + to.height/2;
+  const frame = (left, top, scale) => ({transform:'translate('+left+'px,'+top+'px) scale('+scale+')'});
+  const flight = photo.animate([frame(x,y,.4),frame((x+endX)/2,y*.52-46,1),frame(endX,endY,.2)],
+    {duration:680, easing:'cubic-bezier(.2,.6,.4,1)'});
+  flight.onfinish = () => {
+    photo.remove();
+    bag.animate([{scale:1},{scale:1.16},{scale:1}],{duration:300});
+  };
+}
 function online() {
   const banner = $('.offline-banner');
   if (navigator.onLine) {
