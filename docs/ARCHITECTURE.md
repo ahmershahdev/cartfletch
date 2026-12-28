@@ -16,6 +16,13 @@ flowchart LR
 
 ```mermaid
 erDiagram
+  USERS ||--O| PROFILES : CUSTOMIZES
+  USERS ||--O{ CONTACTS : VERIFIES
+  USERS ||--O{ ADDRESSES : SAVES
+  USERS ||--O{ GRANTS : RECEIVES
+  USERS ||--O{ WALLET : OWNS
+  PROMOTIONS ||--O{ WALLET : REFERENCES_CODE
+  PRODUCTS ||--O| PUBLICATION_QUEUE : AWAITS_REVIEW
   USER |o--o{ SESSION : authenticates
   USER ||--o{ INVITATION : receives
   USER |o--o{ ORDER : owns
@@ -67,6 +74,8 @@ Invitations require acceptance by the target account. Account registration never
 The runtime pins Node 22.24.0 using a digest-pinned distroless Debian 13 image. SQLite WAL, Expo SDK 58 and React Native 0.88 are pinned through manifests and lockfiles. Docker Compose persists the database in a named volume. The local service includes a durable SQL queue, media quarantine, optional malware scanning, multiple locations, variant attributes and backup tooling. The original distributed PostgreSQL/Redis plan and live provider integrations remain release acceptance items.
 
 ## Enterprise domain expansion
+
+The migration in `src/workspace-schema.js` preserves existing vendors as approved. New shops start pending. Database triggers prevent publication before approval. Reviewing a shop updates its status and queued listings in one transaction. Staff permissions are checked on the server for each action. The optional map loads Leaflet locally and requests tiles from [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) only after the shopper opens it.
 
 The API now stores SKU variant groups and attributes, media quarantine records, stock locations, per-location levels, checkout reservations, shipment events, payment attempts, promotion redemptions, preferences, notifications, background jobs, appeals, disputes and payouts. The service uses the same single-writer transaction boundary for orders, stock allocation, promotions and payouts.
 
