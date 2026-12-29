@@ -6,6 +6,17 @@
 
 **Local preview** · Checkout, payments, shipping and refunds are simulated. You can explore the seeded marketplace without external services. [Release requirements](#sandbox-scope-and-release-requirements) remain open.
 
+## Project walkthrough
+
+[Project page](https://ahmershah.dev/projects/cartfletch) · [Video with narration (1:44)](https://ahmershah.dev/projects/cartfletch/walkthrough-720.mp4) · [Engineering article](https://ahmershah.dev/blogs/cartfletch-the-seventeen-dollar-refund) · [Case study](https://ahmershah.dev/blogs/cartfletch-case-study-from-finish-to-refund)
+
+The video follows a guest through a declined payment, a retry and a cancellation.
+The article explains why a $20 item produced a $17.85 refund. The case study
+follows a finish selection through checkout and compares two stock races.
+
+These portfolio links are scheduled for publication and may return 404 until
+the portfolio goes live. The screenshots below are available now.
+
 ## Storefront tour
 
 <table>
