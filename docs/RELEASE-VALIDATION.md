@@ -4,6 +4,11 @@ The ten milestone acceptance criteria remain the release contract. Everything in
 
 ## Feature and test matrix
 
+The sandbox review accepts local demonstrations and recorded test outcomes.
+Run the release checks again on the exact candidate before shipping. A deferred
+check, missing report or failed workflow still blocks production even when its
+sandbox milestone is closed.
+
 | Workflow | Browser/API implementation | Native implementation | Evidence |
 | --- | --- | --- | --- |
 | Register, verify, sign in, reset, MFA, revoke sessions | Email challenges, permanent-email validation, encrypted factor storage, role checks | SecureStore bearer session, password visibility and strength | `auth-security.test.js`, `integration.test.js`, browser glacier tests, native component tests |
@@ -75,6 +80,8 @@ The following contracts are exercised by the role-scoped clients. Start with `GE
 | GET `/api/notifications` | Owner's recent activity; POST `/api/notifications/read` with ID or `all` |
 | POST `/api/disputes` | `order`, `reason`; owner-scoped request |
 | POST `/api/appeals` | `message`; one open appeal per restricted account |
+| GET `/api/team?section={section}` | Staff only. Catalog permissions cover Trash. Owner reports accept a 7, 14, 30 or 90 day range. |
+| POST `/api/team` | For catalog actions, send `action: lock`, product `id` and `version`. Use the returned `leaseId` as `token` with `trash`, `restore` or `catalog`. Cancel with `unlock`, `id` and `token`. Conflicts return 409. |
 | POST `/api/operations/promotion` | Code, percent, minimum, maxUses, perOwner, days; admin |
 | POST `/api/operations/campaign` | Title, body, optional category; admin queues delivery to eligible opted-in accounts |
 | POST `/api/operations/payout` | Seller's requested sandbox amount; admin resolves in operations workspace |
@@ -83,6 +90,15 @@ The operations console provides role-specific forms for these tasks, including t
 
 ### Known release blockers
 
-The release gate requires 100% scoped branches across backend, browser and native modules. The current measured branch coverage is 87.03% backend, 67.21% browser and 65.3% native. The coverage gate correctly fails. [Machine-readable evidence](verification-results.json) records the measurements. The mobile Hermes bundles and mocked component workflows have passed; native Android/iOS device tests have not been executed on this Windows environment, which has no Android SDK/emulator or iOS simulator. The original distributed PostgreSQL/Redis and TypeScript roadmap scope remains open under the current single-instance SQLite implementation. Resend and Google CAPTCHA are verified through sandbox/provider contract tests because no live credentials are configured. Real external payment/payout and remote-push transport are outside the local sandbox integration.
+The [verification report](QUALITY.md) and [recorded results](verification-results.json)
+separate the latest local sandbox review (`sandboxReview`) from the earlier
+gallery measurements. The release gate still fails. Regenerate all three
+reports on the candidate revision and require 100% branch coverage per module.
 
-The verification snapshot predates the storefront redesign. Rebuild the coverage reports and rerun the release gate on the candidate revision before publishing. The npm manifests are private. The Dockerfile builds the sandbox locally.
+The Android and iOS Hermes bundles exported with a synthetic API origin.
+Device tests, assistive technology checks and sustained load validation remain
+open. The single-instance SQLite sandbox leaves the distributed PostgreSQL,
+Redis and TypeScript work outstanding. Resend and Google CAPTCHA use test
+contracts. Live provider delivery, payments, payouts and remote push still
+require validation. The npm manifests are private. The Dockerfile builds the
+sandbox locally.

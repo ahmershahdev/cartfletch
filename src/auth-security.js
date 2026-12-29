@@ -45,7 +45,7 @@ export function clearExpiredLocalMail(now = Date.now()) {
     throw error;
   }
   for (const filename of filenames) {
-    const match = filename.match(/^(\d+)-[a-f0-9-]{36}-(register|login|reset)\.txt$/);
+    const match = filename.match(/^(\d+)-[a-f0-9-]{36}-(register|login|reset|contact)\.txt$/);
     if (match && Number(match[1]) < now - 86400000) {
       try {
         unlinkSync(join(mailbox, filename));
@@ -58,8 +58,9 @@ export function clearExpiredLocalMail(now = Date.now()) {
 const digest = (id, code) => createHmac('sha256', pepper).update(`${id}:${code}`).digest('hex');
 const randomCode = () => String(randomInt(0, 1_000_000)).padStart(6, '0');
 const purposeText = {
+  contact: 'verify your additional contact address',
   register: 'verify your new account',
-  login: 'confirm your email address',
+  login: 'finish signing in',
   reset: 'reset your password',
 };
 
@@ -67,7 +68,7 @@ async function deliver(challenge, code) {
   const subject =
     challenge.purpose === 'reset'
       ? 'Reset your Cartfletch password'
-      : 'Your Cartfletch verification code';
+      : challenge.purpose === 'login' ? 'Your Cartfletch sign-in code' : 'Your Cartfletch verification code';
   const text = `Your Cartfletch code is ${code}. Use it to ${purposeText[challenge.purpose]}. It expires in 10 minutes and can only be used once. If you did not request this code, you can ignore this message.`;
   if (localMail) {
     mkdirSync(mailbox, { recursive: true, mode: 0o700 });
@@ -96,7 +97,15 @@ async function deliver(challenge, code) {
         to: [challenge.email],
         subject,
         text,
-        html: `<!doctype html><html><body style="margin:0;background:#edf5fc;font-family:Arial,sans-serif;color:#102c48"><div style="max-width:520px;margin:32px auto;padding:32px;border-radius:20px;background:white;border:1px solid #d9e9f5"><p style="font-size:22px;font-weight:bold;color:#285c96">cartfletch.</p><h1 style="font-size:25px">${challenge.purpose === 'reset' ? 'Reset your password' : 'Verify your email address'}</h1><p>Use this code to ${purposeText[challenge.purpose]}.</p><p style="letter-spacing:8px;font-size:34px;font-weight:bold;color:#153c66;background:#eaf5ff;padding:20px;border-radius:12px;text-align:center">${code}</p><p>This code expires in 10 minutes and can only be used once.</p><p>If you did not request it, you can ignore this message.</p></div></body></html>`,
+        html: `<!doctype html><html lang="en"><body style="margin:0;background:#f6f3ed;font-family:Arial,sans-serif;color:#131820">
+          <div style="max-width:480px;margin:32px auto;padding:36px;background:#fffefa;border-top:4px solid #294ddc">
+            <strong style="font-size:22px">Cartfletch</strong>
+            <h1 style="font:36px Georgia,serif;margin:36px 0 12px">${subject}</h1>
+            <p>Enter this code to ${purposeText[challenge.purpose]}.</p>
+            <p style="font-size:34px;letter-spacing:7px;padding:18px;background:#f2f4fc;text-align:center">${code}</p>
+            <p>Use it once within 10 minutes. Never share it with anyone.</p>
+            <p style="color:#54575f">If you didn’t request this code, ignore this message.</p>
+          </div></body></html>`,
       }),
       signal: AbortSignal.timeout(8000),
     });
@@ -246,7 +255,43 @@ export function emailChallenges(store) {
       return action(challenge);
     });
   }
-  return { create, get, resend, consume };
+  function verifyAccount(s, challengeId, code) {
+    const userId = consume(s, challengeId, code, (challenge) => {
+      if (challenge.purpose === 'register') {
+        const id = randomUUID();
+        if (store.get('SELECT 1 FROM contacts WHERE email=?', challenge.email)) return null;
+        const inserted = store.run(
+          'INSERT OR IGNORE INTO users(id,email,name,password,role,email_verified) VALUES(?,?,?,?,?,?)',
+          id,
+          challenge.email,
+          challenge.name,
+          challenge.password,
+          'shopper',
+          Date.now(),
+        );
+        if (inserted.changes !== 1) return null;
+        store.audit(id, 'register-verified', id);
+        return id;
+      }
+      requireThat(challenge.purpose === 'login', 400, 'Verification request does not match this action.');
+      requireThat(
+        store.run(
+          'UPDATE users SET email_verified=? WHERE id=? AND email=? AND password=?',
+          Date.now(),
+          challenge.user_id,
+          challenge.email,
+          challenge.password,
+        ).changes === 1,
+        409,
+        'Account credentials changed. Sign in again.',
+      );
+      store.audit(challenge.user_id, 'email-verified', challenge.user_id);
+      return challenge.user_id;
+    });
+    requireThat(userId, 409, 'An account already exists. Please sign in or reset your password.');
+    return userId;
+  }
+  return {create,get,resend,consume,verifyAccount};
 }
 
 const mode = process.env.RECAPTCHA_MODE || 'off';
