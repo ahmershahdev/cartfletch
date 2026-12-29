@@ -86,7 +86,7 @@ async function renderWorkspace() {
   const user = state.user;
   root.replaceChildren(
     fragment(`<nav class="desk-tabs" aria-label="Account tools">
-    <a href="#profile">Profile</a><a href="#addresses">Addresses</a><a href="#wallet">Wallet</a><a href="#security">Security</a><a href="#orders">History</a><a href="#privacy">Preferences</a>
+    <a href="#profile">Profile</a><a href="#sign-in">Sign-in details</a><a href="#addresses">Addresses</a><a href="#wallet">Wallet</a><a href="#security">Security</a><a href="#orders">History</a><a href="#privacy">Preferences</a>${user.role === 'shopper' ? '<a href="#seller">Sell on Cartfletch</a>' : ''}
     ${user.role === 'admin' || p.permissions.length ? '<a href="/admin">Administration</a>' : ''}
     ${user.seller ? '<a href="/vendor">Vendor studio</a>' : ''}</nav>
     <div class="desk-grid"><section id="profile" class="panel"><h2>Public name & contact</h2>
@@ -100,7 +100,7 @@ async function renderWorkspace() {
         'Update profile',
       )}
     </section>
-    <section class="panel"><h2>Sign-in details</h2><p>${html(user.email)} · Primary</p><p class="form-note">Only your primary email works for sign-in and password resets. Changing it or your password signs out other devices.</p>
+    <section id="sign-in" class="panel"><h2>Sign-in details</h2><p>${html(user.email)} · Primary</p><p class="form-note">Only your primary email works for sign-in and password resets. Changing it or your password signs out other devices.</p>
       ${p.contacts.map((c) => `<details><summary>${html(c.email)} · Verified</summary>${editor('contact', hidden('email', c.email) + `<label>Action<select name="operation"><option value="promote">Make primary</option><option value="remove-contact">Remove contact</option></select></label>` + credentials(), 'Confirm change')}</details>`).join('')}
       <details><summary>Add another email</summary>${editor('contact-start', '<label>Contact email<input name="email" type="email" required autocomplete="email"></label>' + credentials(), 'Send verification code')}</details>
       <details><summary>Change password</summary>${editor('password', credentials() + '<label>New password<input name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>', 'Change password')}</details>
@@ -130,6 +130,10 @@ async function renderWorkspace() {
     }
     <nav class="desk-tabs"><a href="/orders">Full history</a><a href="/tracking">Track order</a><a href="/returns">Returns</a></nav></section>`),
   );
+  const navigation = root.querySelector('nav');
+  const current = root.parentElement.querySelector(':scope > .desk-tabs');
+  if (current) current.replaceWith(navigation);
+  else root.parentElement.prepend(navigation);
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 async function addressPicker() {
@@ -154,26 +158,46 @@ async function serviceOrders() {
   const returns = panel.id === 'returns-panel',
     orders = await api('/orders');
   const id = new URLSearchParams(location.search).get('order') || orders[0]?.id;
-  const info = returns
-    ? '<h2>How returns work</h2><p>Request a return for delivered items only. Check your quantity before submitting. Each order line accepts one request, including partial returns.</p><p>Approved refunds appear on the original order. No physical shipment or payment is needed.</p><a class="text-link" href="/warranty">Warranty and damaged items</a>'
-    : '<h2>Shipment stages</h2><p>Orders start as confirmed. Each seller packs and ships their items separately. Tracking updates here as the sandbox warehouse processes your order.</p><a class="text-link" href="/support">Ask about a delivery</a>';
+  const steps = returns
+    ? [
+        ['Choose an item', 'Only delivered items are eligible. Find the order in your history.'],
+        ['Check the quantity', 'Tell us why you’re returning it. You can submit one request per item, even for a partial return.'],
+        ['Follow the review', 'Approved refunds appear on the original order. No payment or shipping is needed.'],
+      ]
+    : [
+        ['Confirmed', 'Each shop receives its part of your order.'],
+        ['Packed and shipped', 'Follow each parcel separately using the shipment reference.'],
+        ['Delivered', 'You can now review items or request a return from your order.'],
+      ];
+  const info = `<aside class="service-steps"><h2>${returns ? 'How returns work' : 'Shipment stages'}</h2>
+    <ol>${steps.map(([label, text]) => `<li><strong>${label}</strong><p>${text}</p></li>`).join('')}</ol>
+    ${returns ? '<a class="text-link" href="/warranty">Faulty or damaged item? →</a>' : '<a class="text-link" href="/support">Ask about a delivery →</a>'}</aside>`;
+  if (!orders.length) {
+    const action = state.user
+      ? '<p>Your purchases will appear here after checkout.</p><a class="button" href="/shop">Explore the collection →</a>'
+      : '<p>Sign in to see your orders. For a guest purchase, use the browser you checked out with.</p><a class="button" href="/account">Sign in to find orders →</a>';
+    panel.replaceChildren(fragment(`<div class="care-layout">${info}
+      <section class="order-prompt"><h2>No orders here yet.</h2>${action}</section></div>`));
+    return;
+  }
   const o = orders.some((o) => o.id === id) ? await api('/orders/' + encodeURIComponent(id)) : null;
   const lines = o?.items
     .map((p) => {
       const existing = o.returns.find((r) => r.product === p.product);
       return `<article class="ticket"><p>${html(p.seller)}</p><h3>${html(p.name)}</h3><p>${p.qty} × ${money(p.price)} · ${html(p.status)}</p>
-      ${returns ? (existing ? `<p>Return · ${existing.qty} · ${html(existing.status)}</p>` : p.status === 'delivered' ? editor('returns', hidden('order', id) + hidden('product', p.product) + `<label>Quantity<input type="number" name="qty" min="1" max="${p.qty}" value="1" required></label><label>Reason<textarea name="reason" minlength="5" maxlength="500" required></textarea></label>`, 'Request return') : '<p>Available after delivery</p>') : `<button class="text-link" data-add="${html(p.product)}">Buy again</button>`}</article>`;
+      ${returns ? (existing ? `<p>Return · ${existing.qty} · ${html(existing.status)}</p>` : p.status === 'delivered' ? editor('returns', hidden('order', id) + hidden('product', p.product) + `<label>Quantity<input type="number" name="qty" min="1" max="${p.qty}" value="1" required></label><label>Reason<textarea name="reason" minlength="5" maxlength="500" placeholder="Tell us why you’re returning this item" required></textarea></label><p class="form-note">Check the quantity before sending. Each item can be returned only once.</p>`, 'Request return') : '<p>Available after delivery</p>') : `<button class="text-link" data-add="${html(p.product)}">Buy again</button>`}</article>`;
     })
     .join('');
   panel.replaceChildren(
-    fragment(`<div class="desk-grid"><section class="panel">${info}<h2>Order history</h2>
-    ${orders.map((item) => `<a class="desk-row" ${item.id === id ? 'aria-current="page"' : ''} href="?order=${html(item.id)}">${date(item.created)} · ${html(item.id.slice(0, 8))} · ${money(item.total)}</a>`).join('') || '<p>No orders for this session. <a class="text-link" href="/account">Sign in</a> to see account orders.</p>'}</section>
+    fragment(`<div class="care-layout"><div><section class="history-picker"><h2>Order history</h2>
+    ${orders.length > 4 ? '<label>Find an order<input type="search" data-list-filter placeholder="Order code, date or total"></label><p id="history-empty" hidden>No orders match your search.</p>' : ''}<div>
+    ${orders.map((item) => `<a class="desk-row" ${item.id === id ? 'aria-current="page"' : ''} href="?order=${html(item.id)}"><span>${date(item.created)}</span> <strong>${html(item.id.slice(0, 8).toUpperCase())}</strong> <span>${money(item.total)}</span></a>`).join('')}</div></section>${info}</div>
     <section class="panel">${
       o
         ? `<h2>Order ${html(id.slice(0, 8).toUpperCase())}</h2><p>${html(o.status)} · ${money(o.total)}</p>
       <nav class="desk-tabs"><a href="/orders/${html(id)}">Receipt</a><a href="/${returns ? 'tracking' : 'returns'}?order=${html(id)}">${returns ? 'Track order' : 'Returns'}</a></nav>
       ${returns ? '' : o.shipments.map((s) => `<article class="ticket"><h3>${html(s.seller)}</h3><p>${html(s.tracking)}</p><ol class="shipment-events" aria-label="Shipment progress">${s.events.map((e) => `<li>${html(e.status)} · ${stamp(e.created)}</li>`).join('')}</ol></article>`).join('')}${lines}`
-        : empty('No order selected.', 'Choose an order from your history or browse the collection.')
+        : '<h2>Order unavailable</h2><p>Choose a different order from your history.</p>'
     }</section></div>`),
   );
 }
@@ -392,4 +416,6 @@ document.addEventListener('input', (event) => {
   const count = $('#listing-count');
   if (count) count.textContent = rows.filter((row) => !row.hidden).length + ' matching listings';
   if (input.id === 'faq-filter') $('#faq-empty').hidden = rows.some((r) => !r.hidden);
+  const historyEmpty = $('#history-empty');
+  if (historyEmpty) historyEmpty.hidden = rows.some((r) => !r.hidden);
 });
