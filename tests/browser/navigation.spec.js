@@ -1,5 +1,33 @@
 import { test, expect } from './fixture.js';
 
+test('product care links open returns and warranty with responsive navigation', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/shop');
+  await page.locator('.product-card .product-picture a').first().click();
+  const care = page.getByRole('navigation', { name: 'After your purchase' });
+  await page.getByText('Product details & shipping', { exact: true }).click();
+  await expect(page.locator('.details-list')).toBeVisible();
+  await expect(care.getByRole('link')).toHaveCount(2);
+  await care.getByRole('link', { name: /^Returns/ }).click();
+  await expect(page.getByRole('heading', { name: 'How returns work' })).toBeVisible();
+  await expect(page.locator('#returns-panel .order-prompt')).toHaveCount(1);
+  await expect(page.locator('#returns-panel .illustrated')).toHaveCount(0);
+  await page.goBack();
+  await care.getByRole('link', { name: /^Warranty/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/warranty$/);
+  await expect(page.getByRole('heading', { name: 'Fault or damage' })).toBeVisible();
+  for (const path of ['/returns', '/tracking', '/warranty', '/privacy', '/terms', '/support']) {
+    await page.goto(path);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      path,
+    ).toBeLessThanOrEqual(0);
+  }
+});
+
 test('shopper layouts fit the viewport and customer care is keyboard navigable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of ['/', '/shop', '/account', '/collections', '/offers', '/faq']) {
