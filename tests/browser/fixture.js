@@ -57,17 +57,20 @@ export const test = base.extend({
       const map = createCoverageMap({});
       const instrumenter = createInstrumenter({
         esModules: true,
-        compact: false,
+        compact: true,
         produceSourceMap: false,
         coverageGlobalScope: 'globalThis',
         coverageGlobalScopeFunc: false,
       });
+      // Send one JSON string per document instead of serializing every counter via Playwright.
       await page.exposeBinding('__cfReportCoverage', (_source, data) => {
-        if (data) map.merge(data);
+        if (data) map.merge(JSON.parse(data));
       });
       await page.addInitScript(() => {
         const report = () => {
-          if (globalThis.__coverage__) void globalThis.__cfReportCoverage(globalThis.__coverage__);
+          if (globalThis.__coverage__) {
+            void globalThis.__cfReportCoverage(JSON.stringify(globalThis.__coverage__));
+          }
         };
         addEventListener('pagehide', report);
       });
@@ -83,11 +86,12 @@ export const test = base.extend({
         });
       });
       await use();
-      const current = await page.evaluate(() => globalThis.__coverage__ || null).catch(() => null);
-      if (current) map.merge(current);
-      mkdirSync('runtime/web-coverage', { recursive: true });
+      const current = await page.evaluate(() => JSON.stringify(globalThis.__coverage__));
+      if (current) map.merge(JSON.parse(current));
+      const output = process.env.CARTFLETCH_COVERAGE_DIR || 'runtime/web-coverage';
+      mkdirSync(output, { recursive: true });
       writeFileSync(
-        `runtime/web-coverage/${testInfo.project.name}-${randomUUID()}.json`,
+        resolve(output, `${testInfo.project.name}-${randomUUID()}.json`),
         JSON.stringify(map),
       );
     },
