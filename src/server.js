@@ -3,7 +3,7 @@ import { staffService } from './staff.js';
 import { productPresence } from './presence.js';
 import { createServer } from 'node:http';
 import { randomBytes, randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from 'node:zlib';
 import {
@@ -61,6 +61,17 @@ const worker = setInterval(async () => {
 worker.unref();
 const captchaHosts = new Set([...allowedOrigins].map((value) => new URL(value).hostname));
 const root = resolve('public');
+const assetVersions = new Map();
+function assetVersion(name) {
+  const file = resolve(root, name);
+  const { size, mtimeMs, ctimeMs } = statSync(file);
+  const stamp = `${size}:${mtimeMs}:${ctimeMs}`;
+  const cached = assetVersions.get(name);
+  if (cached?.stamp === stamp) return cached.version;
+  const version = hash(readFileSync(file)).slice(0, 16);
+  assetVersions.set(name, { stamp, version });
+  return version;
+}
 const imageNames = new Set([
   'headphones',
   'bag',
@@ -1467,7 +1478,7 @@ const server = createServer(
         );
       }
       if (
-        /^\/(?:models\/studio-[0-9]{2}\.glb|images\/[a-z0-9-]+\.(?:jpg|png|webp)|fonts\/[a-z0-9-]+\.woff2|(?:style\.css|admin\.css|admin\.js|app\.js|glacier\.js|viewer\.js|workspace\.js|gallery\.css|logo\.svg|favicon\.svg|favicon\.ico|manifest\.json))$/.test(
+        /^\/(?:models\/studio-[0-9]{2}\.glb|images\/[a-z0-9-]+\.(?:jpg|png|webp)|fonts\/[a-z0-9-]+\.woff2|(?:style\.css|admin\.css|admin\.js|app\.js|glacier\.js|viewer\.js|workspace\.js|gallery\.css|atelier\.css|logo\.svg|favicon\.svg|favicon\.ico|manifest\.json))$/.test(
           path,
         )
       ) {
@@ -1482,7 +1493,6 @@ const server = createServer(
           return send(req, res, 200, contents, MIME[extname(file)] || 'application/json', cache);
         }
       }
-      const assetVersion = (name) => hash(readFileSync(resolve(root, name))).slice(0, 16);
       const page = renderPage({
         store, url, nonce, canonical, assetVersion,
         adminAccess: (section) => staff.access(getSession(req), section),

@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import { openStore } from '../src/store.js';
 import { renderPage } from '../src/views.js';
 const origin = 'https://cartfletch.ahmershah.dev';
+test('catalog lookahead keeps the page boundary and seller finish groups intact', () => {
+  const store = openStore(':memory:');
+  try {
+    const query = { grouped: true, sort: 'price', limit: 24 };
+    const page = store.catalog(query);
+    const preview = store.catalog(query, { lookAhead: true });
+    const next = store.catalog({ ...query, page: 2 });
+    assert.equal(page.length, 24);
+    assert.equal(preview.length, 25);
+    assert.deepEqual(preview.slice(0, 24), page);
+    assert.deepEqual(preview[24], next[0]);
+    assert.ok(!page.some((item) => item.id === next[0].id));
+    for (const item of [...page, ...next]) {
+      for (const option of item.options) {
+        assert.equal(option.seller, item.seller);
+        assert.equal(option.variant_group, item.variant_group);
+      }
+    }
+  } finally {
+    store.db.close();
+  }
+});
+
 test('all public and private HTML routes, query canonicalization, variants, reviews and pagination', () => {
   const store = openStore(':memory:');
   const render = (path) =>
@@ -91,6 +114,10 @@ test('all public and private HTML routes, query canonicalization, variants, revi
     const detail = render('/product/studio-headphones');
     assert.match(detail.html, /Synthetic review/);
     assert.match(detail.html, /aggregateRating/);
+    store.run('UPDATE reviews SET is_demo=1 WHERE user_id=?','test-reviewer');
+    const demo=render('/product/studio-headphones');
+    assert.match(demo.html,/Sample review/);
+    assert.doesNotMatch(demo.html,/aggregateRating/);
   } finally {
     store.db.close();
   }

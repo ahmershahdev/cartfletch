@@ -343,7 +343,7 @@ export function openStore(path) {
     });
     return { raw, ...session(raw) };
   }
-  function catalog(query = {}) {
+  function catalog(query = {}, { lookAhead = false } = {}) {
     const q = String(query.q || '')
       .slice(0, 120)
       .trim()
@@ -366,14 +366,21 @@ export function openStore(path) {
       category,
       q,
       q,
-      limit,
+      lookAhead ? limit + 1 : limit,
       offset,
     );
     if(grouped && rows.length){
       const variants=all(`SELECT seller,variant_group,id,name,image,stock,price,attributes_json,short_code,barcode FROM products
         WHERE active=1 AND variant_group IS NOT NULL AND (seller,variant_group) IN
         (${rows.map(()=>'(?,?)').join(',')}) ORDER BY rowid`,...rows.flatMap(p=>[p.seller,p.variant_group]));
-      for(const row of rows) row.options=variants.filter(v=>v.seller===row.seller && v.variant_group===row.variant_group);
+      const key = ({ seller, variant_group }) => JSON.stringify([seller, variant_group]);
+      const options = new Map();
+      for (const variant of variants) {
+        const group = key(variant);
+        if (!options.has(group)) options.set(group, []);
+        options.get(group).push(variant);
+      }
+      for (const row of rows) row.options = options.get(key(row)) ?? [];
     }
     return rows.map(({rank,position,...p})=>{
       if(grouped && !q && !query.sort && p.options.length && /^studio-/.test(p.image)){
