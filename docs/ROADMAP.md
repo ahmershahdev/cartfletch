@@ -74,16 +74,25 @@ Production resource-exhaustion testing, operational monitoring, stolen-token sce
 
 ## M9 - Full branch coverage, E2E, concurrent users and stress repair
 
-Issue #9 was closed as deferred for the sandbox. The following release conditions remain open.
+**Sandbox acceptance** covers the role and action matrix, local regression tests,
+measured coverage gaps, and checkout contention with five and ten independent clients.
+See [issue #9](https://github.com/ahmershahdev/cartfletch/issues/9) and the
+[verification record](QUALITY.md). The following production requirements remain open.
 
 - [ ] Require 100% scoped first-party project-wide branch coverage with module gates and documented generated/vendor exclusions only. Build role/action-to-test matrix. Exercise every supported task, failure, retry and denied action with unit, integration, contract, E2E and specific regression tests. Unit/component tests with Jest/RNTL and native E2E with Detox or Maestro on actual/simulated Android and iOS where compatible. Test permission denial, push, deep links, app resume, screen sizes, biometrics adapter, secure storage, offline queues, reconnect, camera/media/GPS capabilities as applicable, accessibility and native performance. Browser Playwright covers the website and operations UI.
 - [ ] Run local Docker-backed smoke and complete workflows with 5 then 10 independent concurrent users or clients across roles, including race barriers. Use native E2E for mobile and Playwright for browser surfaces; run k6 load/stress/spike/soak on local environment, container restarts, faults, backup/restore, security and usability. Record failures, repair bugs, add regressions and rerun.
 
-**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+**Production exit criteria** require both workstreams to pass on the release candidate. Record the checks, risks and supporting evidence before publication.
 
 ## M10 - Release validation, portfolio documentation and wiki
+
+**Sandbox acceptance** covers the reproducible local demo, screenshots, diagrams,
+setup and API guides, dependency inventories, and review of the wiki and release
+blockers. See [issue #10](https://github.com/ahmershahdev/cartfletch/issues/10).
+The following checkboxes track the original release contract. No tag, package
+publication, merge or deployment is implied by sandbox closure.
 
 - [ ] Reproduce clean clone build and seed, run full CI/coverage, E2E and 5/10-user scenarios, load/stress, security, data integrity and stack-specific evaluation. Fix release blockers and retest. Publish measured reports, reproducible commands, limitations, SBOM, local Docker demo and release tag. Hosted deployment optional.
 - [ ] Create original logo, actual architecture/ERD and stack diagrams (Mermaid), accurate setup, demo, API/user guides, model cards where appropriate, real screenshot grid (2x2 or 3x3) with alt text and aligned formatting. Update accurate public llms.txt/llms-full.txt and GitHub wiki/sidebar. Verify links and real evidence.
 
-**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+**Production exit criteria** require both workstreams to pass on the release candidate. Record the checks, risks and supporting evidence before publication.

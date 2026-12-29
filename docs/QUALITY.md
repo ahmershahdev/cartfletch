@@ -2,7 +2,54 @@
 
 The marketplace sandbox was implemented and tested locally on Windows, Node.js 22.19.0. The original enterprise quality targets remain listed in `ROADMAP.md`. The measured evidence below describes this release's actual scope.
 
-## Gallery and transaction review · 2026-12-29
+## Sandbox milestone review · 2026-12-29
+
+The maintainer accepted the local sandbox scope for milestones 9 and 10.
+Production remains blocked. The follow-up results below include working tree
+changes beyond `ddf67a7`. Earlier clone, container and bundle results retain
+their original scope.
+
+| Check | Result |
+| --- | --- |
+| Clean install | Installed the current source snapshot in a fresh directory. The seed verified 48 profiles, 506 delivered orders and 1,226 sample reviews across 407 products. |
+| Dependency checks | The server and mobile npm audits each reported zero known vulnerabilities. |
+| Browser | All 36 instrumented Chromium tests passed on desktop and emulated Pixel 7. Branch coverage was 876 of 1,680 (52.14%). |
+| Server | 31 tests passed. Branch coverage was 1,298 of 1,485 (87.40%). |
+| Expo | 26 tests passed. Branch coverage was 405 of 531 (76.27%). This includes the request helper and Expo entry point. |
+| Checkout contention | With five and ten independent API clients, exactly one order succeeded per race. The other four or nine clients received stock conflicts. Replaying the successful request preserved the order. Cancellation restored stock. |
+| Order splitting | Two sellers produced two shipments. Cancellation succeeded. |
+| Documentation | Checked the local Markdown targets, sidebar pages, pinned file paths and the generated ten-page wiki preview. Parsed the three CycloneDX inventories and the runtime SARIF file. |
+
+The enterprise test server originally missed its startup deadline under load.
+The harness now waits for the server's listening event and checks the health
+endpoint. The rerun used the following commands from the repository root.
+
+```sh
+node node_modules/c8/bin/c8.js --all --include="src/**/*.js" --reporter=text --reporter=json-summary --reporter=html node --test --test-concurrency=2 tests/*.test.js
+npm --prefix mobile run coverage
+npm run coverage:web
+npm run coverage:gate
+```
+
+The first browser run timed out during administration and found a hidden
+parcel canvas on mobile. The rerun allowed more time for instrumentation
+and kept the parcel visible at narrow widths. The results above supersede
+the earlier timeout. The [results file](verification-results.json) records
+this review under `sandboxReview` and preserves the older measurements.
+
+The release gate failed on all three branch coverage targets. It rejects missing modules, malformed branch counts, empty
+reports and uncovered branches. Browser instrumentation isolates each run and
+withholds the summary when a test fails. The production threshold remains 100%
+for each module.
+
+Docker Desktop failed to start during this review. The contention and order
+checks ran on a fresh loopback Node process with a temporary SQLite database.
+To repeat them, point both `TEST_ORIGIN` and `TEST_BROWSER_ORIGIN` at the same
+disposable development instance and run `npm run validate:docker`. The test
+creates and cancels orders. The previous Docker and k6 results below are
+historical. Repeat them on the release candidate.
+
+## Earlier gallery and transaction review · 2026-12-29
 
 An independent local clone at `a49fa07` passed `npm ci --prefer-offline --ignore-scripts --no-audit --no-fund`, `node scripts/demo.mjs --seed-only` and `npm run check` with 30 passing server tests. The seed verified 48 synthetic profiles. The Docker build completed from the application sources. The separate mobile workspace exported Android and iOS Hermes bundles with a synthetic API origin. The subsequent concurrent refund test at `25806fb` passed in a focused rerun.
 
