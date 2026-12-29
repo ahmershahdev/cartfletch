@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Cartfletch</title>
+  <path fill="#2959eb" d="M32 1 61 17 32 34 3 17Z"/>
+  <path fill="#1736aa" d="M3 17 32 34V63L3 46Z"/>
+  <path fill="#5294ff" d="M32 34 61 17V46L32 63Z"/>
+  <path fill="#deff77" d="M12 22 41 6 51 11 22 28V42L17 36 12 36Z"/>
+  <path fill="#fff" d="m38 37 17-10v7L38 44Z"/>
+</svg>

@@ -1,0 +1,196 @@
+{
+  "createdAt": "2026-12-28T22:46:01.350Z",
+  "scope": "Local synthetic sandbox · gallery and mobile reliability review",
+  "sandboxReview": {
+    "date": "2026-12-29",
+    "source": "Local working tree based on ddf67a7",
+    "cleanInstall": {
+      "profilesVerified": 48,
+      "deliveredOrders": 506,
+      "sampleReviews": 1226,
+      "reviewedProducts": 407
+    },
+    "tests": {
+      "backendPassed": 31,
+      "browserPassed": 36,
+      "browserProjects": [
+        "Chromium desktop",
+        "Chromium Pixel 7 emulation"
+      ],
+      "nativeComponentsPassed": 26
+    },
+    "coverage": {
+      "backend": {
+        "total": 1485,
+        "covered": 1298,
+        "skipped": 0,
+        "pct": 87.4
+      },
+      "browser": {
+        "total": 1680,
+        "covered": 876,
+        "skipped": 0,
+        "pct": 52.14
+      },
+      "native": {
+        "total": 531,
+        "covered": 405,
+        "skipped": 0,
+        "pct": 76.27
+      }
+    },
+    "checkout": {
+      "environment": "Loopback Node and SQLite",
+      "races": [
+        {
+          "clients": 5,
+          "sales": 1,
+          "conflicts": 4
+        },
+        {
+          "clients": 10,
+          "sales": 1,
+          "conflicts": 9
+        }
+      ],
+      "replayPreservedOrder": true,
+      "cancellationRestoredStock": true,
+      "splitShipmentPassed": true
+    },
+    "npmAuditFindings": {
+      "server": 0,
+      "mobile": 0
+    },
+    "dockerRerun": "Unavailable",
+    "deviceTests": "Not run",
+    "releaseGatePassed": false
+  },
+  "tests": {
+    "cleanClone": {
+      "revision": "a49fa07",
+      "install": "passed",
+      "syntheticProfilesVerified": 48,
+      "serverTestsPassed": 30
+    },
+    "concurrentRefundRegression": {
+      "revision": "25806fb",
+      "approvals": 1,
+      "conflicts": 2,
+      "unitsRestored": 1
+    },
+    "backend": {
+      "passed": 30,
+      "failed": 0
+    },
+    "browser": {
+      "passed": 8,
+      "failed": 0,
+      "execution": "Focused Chromium desktop and Pixel 7 scenarios without tracing. Instrumented suite stopped after an admin timeout."
+    },
+    "nativeComponents": {
+      "passed": 25,
+      "failed": 0
+    },
+    "androidBundle": "passed",
+    "iosBundle": "passed",
+    "androidDeviceE2E": "not executed",
+    "iosDeviceE2E": "not executed",
+    "dockerRaceClients": [
+      5,
+      10
+    ],
+    "persistentVolumeRecovery": "Order and session checked across container restart. Volume replacement not tested.",
+    "accessibility": {
+      "rules": [
+        "wcag2a",
+        "wcag2aa",
+        "wcag21aa"
+      ],
+      "routes": 22,
+      "authenticatedAdminStates": 8,
+      "violations": 0,
+      "screenReader": "not executed"
+    }
+  },
+  "coverage": {
+    "backend": {
+      "total": 1482,
+      "covered": 1295,
+      "skipped": 0,
+      "pct": 87.38
+    },
+    "browser": {
+      "status": "incomplete",
+      "reason": "Administrator workflow timed out during instrumentation"
+    },
+    "native": {
+      "total": 530,
+      "covered": 404,
+      "skipped": 0,
+      "pct": 76.22
+    }
+  },
+  "releaseGatePassed": false,
+  "k6": {
+    "load": {
+      "requests": 220,
+      "unexpectedResponseRate": 0,
+      "rateLimited": 0,
+      "rateLimitedFraction": 0,
+      "p95Milliseconds": 68,
+      "thresholdsPassed": true
+    },
+    "stress": {
+      "requests": 4992,
+      "unexpectedResponseRate": 0,
+      "rateLimited": 4632,
+      "rateLimitedFraction": 0.9278846153846154,
+      "p95Milliseconds": 38.93,
+      "thresholdsPassed": true
+    },
+    "spike": {
+      "requests": 2968,
+      "unexpectedResponseRate": 0,
+      "rateLimited": 2599,
+      "rateLimitedFraction": 0.8756738544474394,
+      "p95Milliseconds": 281.47,
+      "thresholdsPassed": true
+    },
+    "soak": {
+      "requests": 120,
+      "unexpectedResponseRate": 0,
+      "rateLimited": 0,
+      "rateLimitedFraction": 0,
+      "p95Milliseconds": 50.37,
+      "thresholdsPassed": true
+    }
+  },
+  "dependencies": {
+    "runtimeScanner": "Docker Scout",
+    "runtimePackagesIndexed": 37,
+    "runtimeScannerFindings": 0,
+    "secretScan": {
+      "revision": "4eeaace",
+      "sourceArchiveFindings": 0,
+      "historyPatchFindings": 0
+    },
+    "serverNpmAuditKnownVulnerabilities": 0,
+    "mobileNpmAuditKnownVulnerabilities": 0
+  },
+  "containerRuntime": "Node.js 22.24.0, pinned distroless Debian 13",
+  "release": {
+    "hostedDeployment": "withheld",
+    "gitRelease": "withheld",
+    "distributedStack": "open",
+    "deviceVerification": "open"
+  },
+  "k6Network": "Application container network namespace, restart between profiles",
+  "hostNetwork": {
+    "load": "p95 2.29 s exceeded threshold",
+    "spike": "162 unexpected responses out of 188 requests",
+    "status": "latest load and spike profiles passed, earlier timeouts retained",
+    "firstLoadRetry": { "requests": 195, "unexpected": 1, "p95Milliseconds": 1260 },
+    "isolatedLoad": { "requests": 211, "unexpected": 0, "rateLimited": 0, "p95Milliseconds": 415.01 },
+    "spikeRetry": { "requests": 2179, "unexpected": 0, "rateLimited": 1819, "p95Milliseconds": 582.33 }
+  }
+}

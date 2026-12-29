@@ -1,0 +1,1973 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:430bb3f5-9017-49c2-b13f-c0f52fa200db",
+  "version": 12,
+  "metadata": {
+    "tools": [
+      {
+        "name": "docker-scout",
+        "version": "1.25.0"
+      }
+    ],
+    "component": {
+      "bom-ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "type": "container",
+      "name": "cartfletch",
+      "version": "gallery-check-2912",
+      "purl": "pkg:oci/cartfletch@sha256:cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19?repository_url=docker.io\u0026tag=gallery-check-2912"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "package-pkg-deb-debian-ca-certificates-20250419-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Julien Cristau \u003cjcristau@debian.org\u003e"
+      },
+      "name": "ca-certificates",
+      "version": "20250419+deb13u1",
+      "description": "Common CA certificates\n Contains the certificate authorities shipped with Mozilla's browser to allow\n SSL-based applications to check for the authenticity of SSL connections.\n .\n Please note that Debian can neither confirm nor deny whether the\n certificate authorities whose certificates are included in this package\n have in any way been audited for trustworthiness or RFC 3647 compliance.\n Full responsibility to assess them belongs to the local system\n administrator.",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/ca-certificates@20250419%2Bdeb13u1?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-ca-certificates.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/ca-certificates.md5sums"
+        },
+        {
+          "bom-ref": "File---usr-share-doc-ca-certificates-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/ca-certificates/copyright"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-ca-certificates",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/ca-certificates"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-gcc-14-base-14.2.0-19-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Debian GCC Maintainers \u003cdebian-gcc@lists.debian.org\u003e"
+      },
+      "name": "gcc-14-base",
+      "version": "14.2.0-19",
+      "description": "GCC, the GNU Compiler Collection (base package)\n This package contains files common to all languages and libraries\n contained in the GNU Compiler Collection (GCC).",
+      "licenses": [
+        {
+          "license": {
+            "id": "GFDL-1.2-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---usr-share-doc-gcc-14-base-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/gcc-14-base/copyright"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-gcc-14-base",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/gcc-14-base"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-gcc-14-base.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/gcc-14-base.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-zlib-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Mark Brown \u003cbroonie@debian.org\u003e"
+      },
+      "name": "zlib",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "description": "compression library - runtime\n zlib is a library implementing the deflate compression method found\n in gzip and PKZIP.  This package includes the shared library.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Zlib"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/zlib@1%3A1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---usr-share-doc-zlib1g-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/zlib1g/copyright"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-zlib1g",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/zlib1g"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-zlib1g.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/zlib1g.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm--40types-trusted-types-2.0.7",
+      "type": "application",
+      "supplier": {
+        "name": "Jakub Vrana (https://github.com/vrana), Damien Engels (https://github.com/engelsdamien), Emanuel Tesar (https://github.com/siegrift), Bjarki (https://github.com/bjarkler), Sebastian Silbermann (https://github.com/eps1lon)"
+      },
+      "name": "trusted-types",
+      "version": "2.0.7",
+      "description": "TypeScript definitions for trusted-types",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/trusted-types@2.0.7",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-@types-trusted-types-package.json",
+          "type": "file",
+          "name": "/app/node_modules/@types/trusted-types/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm-dompurify-3.5.2",
+      "type": "application",
+      "supplier": {
+        "name": "Dr.-Ing. Mario Heiderich, Cure53 \u003cmario@cure53.de\u003e (https://cure53.de/)"
+      },
+      "name": "dompurify",
+      "version": "3.5.2",
+      "description": "DOMPurify is a DOM-only, super-fast, uber-tolerant XSS sanitizer for HTML, MathML and SVG. It runs as JavaScript and works in all modern browsers, as well as in Node.js (via jsdom). DOMPurify is written by security people who have vast background in web attacks and XSS. Fear not.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/dompurify@3.5.2",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-dompurify-package.json",
+          "type": "file",
+          "name": "/app/node_modules/dompurify/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-libzstd-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "name": "libzstd",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "purl": "pkg:deb/debian/libzstd@1.5.7%2Bdfsg-1%2Bdeb13u1?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---usr-share-doc-libzstd1-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/libzstd1/copyright"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libzstd1",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libzstd1"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libzstd1.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libzstd1.md5sums"
+        },
+        {
+          "bom-ref": "File---usr-lib-x86_64-linux-gnu-libzstd.so.1.5.7",
+          "type": "file",
+          "name": "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-netbase-6.5-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Marco d'Itri \u003cmd@linux.it\u003e"
+      },
+      "name": "netbase",
+      "version": "6.5",
+      "description": "Basic TCP/IP networking system\n This package provides the necessary infrastructure for basic TCP/IP based\n networking.\n .\n In particular, it supplies common name-to-number mappings in /etc/services,\n /etc/rpc, /etc/protocols and /etc/ethertypes.",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/netbase@6.5?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---usr-share-doc-netbase-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/netbase/copyright"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-netbase",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/netbase"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-netbase.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/netbase.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm-disposable-email-domain-1.0.92",
+      "type": "application",
+      "supplier": {
+        "name": "Mehrdad TAT"
+      },
+      "name": "disposable-email-domain",
+      "version": "1.0.92",
+      "description": "Aggregated, deduped, normalized list of disposable / temporary email domains, with an isDisposable() helper. Auto-refreshed daily.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/disposable-email-domain@1.0.92",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-disposable-email-domain-package.json",
+          "type": "file",
+          "name": "/app/node_modules/disposable-email-domain/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-libgcc-s1-14.2.0-19-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Debian GCC Maintainers \u003cdebian-gcc@lists.debian.org\u003e"
+      },
+      "name": "libgcc-s1",
+      "version": "14.2.0-19",
+      "description": "GCC support library\n Shared version of the support library, a library of internal subroutines\n that GCC uses to overcome shortcomings of particular machines, or\n special needs for some languages.",
+      "licenses": [
+        {
+          "license": {
+            "id": "GFDL-1.2-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libgcc-s1",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libgcc-s1"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libgcc-s1.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libgcc-s1.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-libstdc-2B-2B6-14.2.0-19-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Debian GCC Maintainers \u003cdebian-gcc@lists.debian.org\u003e"
+      },
+      "name": "libstdc++6",
+      "version": "14.2.0-19",
+      "description": "GNU Standard C++ Library v3\n This package contains an additional runtime library for C++ programs\n built with the GNU compiler.\n .\n libstdc++-v3 is a complete rewrite from the previous libstdc++-v2, which\n was included up to g++-2.95. The first version of libstdc++-v3 appeared\n in g++-3.0.",
+      "licenses": [
+        {
+          "license": {
+            "id": "GFDL-1.2-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libstdc++6",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libstdc++6"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libstdc++6.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libstdc++6.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm-cartfletch-1.0.0",
+      "type": "application",
+      "name": "cartfletch",
+      "version": "1.0.0",
+      "purl": "pkg:npm/cartfletch@1.0.0",
+      "components": [
+        {
+          "bom-ref": "File---app-package.json",
+          "type": "file",
+          "name": "/app/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-libc6-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "GNU Libc Maintainers \u003cdebian-glibc@lists.debian.org\u003e"
+      },
+      "name": "libc6",
+      "version": "2.41-12+deb13u6",
+      "description": "GNU C Library: Shared libraries\n Contains the standard libraries that are used by nearly all programs on\n the system. This package includes shared versions of the standard C library\n and the standard math library, as well as many others.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        },
+        {
+          "license": {
+            "id": "BSL-1.0"
+          }
+        },
+        {
+          "license": {
+            "id": "FSFAP"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "ISC"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.1-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.1-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-3.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "SunPro"
+          }
+        },
+        {
+          "license": {
+            "id": "Unicode-DFS-2016"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---usr-share-doc-libc6-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/libc6/copyright"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libc6",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libc6"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libc6.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libc6.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-openssl-3.5.10-1-deb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Debian OpenSSL Team \u003cpkg-openssl-devel@alioth-lists.debian.net\u003e"
+      },
+      "name": "openssl",
+      "version": "3.5.10-1~deb13u1",
+      "description": "Secure Sockets Layer toolkit - shared libraries\n This package is part of the OpenSSL project's implementation of the SSL\n and TLS cryptographic protocols for secure communication over the\n Internet.\n .\n It provides the libssl and libcrypto shared libraries.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-1.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-1.0-or-later"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/openssl@3.5.10-1~deb13u1?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---usr-share-doc-libssl3t64-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/libssl3t64/copyright"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libssl3t64",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libssl3t64"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libssl3t64.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libssl3t64.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm-leaflet-1.9.4",
+      "type": "application",
+      "name": "leaflet",
+      "version": "1.9.4",
+      "description": "JavaScript library for mobile-friendly interactive maps",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/leaflet@1.9.4",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-leaflet-package.json",
+          "type": "file",
+          "name": "/app/node_modules/leaflet/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-tzdata-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "GNU Libc Maintainers \u003cdebian-glibc@lists.debian.org\u003e"
+      },
+      "name": "tzdata",
+      "version": "2026f-0+deb13u1",
+      "description": "time zone and daylight-saving time data\n This package contains data required for the implementation of\n standard local time for many representative locations around the\n globe. It is updated periodically to reflect changes made by\n political bodies to time zone boundaries, UTC offsets, and\n daylight-saving rules.",
+      "purl": "pkg:deb/debian/tzdata@2026f-0%2Bdeb13u1?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-tzdata",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/tzdata"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-tzdata-legacy",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/tzdata-legacy"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-tzdata-legacy.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/tzdata-legacy.md5sums"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-tzdata.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/tzdata.md5sums"
+        },
+        {
+          "bom-ref": "File---usr-share-doc-tzdata-legacy-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/tzdata-legacy/copyright"
+        },
+        {
+          "bom-ref": "File---usr-share-doc-tzdata-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/tzdata/copyright"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm--40emnapi-runtime-1.11.3",
+      "type": "application",
+      "supplier": {
+        "name": "toyobayashi"
+      },
+      "name": "runtime",
+      "version": "1.11.3",
+      "description": "emnapi runtime",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40emnapi/runtime@1.11.3",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-@emnapi-runtime-package.json",
+          "type": "file",
+          "name": "/app/node_modules/@emnapi/runtime/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm--40img-sharp-libvips-linuxmusl-x64-1.3.5",
+      "type": "application",
+      "supplier": {
+        "name": "Lovell Fuller \u003cnpm@lovell.info\u003e"
+      },
+      "name": "sharp-libvips-linuxmusl-x64",
+      "version": "1.3.5",
+      "description": "Prebuilt libvips and dependencies for use with sharp on Linux (musl) x64",
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-@img-sharp-libvips-linuxmusl-x64-package.json",
+          "type": "file",
+          "name": "/app/node_modules/@img/sharp-libvips-linuxmusl-x64/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm-three-0.188.0",
+      "type": "application",
+      "supplier": {
+        "name": "mrdoob"
+      },
+      "name": "three",
+      "version": "0.188.0",
+      "description": "JavaScript 3D library",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/three@0.188.0",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-three-package.json",
+          "type": "file",
+          "name": "/app/node_modules/three/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-libssl3t64-3.5.10-1-deb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Debian OpenSSL Team \u003cpkg-openssl-devel@alioth-lists.debian.net\u003e"
+      },
+      "name": "libssl3t64",
+      "version": "3.5.10-1~deb13u1",
+      "description": "Secure Sockets Layer toolkit - shared libraries\n This package is part of the OpenSSL project's implementation of the SSL\n and TLS cryptographic protocols for secure communication over the\n Internet.\n .\n It provides the libssl and libcrypto shared libraries.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-1.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-1.0-or-later"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1?os_name=debian\u0026os_version=Debian"
+    },
+    {
+      "bom-ref": "package-pkg-npm--40img-sharp-linux-x64-0.35.6",
+      "type": "application",
+      "supplier": {
+        "name": "Lovell Fuller \u003cnpm@lovell.info\u003e"
+      },
+      "name": "sharp-linux-x64",
+      "version": "0.35.6",
+      "description": "Prebuilt sharp for use with Linux (glibc) x64",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-@img-sharp-linux-x64-package.json",
+          "type": "file",
+          "name": "/app/node_modules/@img/sharp-linux-x64/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm-sharp-0.35.6",
+      "type": "application",
+      "supplier": {
+        "name": "Lovell Fuller \u003cnpm@lovell.info\u003e, Pierre Inglebert \u003cpierre.inglebert@gmail.com\u003e, Jonathan Ong \u003cjonathanrichardong@gmail.com\u003e, Chanon Sajjamanochai \u003cchanon.s@gmail.com\u003e, Juliano Julio \u003cjulianojulio@gmail.com\u003e, Daniel Gasienica \u003cdaniel@gasienica.ch\u003e, Julian Walker \u003cjulian@fiftythree.com\u003e, Amit Pitaru \u003cpitaru.amit@gmail.com\u003e, Brandon Aaron \u003chello.brandon@aaron.sh\u003e, Andreas Lind \u003candreas@one.com\u003e, Maurus Cuelenaere \u003cmcuelenaere@gmail.com\u003e, Linus Unnebäck \u003clinus@folkdatorn.se\u003e, Victor Mateevitsi \u003cmvictoras@gmail.com\u003e, Alaric Holloway \u003calaric.holloway@gmail.com\u003e, Bernhard K. Weisshuhn \u003cbkw@codingforce.com\u003e, Chris Riley \u003ccriley@primedia.com\u003e, David Carley \u003cdacarley@gmail.com\u003e, John Tobin \u003cjohn@limelightmobileinc.com\u003e, Kenton Gray \u003ckentongray@gmail.com\u003e, Felix Bünemann \u003cFelix.Buenemann@gmail.com\u003e, Samy Al Zahrani \u003csamyalzahrany@gmail.com\u003e, Chintan Thakkar \u003clemnisk8@gmail.com\u003e, F. Orlando Galashan \u003cfrulo@gmx.de\u003e, Kleis Auke Wolthuizen \u003cinfo@kleisauke.nl\u003e, Matt Hirsch \u003cmhirsch@media.mit.edu\u003e, Matthias Thoemmes \u003cthoemmes@gmail.com\u003e, Patrick Paskaris \u003cpatrick@paskaris.gr\u003e, Jérémy Lal \u003ckapouer@melix.org\u003e, Rahul Nanwani \u003cr.nanwani@gmail.com\u003e, Alice Monday \u003calice0meta@gmail.com\u003e, Kristo Jorgenson \u003ckristo.jorgenson@gmail.com\u003e, YvesBos \u003cyves_bos@outlook.com\u003e, Guy Maliar \u003cguy@tailorbrands.com\u003e, Nicolas Coden \u003cnicolas@ncoden.fr\u003e, Matt Parrish \u003cmatt.r.parrish@gmail.com\u003e, Marcel Bretschneider \u003cmarcel.bretschneider@gmail.com\u003e, Matthew McEachen \u003cmatthew+github@mceachen.org\u003e, Jarda Kotěšovec \u003cjarda.kotesovec@gmail.com\u003e, Kenric D'Souza \u003ckenric.dsouza@gmail.com\u003e, Oleh Aleinyk \u003coleg.aleynik@gmail.com\u003e, Marcel Bretschneider \u003cmarcel.bretschneider@gmail.com\u003e, Andrea Bianco \u003candrea.bianco@unibas.ch\u003e, Rik Heywood \u003crik@rik.org\u003e, Thomas Parisot \u003chi@oncletom.io\u003e, Nathan Graves \u003cnathanrgraves+github@gmail.com\u003e, Tom Lokhorst \u003ctom@lokhorst.eu\u003e, Espen Hovlandsdal \u003cespen@hovlandsdal.com\u003e, Sylvain Dumont \u003csylvain.dumont35@gmail.com\u003e, Alun Davies \u003calun.owain.davies@googlemail.com\u003e, Aidan Hoolachan \u003cajhoolachan21@gmail.com\u003e, Axel Eirola \u003caxel.eirola@iki.fi\u003e, Freezy \u003cfreezy@xbmc.org\u003e, Daiz \u003ctaneli.vatanen@gmail.com\u003e, Julian Aubourg \u003cj@ubourg.net\u003e, Keith Belovay \u003ckeith@picthrive.com\u003e, Michael B. Klein \u003cmbklein@gmail.com\u003e, Jordan Prudhomme \u003cjordan@raboland.fr\u003e, Ilya Ovdin \u003ciovdin@gmail.com\u003e, Andargor \u003candargor@yahoo.com\u003e, Paul Neave \u003cpaul.neave@gmail.com\u003e, Brendan Kennedy \u003cbrenwken@gmail.com\u003e, Brychan Bennett-Odlum \u003cgit@brychan.io\u003e, Edward Silverton \u003ce.silverton@gmail.com\u003e, Roman Malieiev \u003caromaleev@gmail.com\u003e, Tomas Szabo \u003ctomas.szabo@deftomat.com\u003e, Robert O'Rourke \u003crobert@o-rourke.org\u003e, Guillermo Alfonso Varela Chouciño \u003cguillevch@gmail.com\u003e, Christian Flintrup \u003cchr@gigahost.dk\u003e, Manan Jadhav \u003cmanan@motionden.com\u003e, Leon Radley \u003cleon@radley.se\u003e, alza54 \u003calza54@thiocod.in\u003e, Jacob Smith \u003cjacob@frende.me\u003e, Michael Nutt \u003cmichael@nutt.im\u003e, Brad Parham \u003cbaparham@gmail.com\u003e, Taneli Vatanen \u003ctaneli.vatanen@gmail.com\u003e, Joris Dugué \u003czaruike10@gmail.com\u003e, Chris Banks \u003cchristopher.bradley.banks@gmail.com\u003e, Ompal Singh \u003compal.hitm09@gmail.com\u003e, Brodan \u003cchristopher.hranj@gmail.com\u003e, Ankur Parihar \u003cankur.github@gmail.com\u003e, Brahim Ait elhaj \u003cbrahima@gmail.com\u003e, Mart Jansink \u003cm.jansink@gmail.com\u003e, Lachlan Newman \u003clachnewman007@gmail.com\u003e, Dennis Beatty \u003cdennis@dcbeatty.com\u003e, Ingvar Stepanyan \u003cme@rreverser.com\u003e, Don Denton \u003cdon@happycollision.com\u003e, Dmytro Tiapukhin \u003ccool.gegeg@gmail.com\u003e, Florian Lefebvre \u003ccontact@florian-lefebvre.dev\u003e"
+      },
+      "name": "sharp",
+      "version": "0.35.6",
+      "description": "High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/sharp@0.35.6",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-sharp-package.json",
+          "type": "file",
+          "name": "/app/node_modules/sharp/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-glibc-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "GNU Libc Maintainers \u003cdebian-glibc@lists.debian.org\u003e"
+      },
+      "name": "glibc",
+      "version": "2.41-12+deb13u6",
+      "description": "GNU C Library: Shared libraries\n Contains the standard libraries that are used by nearly all programs on\n the system. This package includes shared versions of the standard C library\n and the standard math library, as well as many others.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        },
+        {
+          "license": {
+            "id": "BSL-1.0"
+          }
+        },
+        {
+          "license": {
+            "id": "FSFAP"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "ISC"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.1-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-2.1-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-3.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "SunPro"
+          }
+        },
+        {
+          "license": {
+            "id": "Unicode-DFS-2016"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/glibc@2.41-12%2Bdeb13u6?os_name=debian\u0026os_version=Debian"
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-zlib1g-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Mark Brown \u003cbroonie@debian.org\u003e"
+      },
+      "name": "zlib1g",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "description": "compression library - runtime\n zlib is a library implementing the deflate compression method found\n in gzip and PKZIP.  This package includes the shared library.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Zlib"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1?os_name=debian\u0026os_version=Debian"
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-libgomp1-14.2.0-19-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Debian GCC Maintainers \u003cdebian-gcc@lists.debian.org\u003e"
+      },
+      "name": "libgomp1",
+      "version": "14.2.0-19",
+      "description": "GCC OpenMP (GOMP) support library\n GOMP is an implementation of OpenMP for the C, C++, and Fortran compilers\n in the GNU Compiler Collection.",
+      "licenses": [
+        {
+          "license": {
+            "id": "GFDL-1.2-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/libgomp1@14.2.0-19?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libgomp1",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libgomp1"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-libgomp1.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/libgomp1.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-media-types-13.0.0-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Mime-Support Packagers \u003cteam+debian-mimesupport-packagers@tracker.debian.org\u003e"
+      },
+      "name": "media-types",
+      "version": "13.0.0",
+      "description": "List of standard media types and their usual file extension\n This package installs the configuration file /etc/mime.types, that lists\n standard media types (originally known as \"MIME\" types) and their usual file\n extension.  This provides a simple way for programs to have a first guess at a\n file's content.  On standard Debian desktop systems, one will also find more\n sophisticated tools, for instance provided by the \"file\" and \"xdg-utils\"\n packages.\n .\n The /etc/mime.types file is compiled by hand using mostly information provided\n by the Internet Assigned Numbers Authority (IANA).",
+      "purl": "pkg:deb/debian/media-types@13.0.0?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-media-types",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/media-types"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-media-types.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/media-types.md5sums"
+        },
+        {
+          "bom-ref": "File---usr-share-doc-media-types-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/media-types/copyright"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm--40img-sharp-wasm32-0.35.6",
+      "type": "application",
+      "supplier": {
+        "name": "Lovell Fuller \u003cnpm@lovell.info\u003e"
+      },
+      "name": "sharp-wasm32",
+      "version": "0.35.6",
+      "description": "Prebuilt sharp for use with WebAssembly",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        },
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.6",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-@img-sharp-wasm32-package.json",
+          "type": "file",
+          "name": "/app/node_modules/@img/sharp-wasm32/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm-tslib-2.9.1",
+      "type": "application",
+      "supplier": {
+        "name": "Microsoft Corp."
+      },
+      "name": "tslib",
+      "version": "2.9.1",
+      "description": "Runtime library for TypeScript helper functions",
+      "licenses": [
+        {
+          "license": {
+            "id": "0BSD"
+          }
+        }
+      ],
+      "purl": "pkg:npm/tslib@2.9.1",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-tslib-package.json",
+          "type": "file",
+          "name": "/app/node_modules/tslib/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-generic-node-22.24.0",
+      "type": "application",
+      "name": "node",
+      "version": "22.24.0",
+      "purl": "pkg:generic/node@22.24.0",
+      "components": [
+        {
+          "bom-ref": "File---nodejs-bin-node",
+          "type": "file",
+          "name": "/nodejs/bin/node"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-tzdata-legacy-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "GNU Libc Maintainers \u003cdebian-glibc@lists.debian.org\u003e"
+      },
+      "name": "tzdata-legacy",
+      "version": "2026f-0+deb13u1",
+      "description": "time zone data for TAI minus ten seconds\n This package contains data required for the implementation of\n standard local time for many representative locations around the\n globe. It is updated periodically to reflect changes made by\n political bodies to time zone boundaries, UTC offsets, and\n daylight-saving rules.\n .\n This package contains timezones counted in International Atomic Time with a\n -10 second offset (TAI-10s) in /usr/share/zoneinfo/right. This is the current\n IBM recommended setting of hardware clocks on IBM mainframes, which ran on\n GMT until the inception of UTC in 1972 when TAI was 10 seconds ahead of UTC.\n IBM switched to running clocks at the atomic rate and introduced the\n 10-second offset in order to avoid a discontinuity.\n .\n This package also contains legacy timezone symlinks that are not following\n the current rule of using the geographical region (continent or ocean) and\n city name.\n .\n You do not need this package if you are unsure.",
+      "purl": "pkg:deb/debian/tzdata-legacy@2026f-0%2Bdeb13u1?os_name=debian\u0026os_version=Debian"
+    },
+    {
+      "bom-ref": "package-pkg-npm--40img-colour-1.1.0",
+      "type": "application",
+      "supplier": {
+        "name": "Heather Arthur \u003cfayearthur@gmail.com\u003e, Josh Junon \u003cjosh@junon.me\u003e, Maxime Thirouin, Dyma Ywanov \u003cdfcreative@gmail.com\u003e, LitoMore (https://github.com/LitoMore)"
+      },
+      "name": "colour",
+      "version": "1.1.0",
+      "description": "The ESM-only 'color' package made compatible for use with CommonJS runtimes",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40img/colour@1.1.0",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-@img-colour-package.json",
+          "type": "file",
+          "name": "/app/node_modules/@img/colour/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-base-files-13.8-2Bdeb13u8-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "Santiago Vila \u003csanvila@debian.org\u003e"
+      },
+      "name": "base-files",
+      "version": "13.8+deb13u8",
+      "description": "Debian base system miscellaneous files\n This package contains the basic filesystem hierarchy of a Debian system, and\n several important miscellaneous files, such as /etc/debian_version,\n /etc/host.conf, /etc/issue, /etc/motd, /etc/profile, and others,\n and the text of several common licenses in use on Debian systems.",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-or-later"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/base-files@13.8%2Bdeb13u8?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---usr-share-doc-base-files-copyright",
+          "type": "file",
+          "name": "/usr/share/doc/base-files/copyright"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-base-files",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/base-files"
+        },
+        {
+          "bom-ref": "File---var-lib-dpkg-status.d-base-files.md5sums",
+          "type": "file",
+          "name": "/var/lib/dpkg/status.d/base-files.md5sums"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm--40img-sharp-linuxmusl-x64-0.35.6",
+      "type": "application",
+      "supplier": {
+        "name": "Lovell Fuller \u003cnpm@lovell.info\u003e"
+      },
+      "name": "sharp-linuxmusl-x64",
+      "version": "0.35.6",
+      "description": "Prebuilt sharp for use with Linux (musl) x64",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-@img-sharp-linuxmusl-x64-package.json",
+          "type": "file",
+          "name": "/app/node_modules/@img/sharp-linuxmusl-x64/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "type": "application",
+      "name": "gcc-14",
+      "version": "14.2.0-19",
+      "purl": "pkg:deb/debian/gcc-14@14.2.0-19?os_name=debian\u0026os_version=Debian",
+      "components": [
+        {
+          "bom-ref": "File---usr-lib-x86_64-linux-gnu-libgcc_s.so.1",
+          "type": "file",
+          "name": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+        },
+        {
+          "bom-ref": "File---usr-lib-x86_64-linux-gnu-libgomp.so.1.0.0",
+          "type": "file",
+          "name": "/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+        },
+        {
+          "bom-ref": "File---usr-lib-x86_64-linux-gnu-libstdc++.so.6.0.33",
+          "type": "file",
+          "name": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm--40img-sharp-libvips-linux-x64-1.3.5",
+      "type": "application",
+      "supplier": {
+        "name": "Lovell Fuller \u003cnpm@lovell.info\u003e"
+      },
+      "name": "sharp-libvips-linux-x64",
+      "version": "1.3.5",
+      "description": "Prebuilt libvips and dependencies for use with sharp on Linux (glibc) x64",
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-@img-sharp-libvips-linux-x64-package.json",
+          "type": "file",
+          "name": "/app/node_modules/@img/sharp-libvips-linux-x64/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-npm-detect-libc-2.1.2",
+      "type": "application",
+      "supplier": {
+        "name": "Lovell Fuller \u003cnpm@lovell.info\u003e, Niklas Salmoukas \u003cniklas@salmoukas.com\u003e, Vinícius Lourenço \u003cvinyygamerlol@gmail.com\u003e"
+      },
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "description": "Node.js module to detect the C standard library (libc) implementation family and version",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/detect-libc@2.1.2",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-detect-libc-package.json",
+          "type": "file",
+          "name": "/app/node_modules/detect-libc/package.json"
+        }
+      ]
+    },
+    {
+      "bom-ref": "package-pkg-deb-debian-libzstd1-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "type": "application",
+      "supplier": {
+        "name": "RPM packaging team \u003cteam+pkg-rpm@tracker.debian.org\u003e"
+      },
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "description": "fast lossless compression algorithm\n Zstd, short for Zstandard, is a fast lossless compression algorithm, targeting\n real-time compression scenarios at zlib-level compression ratio.\n .\n This package contains the shared library.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        },
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        },
+        {
+          "license": {
+            "id": "Zlib"
+          }
+        }
+      ],
+      "purl": "pkg:deb/debian/libzstd1@1.5.7%2Bdfsg-1%2Bdeb13u1?os_name=debian\u0026os_version=Debian"
+    },
+    {
+      "bom-ref": "package-pkg-npm-semver-7.8.6",
+      "type": "application",
+      "supplier": {
+        "name": "GitHub Inc."
+      },
+      "name": "semver",
+      "version": "7.8.6",
+      "description": "The semantic version parser used by npm.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/semver@7.8.6",
+      "components": [
+        {
+          "bom-ref": "File---app-node_modules-semver-package.json",
+          "type": "file",
+          "name": "/app/node_modules/semver/package.json"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-base-files-13.8-2Bdeb13u8-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-base-files-13.8-2Bdeb13u8-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-base-files-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-base-files-13.8-2Bdeb13u8-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-base-files"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-base-files-13.8-2Bdeb13u8-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-base-files.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-ca-certificates-20250419-2Bdeb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-ca-certificates-20250419-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-ca-certificates-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-ca-certificates-20250419-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-ca-certificates"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-ca-certificates-20250419-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-ca-certificates.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-gcc-14-base-14.2.0-19-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-base-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-gcc-14-base-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-base-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-gcc-14-base"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-base-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-gcc-14-base.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-lib-x86_64-linux-gnu-libgcc_s.so.1"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-lib-x86_64-linux-gnu-libgomp.so.1.0.0"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-lib-x86_64-linux-gnu-libstdc++.so.6.0.33"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-gcc-14-base-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-gcc-14-base"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-gcc-14-base.md5sums"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libgcc-s1"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libgcc-s1.md5sums"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libgomp1"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libgomp1.md5sums"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libstdc++6"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-gcc-14-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libstdc++6.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-glibc-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-glibc-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-libc6-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-glibc-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libc6"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-glibc-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libc6.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-libc6-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libc6-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-libc6-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libc6-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libc6"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libc6-2.41-12-2Bdeb13u6-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libc6.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-libgcc-s1-14.2.0-19-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libgcc-s1-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-gcc-14-base-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libgcc-s1-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libgcc-s1"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libgcc-s1-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libgcc-s1.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-libgomp1-14.2.0-19-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libgomp1-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-gcc-14-base-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libgomp1-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libgomp1"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libgomp1-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libgomp1.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-libssl3t64-3.5.10-1-deb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libssl3t64-3.5.10-1-deb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-libssl3t64-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libssl3t64-3.5.10-1-deb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libssl3t64"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libssl3t64-3.5.10-1-deb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libssl3t64.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-libstdc-2B-2B6-14.2.0-19-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libstdc-2B-2B6-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-gcc-14-base-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libstdc-2B-2B6-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libstdc++6"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libstdc-2B-2B6-14.2.0-19-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libstdc++6.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-libzstd1-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libzstd1-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-libzstd1-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libzstd1-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libzstd1"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libzstd1-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libzstd1.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-libzstd-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libzstd-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-lib-x86_64-linux-gnu-libzstd.so.1.5.7"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libzstd-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-libzstd1-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libzstd-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libzstd1"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-libzstd-1.5.7-2Bdfsg-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libzstd1.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-media-types-13.0.0-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-media-types-13.0.0-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-media-types-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-media-types-13.0.0-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-media-types"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-media-types-13.0.0-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-media-types.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-netbase-6.5-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-netbase-6.5-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-netbase-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-netbase-6.5-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-netbase"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-netbase-6.5-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-netbase.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-openssl-3.5.10-1-deb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-openssl-3.5.10-1-deb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-libssl3t64-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-openssl-3.5.10-1-deb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libssl3t64"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-openssl-3.5.10-1-deb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-libssl3t64.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-tzdata-legacy-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-legacy-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-tzdata-legacy-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-legacy-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-tzdata-legacy"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-legacy-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-tzdata-legacy.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-tzdata-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-tzdata-legacy-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-tzdata-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-tzdata"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-tzdata-legacy"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-tzdata-legacy.md5sums"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-tzdata-2026f-0-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-tzdata.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-zlib1g-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-zlib1g-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-zlib1g-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-zlib1g-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-zlib1g"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-zlib1g-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-zlib1g.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-deb-debian-zlib-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-zlib-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---usr-share-doc-zlib1g-copyright"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-zlib-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-zlib1g"
+      ]
+    },
+    {
+      "ref": "package-pkg-deb-debian-zlib-1-3A1.3.dfsg-2Breally1.3.1-1-2Bdeb13u1-os-name-debian-os-version-Debian",
+      "dependsOn": [
+        "File---var-lib-dpkg-status.d-zlib1g.md5sums"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-generic-node-22.24.0"
+      ]
+    },
+    {
+      "ref": "package-pkg-generic-node-22.24.0",
+      "dependsOn": [
+        "File---nodejs-bin-node"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm--40emnapi-runtime-1.11.3"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm--40emnapi-runtime-1.11.3",
+      "dependsOn": [
+        "File---app-node_modules-@emnapi-runtime-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm--40img-colour-1.1.0"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm--40img-colour-1.1.0",
+      "dependsOn": [
+        "File---app-node_modules-@img-colour-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm--40img-sharp-libvips-linux-x64-1.3.5"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm--40img-sharp-libvips-linux-x64-1.3.5",
+      "dependsOn": [
+        "File---app-node_modules-@img-sharp-libvips-linux-x64-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm--40img-sharp-libvips-linuxmusl-x64-1.3.5"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm--40img-sharp-libvips-linuxmusl-x64-1.3.5",
+      "dependsOn": [
+        "File---app-node_modules-@img-sharp-libvips-linuxmusl-x64-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm--40img-sharp-linux-x64-0.35.6"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm--40img-sharp-linux-x64-0.35.6",
+      "dependsOn": [
+        "File---app-node_modules-@img-sharp-linux-x64-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm--40img-sharp-linuxmusl-x64-0.35.6"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm--40img-sharp-linuxmusl-x64-0.35.6",
+      "dependsOn": [
+        "File---app-node_modules-@img-sharp-linuxmusl-x64-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm--40img-sharp-wasm32-0.35.6"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm--40img-sharp-wasm32-0.35.6",
+      "dependsOn": [
+        "File---app-node_modules-@img-sharp-wasm32-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm--40types-trusted-types-2.0.7"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm--40types-trusted-types-2.0.7",
+      "dependsOn": [
+        "File---app-node_modules-@types-trusted-types-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-cartfletch-1.0.0"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-cartfletch-1.0.0",
+      "dependsOn": [
+        "File---app-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-detect-libc-2.1.2"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-detect-libc-2.1.2",
+      "dependsOn": [
+        "File---app-node_modules-detect-libc-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-disposable-email-domain-1.0.92"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-disposable-email-domain-1.0.92",
+      "dependsOn": [
+        "File---app-node_modules-disposable-email-domain-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-dompurify-3.5.2"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-dompurify-3.5.2",
+      "dependsOn": [
+        "File---app-node_modules-dompurify-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-leaflet-1.9.4"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-leaflet-1.9.4",
+      "dependsOn": [
+        "File---app-node_modules-leaflet-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-semver-7.8.6"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-semver-7.8.6",
+      "dependsOn": [
+        "File---app-node_modules-semver-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-sharp-0.35.6"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-sharp-0.35.6",
+      "dependsOn": [
+        "File---app-node_modules-sharp-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-three-0.188.0"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-three-0.188.0",
+      "dependsOn": [
+        "File---app-node_modules-three-package.json"
+      ]
+    },
+    {
+      "ref": "pkg-oci-cartfletch-sha256-cb3d812ca785bb5123f668663dac1823fef04043b60b83e7c9ceec8f9f8ebd19-repository-url-docker.io-tag-gallery-check-2912",
+      "dependsOn": [
+        "package-pkg-npm-tslib-2.9.1"
+      ]
+    },
+    {
+      "ref": "package-pkg-npm-tslib-2.9.1",
+      "dependsOn": [
+        "File---app-node_modules-tslib-package.json"
+      ]
+    }
+  ]
+}

@@ -1,25 +1,48 @@
-# User experience, visual research and discoverability
+﻿# Product design and discoverability
 
-## Project design direction
+The folded blue parcel with lime tape ties the storefront to the native icon. Instrument Serif sets the product name and DM Sans carries its details. The desktop row combines Shop, Collections, Help, predictive search and a sun and moon control. On mobile, search stays in a dedicated row. A circular reveal begins at the control when the browser supports view transitions. Reduced motion changes the theme immediately and keeps the opening composition still. The footer links to departments, saved items, orders and support.
 
-Cartfletch — Mobile-first marketplace and commerce operations.
+A porcelain and ink palette frames the cobalt Halo Dome. The opening lamp links to the selected finish. Choosing another finish rotates the shade and shifts the key light. Reduced motion uses a still render. Left and right arrow keys also change the finish when a swatch has focus. Scrolling moves the lamp and title at different speeds in browsers with view timelines. Section links account for the sticky header. Large vertical wheel steps ease into position on fine pointers. Touch, small trackpad movements, keyboard scrolling, nested lists and reduced motion keep native behavior. Supporting browsers reveal new pages in staggered blocks with a cross-document View Transition. Regular links remain usable without transition support.
 
-Complete React Native commerce application with mobile-first shopping, seller operations, barcode-aware fulfillment and a responsive companion administration interface.
+On studio product pages, a finish change updates the address, product information, shopping controls and structured data in place. The GLB viewer turns through 360 degrees while changing the finish. Newer selections cancel outstanding requests. Back and Forward restore the corresponding variant. Still images remain available without WebGL or with data saving enabled.
 
-Use mobile-first, role-specific navigation and accessible primary workflows. Device capabilities: Barcode/camera, deep links, push, secure storage, native sandbox payment and offline cart. Provide companion website/operations console where required by the product. Native interaction, permission prompts, offline draft status, and responsive web pages should support actual user tasks.
+Each marker in the glacier photograph links to a catalog item. Keyboard focus reveals its name and price. The same items appear in the grid. A Three.js parcel appears below the photo and between the digits on missing pages. Its first animation stops within five seconds. Touch and reduced-motion settings keep it still. An SVG stands in when WebGL is unavailable.
 
-Roles: Shopper, seller owner, seller staff, stock operator, fulfillment operator, support agent, moderator, administrator.
+The glacier hero and all 12 matching cool-toned catalog images were generated for this synthetic product concept. There are no third-party product marks in the final generated catalog. Fonts are hosted locally under their included SIL Open Font License files in `public/fonts` and bundled with the native app. The SVG mark and native icon are original project assets.
 
-- Research at least three relevant Awwwards/product examples and domain workflows in M1, document inspiration and decisions, create original identity, information architecture, states, typography, spacing, tokens and accessible prototype. Use realistic assets where appropriate with licensing and attribution. Prioritize user task completion and originality.
-- Build responsive light/dark/system themes, keyboard-friendly controls, appropriate touch target sizes, visible focus, color-independent status and screen reader semantics. Use motion with purpose and reduced-motion alternatives. Add Three.js/3D or Lenis-style scroll only if it meaningfully communicates product behavior and respects accessibility/device capability. Do not place ornamental motion in critical transactions/tasks.
-- Design loading, empty, validation, permission denied, 404, error, offline and reconnect behavior. Cache safe shell/public content, protect private data, distinguish pending offline drafts from confirmed server mutations, reconcile versioned updates and revalidate permissions, prices, deadlines, capacity and transaction state.
-- Public web surfaces use meaningful headings, stable clean slugs, breadcrumbs where appropriate, real 404 status, canonical URLs, title/description, OG metadata, sitemap/robots and JSON-LD that matches visible content. Restrict private pages with authorization and noindex. Generate public-only llms.txt/llms-full.txt from accurate documentation.
-- Use public/private cache headers, fingerprinted assets, ETags, negotiated gzip/Brotli, compression of images, byte budgets, pagination/virtualized lists where needed, scoped cache keys and invalidation after writes. Native apps measure launch and resource use; web measures Core Web Vitals and slow/network-failure states. Avoid shared cache leaks.
-- At release capture actual consistent viewport screenshot grids in 2x2/3x3 layout for key role workflows, alt text, polished original logo, diagrams and setup. Include UI screenshots in README and wiki alongside actual test/benchmark evidence.
+## Visual references and decisions
 
-## Sources
+- The [Awwwards commerce gallery](https://www.awwwards.com/websites/e-commerce/) informed the use of one focal object with room around its silhouette. [Muuto](https://www.muuto.com/) informed the emphasis on material, finish and clear product information. Cartfletch pairs a lit plinth with a finish selector and a single link showing the selected finish and price. On small screens the title moves above the lamp and the controls sit within thumb reach below it.
+- The catalog keeps product names and buying controls aligned. Empty bags and lists pair a product image with a way back to shopping. Customer care pages share a section index, numbered questions and a visible current location. Account forms and staff tables retain denser layouts so people can compare values without scrolling past promotional artwork.
 
-- [Awwwards performance and usability guidance](https://www.awwwards.com/mobile-excellence-guidelines.pdf)
-- [Awwwards offline PWA design](https://pwa-book.awwwards.com/chapter-6)
-- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-- [Core Web Vitals](https://web.dev/articles/vitals)
+- [Awwwards e-commerce gallery](https://www.awwwards.com/websites/e-commerce/) informed the grouped discovery menu. The opening composition takes cues from [VONDER](https://www.awwwards.com/sites/vonder) for the scale of the lettering, [MODE.](https://www.awwwards.com/sites/mode-2) for the connection between variant and background, and [drape tokyo](https://www.awwwards.com/sites/drape-tokyo) for motion tied to the identity. The parametric Three.js models in `scripts/designs.js` use distinct profiles, details and materials. Run `node scripts/render-gallery.mjs --proof` to inspect the silhouettes with Playwright Chromium, then omit `--proof` to rebuild the GLBs, product images and hero posters.
+
+- [The Ecom Awards furniture and home design examples](https://www.theecomawards.com/journal/furniture-website-design-examples) informed the editorial typography, whitespace, and product imagery.
+- [Ecommier ecommerce design collection](https://ecommier.com/) informed the concise navigation and product-first hierarchy.
+- [WAKA WAKA editorial product presentation](https://assets.awwwards.com/awards/gallery/2020/09/live-presentation-jonas-bruno.pdf#page=9) informed the typography and image-led product composition.
+- [Awwwards mobile excellence guidance](https://www.awwwards.com/mobile-excellence-guidelines.pdf) informed touch navigation, responsive layouts and restrained interactions.
+
+The visual references informed Cartfletch?s original brand and storefront layout.
+
+## Accessibility and interaction
+
+Keyboard-focus styles, form labels, descriptive placeholders, semantic headings, alt text, live status updates, reduced-motion handling, explicit light and dark themes, a custom thin scrollbar and text selection colors are implemented. Primary headings are non-selectable. The account page uses a single focused login, registration, or recovery flow. Password controls include an accessible visibility toggle, a strength indicator for new passwords, and a six-digit code entry with expiration and resend feedback. All select controls use the current palette, the native keyboard interface and animated customizable pickers where supported. The responsive commerce surfaces reflow into a two-column product grid and stacked checkout summary on small screens. Wishlist buttons reflect saved state with a filled heart, updated action label and persistent Save/Saved text on product details. Native uses the saved light or dark preference, safe areas, touch-friendly actions, and an explicit camera permission prompt.
+
+## Discoverability
+
+- Server-rendered public titles, descriptions, canonical URLs and social metadata.
+- WebSite, Organization, CollectionPage, Product and BreadcrumbList JSON-LD derived from visible content.
+- Public product routes and category pages, generated sitemap and robots instructions for the configured canonical origin.
+- Public-only `llms.txt` and `llms-full.txt` served by the app.
+- Private routes carry noindex; private API data is separately protected by session and role checks.
+- Asset and catalog ETags, immutable fingerprinted CSS/JS, Brotli/gzip responses, localized fonts and optimized JPEGs.
+
+## Administration
+
+The admin workspace uses DM Sans, ink and violet in both themes. Account security pairs each sign-in method with its current state. Password and authenticator fields open on demand. Session actions stay aligned at the end of the row. The shield illustrates account protection, while the text reports whether the authenticator is enabled. Owner tools groups related tasks in a single selector. On narrow screens, wide tables present a labeled record at a time.
+
+When adding a pane, compare its rendered state with Account security and Catalog at 1440 and 390 pixels in both themes. Include long labels, an empty queue, an expanded form and keyboard focus. Check the primary action without horizontal scrolling and verify that canceling a sensitive form clears its fields.
+
+## Design verification
+
+Desktop and mobile Chromium browser tests capture the storefront and order workflow. Native exports compile the Android and iOS bundles. Native device interactions, assistive technology coverage and independent award judging are separate verification activities.

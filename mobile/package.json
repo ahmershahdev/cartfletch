@@ -1,0 +1,52 @@
+{
+  "name": "cartfletch-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "check": "expo install --check",
+    "bundle": "expo export --platform android --platform ios",
+    "test": "jest --runInBand",
+    "coverage": "jest --runInBand --coverage"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "58.1.5",
+    "expo-camera": "58.0.15",
+    "expo-crypto": "58.0.9",
+    "expo-font": "58.0.12",
+    "expo-image": "58.0.19",
+    "expo-notifications": "58.1.12",
+    "expo-secure-store": "58.0.4",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1"
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "11.0.10"
+    },
+    "simple-plist": {
+      "plist": "5.0.1"
+    },
+    "test-exclude": {
+      "glob": "15.0.10",
+      "minimatch": "11.0.22"
+    },
+    "parse5": "8.1.1",
+    "glob@15.0.10": {
+      "minimatch": "11.0.22"
+    },
+    "glob@>=9 <15": "15.0.10",
+    "minimatch@>=7 <11.0.22": "11.0.22"
+  },
+  "devDependencies": {
+    "@testing-library/react-native": "14.1.1",
+    "jest": "30.5.2",
+    "jest-expo": "58.0.18",
+    "test-renderer": "1.0.0"
+  }
+}

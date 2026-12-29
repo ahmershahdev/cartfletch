@@ -1,0 +1,23 @@
+﻿appId: dev.ahmershah.cartfletch
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Find your kind of good."
+- tapOn: "Search products"
+- inputText: "headphones"
+- tapOn: "View Studio Wireless Headphones"
+- assertVisible: "Studio Wireless Headphones"
+- tapOn: "Add to bag"
+- tapOn: "Bag"
+- assertVisible: "Your bag."
+- tapOn: "Continue to checkout"
+- assertVisible: "Checkout."
+- tapOn: "Full name"
+- inputText: "Maestro Buyer"
+- tapOn: "Email address"
+- inputText: "buyer@example.test"
+- tapOn: "Shipping address"
+- inputText: "100 Synthetic Street Test City"
+- hideKeyboard
+- tapOn: "Place sandbox order"
+- assertVisible: "sandbox-paid"

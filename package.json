@@ -1,0 +1,43 @@
+{
+  "name": "cartfletch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "demo": "node scripts/demo.mjs",
+    "demo:seed": "node scripts/demo.mjs --seed-only",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check src/server.js && node --check src/store.js && node --check src/inventory.js && node --check src/marketplace.js && node --check src/media.js && node --check src/enterprise-schema.js && node --check src/auth-security.js && node --check src/views.js && node --check public/app.js && node --check public/glacier.js && node --check public/viewer.js && node --check public/workspace.js && node --check public/admin.js && npm test",
+    "e2e": "playwright test",
+    "benchmark": "node scripts/benchmark.mjs",
+    "coverage": "c8 --all --include=src/**/*.js --reporter=text --reporter=json-summary --reporter=html node --test tests/*.test.js",
+    "coverage:gate": "node scripts/release-gate.mjs",
+    "coverage:web": "node scripts/coverage-web.mjs",
+    "validate:docker": "node scripts/validate-docker.mjs",
+    "backup": "node scripts/backup.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "c8": "12.0.0",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-instrument": "6.0.3",
+    "istanbul-lib-report": "3.0.1",
+    "istanbul-reports": "3.2.0"
+  },
+  "dependencies": {
+    "disposable-email-domain": "1.0.92",
+    "dompurify": "3.5.2",
+    "leaflet": "1.9.4",
+    "sharp": "0.35.6",
+    "three": "0.188.0"
+  },
+  "overrides": {
+    "glob": "15.0.10",
+    "minimatch": "11.0.22"
+  }
+}
