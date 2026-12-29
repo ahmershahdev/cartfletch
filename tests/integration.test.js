@@ -86,6 +86,10 @@ class Client {
     } catch {
       value = null;
     }
+    if (path === '/api/login' && response.status === 202) {
+      assert.equal(value.purpose,'login');
+      return this.request('/api/email/verify',{challengeId:value.challengeId,code:value.testCode});
+    }
     if (value?.csrf) this.csrf = value.csrf;
     if (value?.token) this.token = value.token;
     return { status: response.status, value, headers: response.headers };
@@ -159,7 +163,9 @@ test('SSR metadata, storefront, nonce CSP and cache validation', async () => {
     }
   }
   const catalog = await fetch(origin + '/api/catalog');
-  assert.equal((await catalog.json()).length, 162);
+  assert.equal((await catalog.json()).length, 200);
+  const last = await fetch(origin + '/api/catalog?page=3');
+  assert.equal((await last.json()).length, 7);
   const etag = catalog.headers.get('etag');
   assert.equal(
     (await fetch(origin + '/api/catalog', { headers: { 'If-None-Match': etag } })).status,
