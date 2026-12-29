@@ -34,13 +34,17 @@ $repository = "https://github.com/$repoName/blob/$revision"
 foreach ($source in $mapping.Keys) {
     $page = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $repoRoot $source)
     $page = $page.Replace('../../public/logo.svg', "https://raw.githubusercontent.com/$repoName/$revision/public/logo.svg")
+    $page = $page.Replace('src="../screenshots/', "src=`"https://raw.githubusercontent.com/$repoName/$revision/docs/screenshots/")
+    $page = $page.Replace('href="../screenshots/', "href=`"$repository/docs/screenshots/")
     $page = $page.Replace('../../README.md', "$repository/README.md")
+    $page = $page.Replace('](../README.md', "]($repository/README.md")
     foreach ($entry in $mapping.GetEnumerator()) {
         $filename = [IO.Path]::GetFileName($entry.Key)
         $slug = [IO.Path]::GetFileNameWithoutExtension($entry.Value)
         $page = $page.Replace("](../$filename)", "]($slug)").Replace("]($filename)", "]($slug)")
     }
     $page = $page.Replace('](screenshots/', "]($repository/docs/screenshots/").Replace('](verification-results.json)', "]($repository/docs/verification-results.json)")
+    $page = $page.Replace('](sbom/', "]($repository/docs/sbom/")
     [IO.File]::WriteAllText((Join-Path $wikiClone $mapping[$source]), $page)
 }
 git -C $wikiClone status --short

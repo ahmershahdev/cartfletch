@@ -1,6 +1,6 @@
 ﻿import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { AppState, Linking } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 jest.mock('expo-notifications', () => ({
@@ -248,6 +248,43 @@ test('account view supports sign-in and registration presentation', async () => 
   await screen.findByText('Hello, Native Shopper.');
   await fireEvent.press(screen.getByText('Sign out'));
   await screen.findByText('Welcome back.');
+});
+
+test('catalog image failure keeps the product link usable and detail retries the image', async () => {
+  await render(<App />);
+  const card = await screen.findByLabelText('View Studio Wireless Headphones');
+  const image = screen.getByLabelText(product.name);
+  expect(image.props.cachePolicy).toBe('disk');
+  await fireEvent(image, 'error', { error: 'Invalid image' });
+  expect(screen.getByLabelText(product.name + ' · Image unavailable')).toBeTruthy();
+  await fireEvent.press(card);
+  await screen.findByText('Synthetic headphone description');
+  expect(screen.getByLabelText(product.name).props.source.uri).toContain('?rev=');
+});
+
+test('resuming refreshes the catalog and saved drafts require confirmation', async () => {
+  const listener = AppState.addEventListener;
+  const start = listener.mock.calls.length;
+  await render(<App />);
+  await fireEvent.press(await screen.findByLabelText('View Studio Wireless Headphones'));
+  await screen.findByText('Synthetic headphone description');
+  global.fetch.mockRejectedValueOnce(Error('offline'));
+  await fireEvent.press(screen.getByText('Save product'));
+  await screen.findByText('Saved as an offline interest draft.');
+  const change = listener.mock.calls.slice(start).find(([name]) => name === 'change')[1];
+  global.fetch.mockClear();
+  await act(async () => change('background'));
+  expect(global.fetch).not.toHaveBeenCalled();
+  await act(async () => change('active'));
+  await waitFor(() =>
+    expect(global.fetch.mock.calls.some(([url]) => url.endsWith('/catalog'))).toBe(true),
+  );
+  await waitFor(() => expect(screen.queryByText(/Offline ·/)).toBeNull());
+  expect(identity.wishlist).toEqual([]);
+  await fireEvent.press(screen.getByText('Saved'));
+  await fireEvent.press(await screen.findByText('Confirm offline saved finds'));
+  await screen.findByText('Saved finds synchronized.');
+  expect(identity.wishlist).toEqual([product.id]);
 });
 
 test('offline quantity draft is explicitly confirmed after reconnecting', async () => {

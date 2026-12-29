@@ -4,6 +4,7 @@ test('administrator promotions, campaign, account restriction and appeal workflo
   page,
   browser,
 }, testInfo) => {
+  if (process.env.CARTFLETCH_WEB_COVERAGE === '1') test.slow();
   await page.goto('/account');
   const login = page.locator('form[data-form=login]');
   await login.getByLabel('Email address').fill('browser-admin@example.test');

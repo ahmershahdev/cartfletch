@@ -171,7 +171,29 @@ function mutation(task) {
   return result;
 }
 function empty(title, description, href = '/shop', label = 'Explore the collection') {
-  return `<div class="empty"><h2>${html(title)}</h2><p>${html(description)}</p><a class="button" href="${html(href)}">${html(label)} ${icon('arrow')}</a></div>`;
+  const art = {
+    'cart-panel': 'bag',
+    'checkout-panel': 'bag',
+    'saved-panel': 'studio-06-2',
+    'compare-panel': 'headphones',
+    'orders-panel': 'studio-27-4',
+    'operations-panel': 'studio-30-4',
+  }[panel?.id];
+  const shortcuts = {
+    'cart-panel': [['/saved', 'Saved finds'], ['/offers', 'Current offers']],
+    'checkout-panel': [['/cart', 'Review your bag'], ['/offers', 'Current offers']],
+    'saved-panel': [['/collections', 'Browse collections'], ['/compare', 'Compare products']],
+    'compare-panel': [['/saved', 'Saved finds'], ['/collections', 'Browse collections']],
+    'orders-panel': [['/account', 'Your account'], ['/support', 'Ask about an order']],
+    'operations-panel': [['/terms#sellers', 'Seller guidelines'], ['/support', 'Contact support']],
+  }[panel?.id];
+  return `<div class="empty${art ? ' illustrated' : ''}">
+    ${art ? `<img src="/images/${art}.jpg" width="410" height="410" alt="">` : ''}
+    <div><h2>${html(title)}</h2><p>${html(description)}</p>
+      <a class="button" href="${html(href)}">${html(label)} ${icon('arrow')}</a></div>
+    ${shortcuts ? `<nav aria-label="Related pages">${shortcuts.map(([url, text]) =>
+      `<a href="${url}">${text} ${icon('arrow')}</a>`).join('')}</nav>` : ''}
+  </div>`;
 }
 function errorPanel(error) {
   if (panel)
@@ -197,7 +219,7 @@ async function renderCart() {
   updateHeader();
   panel.replaceChildren(fragment(cart.items.length
     ? `<div class="content-columns"><div class="panel">${cartItems(cart.items)}</div><aside class="panel summary"><h2>Order summary</h2>${priceSummary(cart)}<a class="button full" href="/checkout${coupon ? '?coupon=' + encodeURIComponent(coupon) : ''}">Continue to checkout ${icon('arrow')}</a><p class="form-note">Free shipping on orders of $100 or more.</p></aside></div>`
-    : empty('Your bag is empty.', 'Find something good for your everyday.')));
+    : empty('Your bag is empty.', 'Add a design to see delivery, discounts and the order total here.')));
 }
 async function renderCheckout() {
   coupon = new URLSearchParams(location.search).get('coupon') || coupon;
@@ -438,7 +460,7 @@ function renderAuthStep() {
   const initial = !$('.auth-layout', panel);
   if (initial) {
     panel.replaceChildren(
-      fragment(`<div class="auth-layout">
+      fragment(`<div class="auth-layout account-entry">
       <div class="auth-visual" aria-hidden="true">
         <span>Fieldwork &nbsp; / &nbsp; Lighting</span>
         <img data-art="login" src="/images/halo-1.webp" alt="" width="1120" height="1120">
@@ -525,7 +547,7 @@ function renderAccount() {
     void renderRestricted();
     return;
   }
-  panel.replaceChildren(fragment(`<div class="content-columns"><div class="panel"><h2>Hello, ${html(user.name)}.</h2><p class="muted">${html(user.email)}</p><div class="stack">${(state.invitations || []).map((invite) => `<article class="ticket"><h3>Workspace invitation</h3><p>Join ${html(invite.seller)} as ${html(invite.role)}.</p><button class="button" data-invite="${html(invite.id)}">Accept invitation</button></article>`).join('')}<a class="button full" href="/orders">Your orders ${icon('arrow')}</a><a class="outline-button full" href="/saved">Saved finds</a><a class="outline-button full" href="/notifications">Notifications${state.unread ? ` (${state.unread})` : ''}</a><a class="outline-button full" href="/support">Support requests</a>${user.role !== 'shopper' ? '<a href="/operations" class="button full">Open operations →</a>' : ''}<button class="outline-button full" data-logout>Sign out</button></div></div>${securityControls(user)}${user.role === 'shopper' ? `<div id="seller" class="panel"><h2>Become a seller.</h2><p class="form-note">Your workspace opens immediately. New listings stay private until your shop is approved.</p><form class="form" data-form="seller"><label>Shop name<input name="name" placeholder="Your shop name" minlength="3" maxlength="60" required></label><p class="error"></p><button class="button" type="submit">Create shop ${icon('arrow')}</button></form></div>` : `<div class="panel"><h2>Workspace access</h2><p>${html(user.seller || 'Platform')} · ${html(user.role)}</p><p class="form-note">Access is scoped to your assigned role.</p></div>`}</div><div id="workspace"></div><div id="privacy"><div id="account-extras"></div></div>`));
+  panel.replaceChildren(fragment(`<div class="content-columns member-overview"><div class="panel"><h2>Hello, ${html(user.name)}.</h2><p class="muted">${html(user.email)}</p><div class="stack">${(state.invitations || []).map((invite) => `<article class="ticket"><h3>Workspace invitation</h3><p>Join ${html(invite.seller)} as ${html(invite.role)}.</p><button class="button" data-invite="${html(invite.id)}">Accept invitation</button></article>`).join('')}<a class="button full" href="/orders">Your orders ${icon('arrow')}</a><a class="outline-button full" href="/saved">Saved finds</a><a class="outline-button full" href="/notifications">Notifications${state.unread ? ` (${state.unread})` : ''}</a><a class="outline-button full" href="/support">Support requests</a>${user.role !== 'shopper' ? '<a href="/operations" class="button full">Open operations →</a>' : ''}<button class="outline-button full" data-logout>Sign out</button></div></div>${securityControls(user)}${user.role === 'shopper' ? `<div id="seller" class="panel"><h2>Become a seller.</h2><p class="form-note">Your workspace opens immediately. New listings stay private until your shop is approved.</p><form class="form" data-form="seller"><label>Shop name<input name="name" placeholder="Your shop name" minlength="3" maxlength="60" required></label><p class="error"></p><button class="button" type="submit">Create shop ${icon('arrow')}</button></form></div>` : `<div class="panel"><h2>Workspace access</h2><p>${html(user.seller || 'Platform')} · ${html(user.role)}</p><p class="form-note">Access is scoped to your assigned role.</p></div>`}</div><div id="workspace"></div><div id="privacy"><div id="account-extras"></div></div>`));
   renderWorkspace().catch(e=>toast(e.message,true));
   renderAccountExtras().catch((e) => toast(e.message, true));
 }
@@ -559,7 +581,7 @@ async function renderOrder() {
 }
 async function renderSupport() {
   const tickets = await api('/tickets');
-  panel.replaceChildren(fragment(`<div class="content-columns"><div class="panel"><h2>Send a request</h2><form class="form" data-form="ticket"><label>Subject<input name="subject" placeholder="How can we help?" maxlength="100" required></label><label>Message<textarea name="message" placeholder="Tell us what happened, including an order number if relevant" minlength="10" maxlength="2000" required></textarea></label><p class="error"></p><button class="button" type="submit">Send request ${icon('arrow')}</button></form></div><div class="panel"><h2>Your requests</h2>${tickets.length ? `<div class="stack">${tickets.map((t) => `<article class="ticket"><h3>${html(t.subject)}</h3><span class="status">${html(t.status)}</span><p>${html(t.message)}</p>${t.response ? `<p class="response">${html(t.response)}</p>` : ''}</article>`).join('')}</div>` : '<p class="muted">No support requests yet.</p>'}</div></div>`));
+  panel.replaceChildren(fragment(`<div class="content-columns"><div class="panel"><h2>Send a request</h2><form class="form" data-form="ticket"><label>Subject<input name="subject" placeholder="How can we help?" maxlength="100" required></label><label>Message<textarea name="message" placeholder="Tell us what happened, including an order number if relevant" minlength="10" maxlength="2000" required></textarea></label><p class="error"></p><button class="button" type="submit">Send request ${icon('arrow')}</button></form></div><div class="panel"><h2>Your requests</h2>${tickets.length ? `<div class="stack">${tickets.map((t) => `<article class="ticket"><h3>${html(t.subject)}</h3><span class="status">${html(t.status)}</span><p>${html(t.message)}</p>${t.response ? `<p class="response">${html(t.response)}</p>` : ''}</article>`).join('')}</div>` : '<p class="muted">No support requests yet. Send a message and your conversation will appear here.</p><a class="text-link" href="/faq">Browse questions →</a>'}</div></div>`));
 }
 const productImages = [
   'headphones',
@@ -1494,7 +1516,7 @@ function updateCompare() {
     b.setAttribute('aria-pressed', String(compareIds.includes(b.dataset.compare))),
   );
   let bar = $('#compare-bar');
-  if (!compareIds.length || ['compare-panel','team-panel'].includes(panel?.id)) {
+  if (!compareIds.length || panel?.id === 'compare-panel' || !$('main [data-compare]')) {
     bar?.remove();
     return;
   }
@@ -1502,7 +1524,9 @@ function updateCompare() {
     bar = document.createElement('aside');
     bar.id = 'compare-bar';
     bar.className = 'compare-bar';
-    document.body.append(bar);
+    const productAction = $('.detail-copy [data-compare]');
+    if (productAction) productAction.after(bar);
+    else document.body.append(bar);
   }
   bar.replaceChildren(fragment(`<span>${compareIds.length} selected</span><a class="button" href="/compare?ids=${encodeURIComponent(compareIds.join(','))}">Compare products</a><button class="compare-link" data-form-clear-compare type="button">Clear</button>`));
   $('[data-form-clear-compare]', bar).onclick = () => {
@@ -1550,7 +1574,7 @@ async function renderCompare() {
     ['Description', (p) => p.description],
   ];
   panel.replaceChildren(fragment(items.length
-    ? `<div class="panel table-wrap"><table class="comparison-table"><thead><tr><th>Product</th>${items.map((p) => `<th><img src="/images/${html(p.image)}.jpg" alt="${html(p.name)}"><a href="/product/${html(p.id)}">${html(p.name)}</a><button class="compare-link" data-compare="${html(p.id)}">Remove</button></th>`).join('')}</tr></thead><tbody>${rows.map(([label, value]) => `<tr class="${new Set(items.map(value)).size>1?'diff':''}"><th>${html(label)}</th>${items.map((p) => `<td>${html(value(p))}</td>`).join('')}</tr>`).join('')}<tr><th></th>${items.map((p) => `<td><button class="button" data-add="${html(p.id)}" ${p.stock ? '' : 'disabled'}>Add to bag</button></td>`).join('')}</tr></tbody></table></div><a class="text-link" href="/shop">Continue shopping →</a>`
+    ? `<div class="panel table-wrap" role="region" tabindex="0" aria-label="Product comparison"><table class="comparison-table"><thead><tr><th scope="col">Product</th>${items.map((p) => `<th scope="col"><img src="/images/${html(p.image)}.jpg" alt="${html(p.name)}"><a href="/product/${html(p.id)}">${html(p.name)}</a><button class="compare-link" data-compare="${html(p.id)}">Remove</button></th>`).join('')}</tr></thead><tbody>${rows.map(([label, value]) => `<tr class="${new Set(items.map(value)).size>1?'diff':''}"><th scope="row">${html(label)}</th>${items.map((p) => `<td>${html(value(p))}</td>`).join('')}</tr>`).join('')}<tr><th scope="row">Purchase</th>${items.map((p) => `<td><button class="button" data-add="${html(p.id)}" ${p.stock ? '' : 'disabled'}>Add to bag</button></td>`).join('')}</tr></tbody></table></div><a class="text-link" href="/shop">Continue shopping →</a>`
     : empty('Products unavailable.', 'Browse the collection for current products.')));
   updateCompare();
 }
@@ -1722,7 +1746,7 @@ async function renderAccountExtras() {
 }
 async function renderNotifications() {
   const notices = await api('/notifications');
-  panel.replaceChildren(fragment(`<div class="panel"><h2>Recent activity</h2>${notices.some((n) => !n.read) ? ef('notification-read', '', 'Mark all as read', 'data-id="all"') : ''}${notices.map((n) => `<article class="ticket"><h3>${html(n.title)}</h3><p>${html(n.body)}</p><p class="muted">${stamp(n.created)}</p>${n.link ? `<a class="text-link" href="${html(n.link)}">View details →</a>` : ''}${n.read ? '' : ef('notification-read', '', 'Mark as read', `data-id="${html(n.id)}"`)}</article>`).join('') || '<p class="muted">No notifications yet.</p>'}</div>`));
+  panel.replaceChildren(fragment(`<div class="panel"><h2>Recent activity</h2><a class="text-link" href="/account#privacy">Notification preferences →</a>${notices.some((n) => !n.read) ? ef('notification-read', '', 'Mark all as read', 'data-id="all"') : ''}${notices.map((n) => `<article class="ticket"><h3>${html(n.title)}</h3><p>${html(n.body)}</p><p class="muted">${stamp(n.created)}</p>${n.link ? `<a class="text-link" href="${html(n.link)}">View details →</a>` : ''}${n.read ? '' : ef('notification-read', '', 'Mark as read', `data-id="${html(n.id)}"`)}</article>`).join('') || '<p class="muted">No notifications yet.</p>'}</div>`));
 }
 function shipmentPanels(o) {
   return `<div class="panel"><h2>Shipments</h2>${(o.shipments || []).map((s) => `<article class="ticket"><h3>${html(s.seller)}</h3><p>${html(s.tracking)}</p>${statusText(s.status)}<ol class="shipment-events">${s.events.map((e) => `<li>${html(e.status)} <span>${stamp(e.created)}</span></li>`).join('')}</ol></article>`).join('')}</div><div class="panel"><h2>Order dispute</h2>${(o.disputes || []).map((d) => `<article class="ticket"><p>${html(d.reason)}</p>${statusText(d.status)}<p>${html(d.resolution || '')}</p></article>`).join('') || ef('dispute', area('reason', 'Tell us about the issue', 'Describe the issue with your order'), 'Open dispute', `data-id="${html(o.id)}"`)}</div>`;
