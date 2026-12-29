@@ -1,5 +1,5 @@
 .admin-mode {
-  --bg: #f5f5f2;
+  --bg: #f3f5fa;
   --paper: #fff;
   --ink: #161b31;
   --muted: #596175;
@@ -7,7 +7,7 @@
   --brand: #2448be;
   --focus: #385ae2;
   --rail: 236px;
-  --card-shadow: 0 2px 4px #19205304, 0 6px 20px #323b7005;
+  --card-shadow: 0 1px 2px #19205308, 0 9px 22px #323b7006;
   --gutter: clamp(22px, 2.7vw, 48px);
   font:
     500 14px/1.45 'DM Sans',
@@ -982,9 +982,9 @@
   border-right: 1px solid var(--line);
 }
 .desk-guide {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 13px;
+  background: color-mix(in srgb, var(--brand) 6%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--brand) 15%, var(--paper));
+  border-radius: 10px;
   margin: -5px 0 20px;
   font-size: 13px;
 }
@@ -998,6 +998,7 @@
 }
 .desk-guide summary > svg {
   color: var(--brand);
+  flex-shrink: 0;
 }
 .desk-guide summary span {
   display: inline-flex;
@@ -2203,6 +2204,19 @@
   .admin-mode #team-panel .admin-heading h1 {
     font-size: 23px;
   }
+  #owner-workspace .metric-grid .metric strong {
+    font-size: 15px;
+    letter-spacing: -.035em;
+  }
+  #owner-workspace [data-stock-row] .inline-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #owner-workspace [data-stock-row] .inline-form > * {
+    width: 100%;
+    min-width: 0;
+  }
   #team-panel .admin-heading:has(+ .desk-guide) {
     gap: 6px;
   }
@@ -2257,6 +2271,53 @@
 }
 #owner-workspace details.ticket .desk-status:before {
   display: none;
+}
+
+.admin-mode #team-panel .admin-heading h1 {
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.admin-mode #team-panel .admin-heading h1::after {
+  content: '';
+  display: inline-block;
+  width: .18em;
+  height: .18em;
+  margin-left: .1em;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.admin-mode #team-panel .admin-stats .metric {
+  background: linear-gradient(135deg,var(--paper) 55%,color-mix(in srgb,var(--brand) 6%,var(--paper)));
+  font-variant-numeric: tabular-nums;
+}
+.admin-mode #team-panel :is(.pane-title,.ticket,.setting-row,.admin-heading) {
+  overflow-wrap: anywhere;
+}
+.admin-mode #team-panel .panel {
+  border-radius: 14px;
+}
+.admin-mode #team-panel .desk-guide summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.admin-mode #team-panel :is(.desk-row,.setting-row,.ticket):focus-within {
+  background-color: color-mix(in srgb,var(--brand) 4%,var(--paper));
+}
+@media (max-width: 760px) {
+  #team-panel #owner-workspace .search-field {
+    width: 100%;
+    min-width: 0;
+  }
+  .admin-mode #team-panel :is(input,select,textarea):not([type='checkbox'],[type='radio']) {
+    font-size: 16px;
+  }
+  .admin-mode #team-panel .desk-guide summary {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .admin-mode #team-panel .admin-stats .metric strong {
+    letter-spacing: -.035em;
+  }
 }
 @media (max-width: 480px) {
   #owner-workspace details.ticket summary {

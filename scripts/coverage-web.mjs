@@ -1,5 +1,5 @@
 ﻿import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import coverage from 'istanbul-lib-coverage';
 const { createCoverageMap } = coverage;
@@ -9,17 +9,25 @@ import report from 'istanbul-lib-report';
 const { createContext } = report;
 import reports from 'istanbul-reports';
 const output = resolve('runtime/web-coverage');
+// A failed or interrupted run must not leave a passing summary for the release gate.
+rmSync(resolve('coverage/web/coverage-summary.json'), { force: true });
 mkdirSync(output, { recursive: true });
-const before = new Set(readdirSync(output));
+const runDirectory = mkdtempSync(join(output, 'run-'));
 const run = spawnSync(
   process.execPath,
   ['node_modules/@playwright/test/cli.js', 'test', '--project', 'desktop', '--project', 'mobile'],
-  { stdio: 'inherit', env: { ...process.env, CARTFLETCH_WEB_COVERAGE: '1' } },
+  {
+    stdio: 'inherit',
+    env: { ...process.env, CARTFLETCH_WEB_COVERAGE: '1', CARTFLETCH_COVERAGE_DIR: runDirectory },
+  },
 );
+if (run.error) throw run.error;
+if (run.status !== 0) throw Error('Instrumented browser tests failed. No coverage report issued.');
 const map = createCoverageMap({});
-for (const file of readdirSync(output))
-  if (!before.has(file) && file.endsWith('.json'))
-    map.merge(JSON.parse(readFileSync(join(output, file), 'utf8')));
+for (const file of readdirSync(runDirectory))
+  if (file.endsWith('.json'))
+    map.merge(JSON.parse(readFileSync(join(runDirectory, file), 'utf8')));
+if (!map.files().length) throw Error('No browser coverage was collected.');
 for (const name of ['app.js', 'glacier.js', 'admin.js', 'workspace.js', 'viewer.js']) {
   const file = resolve('public', name);
   if (!map.files().includes(file)) {

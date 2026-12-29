@@ -1,6 +1,70 @@
 {
   "createdAt": "2026-12-28T22:46:01.350Z",
   "scope": "Local synthetic sandbox · gallery and mobile reliability review",
+  "sandboxReview": {
+    "date": "2026-12-29",
+    "source": "Local working tree based on ddf67a7",
+    "cleanInstall": {
+      "profilesVerified": 48,
+      "deliveredOrders": 506,
+      "sampleReviews": 1226,
+      "reviewedProducts": 407
+    },
+    "tests": {
+      "backendPassed": 31,
+      "browserPassed": 36,
+      "browserProjects": [
+        "Chromium desktop",
+        "Chromium Pixel 7 emulation"
+      ],
+      "nativeComponentsPassed": 26
+    },
+    "coverage": {
+      "backend": {
+        "total": 1485,
+        "covered": 1298,
+        "skipped": 0,
+        "pct": 87.4
+      },
+      "browser": {
+        "total": 1680,
+        "covered": 876,
+        "skipped": 0,
+        "pct": 52.14
+      },
+      "native": {
+        "total": 531,
+        "covered": 405,
+        "skipped": 0,
+        "pct": 76.27
+      }
+    },
+    "checkout": {
+      "environment": "Loopback Node and SQLite",
+      "races": [
+        {
+          "clients": 5,
+          "sales": 1,
+          "conflicts": 4
+        },
+        {
+          "clients": 10,
+          "sales": 1,
+          "conflicts": 9
+        }
+      ],
+      "replayPreservedOrder": true,
+      "cancellationRestoredStock": true,
+      "splitShipmentPassed": true
+    },
+    "npmAuditFindings": {
+      "server": 0,
+      "mobile": 0
+    },
+    "dockerRerun": "Unavailable",
+    "deviceTests": "Not run",
+    "releaseGatePassed": false
+  },
   "tests": {
     "cleanClone": {
       "revision": "a49fa07",

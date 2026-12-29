@@ -1,6 +1,7 @@
 ﻿import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -39,13 +40,16 @@ async function startServer() {
   });
   let output = '';
   child.stderr.on('data', (chunk) => (output += chunk));
-  for (let i = 0; i < 100; i++) {
-    try {
-      if ((await fetch(origin + '/api/health')).ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 100));
+  const signal = AbortSignal.timeout(60000);
+  const [ready] = await Promise.race([
+    once(child.stdout, 'data', { signal }),
+    once(child, 'exit', { signal }),
+  ]);
+  if (!String(ready).includes('Cartfletch listening')) {
+    throw new Error('Server did not start: ' + output);
   }
-  throw new Error('Server did not start: ' + output);
+  const health = await fetch(origin + '/api/health', { signal });
+  assert.equal(health.status, 200);
 }
 
 async function stopServer() {

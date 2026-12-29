@@ -1478,7 +1478,7 @@ const server = createServer(
         );
       }
       if (
-        /^\/(?:models\/studio-[0-9]{2}\.glb|images\/[a-z0-9-]+\.(?:jpg|png|webp)|fonts\/[a-z0-9-]+\.woff2|(?:style\.css|admin\.css|admin\.js|app\.js|glacier\.js|viewer\.js|workspace\.js|gallery\.css|logo\.svg|favicon\.svg|favicon\.ico|manifest\.json))$/.test(
+        /^\/(?:models\/studio-[0-9]{2}\.glb|images\/[a-z0-9-]+\.(?:jpg|png|webp)|fonts\/[a-z0-9-]+\.woff2|(?:style\.css|admin\.css|admin\.js|app\.js|glacier\.js|viewer\.js|workspace\.js|gallery\.css|atelier\.css|logo\.svg|favicon\.svg|favicon\.ico|manifest\.json))$/.test(
           path,
         )
       ) {

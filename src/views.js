@@ -1,4 +1,4 @@
-import { guides as helpPages, guidePage } from './guides.js';
+import { guides as helpPages, guidePage, careHeader } from './guides.js';
 ﻿import { categories } from './catalog.js';
 export const escape = (value) =>
   String(value ?? '').replace(
@@ -113,8 +113,21 @@ const grid = (items) =>
   items.length
     ? `<div class="product-grid">${items.map(card).join('')}</div>`
     : '<div class="empty"><h2>No matches yet.</h2><p>Try a different search or explore all products.</p><a class="button" href="/shop">Browse all products</a></div>';
-const privateShell = (title, description, id) =>
-  `<section class="section private-section">${bread([{ name: title }])}<div class="page-heading"><h1>${title}</h1><p>${description}</p></div><div id="${id}" class="dynamic-panel" aria-live="polite"><p class="loading">Loading…</p></div></section>`;
+const privateShell = (title, description, id) => {
+  const care = ['returns-panel', 'tracking-panel', 'support-panel'].includes(id);
+  const heading = care
+    ? careHeader('/' + id.split('-')[0], title.replace(/\.$/, ''), description)
+    : `${bread([{ name: title }])}<div class="page-heading"><h1>${title}</h1><p>${description}</p></div>`;
+  return `<section class="section ${care ? 'care' : 'private-section'}">${heading}
+    <div id="${id}" class="dynamic-panel" aria-live="polite"><p class="loading">Loading…</p></div></section>`;
+};
+const productCare = `<nav class="purchase-care" aria-label="After your purchase">
+  <a href="/returns"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12a6 6 0 1 1 0 12H9M8 3 3 8l5 5"/></svg>
+    <span><strong>Returns</strong>Request a return after delivery</span></a>
+  <a href="/warranty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 3v6q0 7-9 11-9-4-9-11V5zM8 12l3 3 5-6"/></svg>
+    <span><strong>Warranty</strong>Get help with a fault or damage</span></a>
+</nav>`;
+
 function variants(store, p) {
   if (!p.variant_group) return '';
   const items = store
@@ -202,7 +215,7 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
         <img src="/images/hero.jpg" alt="Headphones, a backpack, a lamp and a mug on ice-blue plinths" width="1672" height="941" loading="lazy">
         ${photoLinks(items)}
       </div>
-    </section><div class="benefit-bar section"><span class="dispatch">${parcel}Independent sellers</span><span>Free shipping on orders $100+</span><span>Sandbox checkout</span></div><section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(store.catalog({grouped:true,limit:16}).filter((p,i)=>i%2===0))}</section>`;
+    </section><nav class="benefit-bar section" aria-label="Discover Cartfletch"><a class="dispatch" href="/collections">${parcel}Shop collections ${icon('arrow')}</a><a href="/offers">Current offers ${icon('arrow')}</a><a href="/faq">Shopping guide ${icon('arrow')}</a></nav><section class="section catalog-section" id="collection"><div class="section-heading"><div><h2>Fresh finds<span class="brand-dot">.</span></h2></div><a class="text-link" href="/shop">View all products ${icon('arrow')}</a></div>${grid(store.catalog({grouped:true,limit:16}).filter((p,i)=>i%2===0))}</section>`;
     schema.push(
       { '@type': 'WebSite', name: 'Cartfletch', url: canonical, description },
       {
@@ -214,11 +227,11 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
     );
   } else if (helpPages[path]) {
     [title,description]=helpPages[path];
-    content=guidePage(helpPages[path],escape);
+    content=guidePage(path, escape);
   } else if(path==='/collections'){
     title='Collections';
     description='Explore lighting, objects, sound and clothing from independent shops.';
-    content=`<section class="section private-section"><div class="page-heading"><h1>Collections.</h1><p>${description}</p></div>
+    content=`<section class="section private-section">${bread([{name:title}])}<div class="page-heading"><h1>Collections.</h1><p>${description}</p></div>
       <div class="editions">${guides.slice(1).map(([label,url,image],i)=>`<a href="${url}">
       <img src="/images/${image}.jpg" width="680" height="680" alt="" ${i>1?'loading="lazy"':''}>
       <div><span>0${i+1}</span><h2>${label}</h2>${icon('arrow')}</div>
@@ -319,11 +332,11 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
             }
           : {}),
       });
-      content = `<section class="section detail">${bread(breadcrumbs)}<div class="detail-grid"><div class="detail-picture"${/^studio-\d\d-[1-7]$/.test(p.image)?` data-model="${p.image.slice(0,-2)}" data-finish="${p.image.slice(-1)}"><button hidden type="button" data-load>View in 3D</button><button hidden type="button" data-turn>Rotate 45°</button>`:'>'}<img src="/images/${escape(p.image)}.jpg" alt="${escape(p.name)}" width="880" height="880" fetchpriority="high"></div><div class="detail-copy"><p class="eyebrow">${escape(p.seller)} / ${escape(p.category)}</p><h1>${escape(p.name.split(' · ')[0])}<span class="brand-dot">.</span>${p.name.includes(' · ')?`<small>${escape(p.name.split(' · ').slice(1).join(' · '))}</small>`:''}</h1><div class="detail-price" aria-live="polite">${money(p.price)}</div>${variants(store,p)}<p class="detail-description">${escape(p.description)}</p><div class="stock-line"><div class="availability"><span class="${p.stock ? 'accent-dot' : 'out-dot'}"></span>${p.stock ? `${p.stock} available` : 'Sold out'}</div><p data-viewing="${escape(p.id)}" hidden></p></div><div class="detail-actions"><button class="button" data-add="${escape(p.id)}" disabled ${p.stock ? 'data-in-stock' : ''}>Add to bag ${icon('bag')}</button><button class="outline-button" data-save="${escape(p.id)}" aria-pressed="false">${icon('heart')}<span data-save-label>Save</span></button></div><button class="compare-link" data-compare="${escape(p.id)}" aria-pressed="false">Compare product</button><dl class="details-list">${Object.entries(JSON.parse(p.attributes_json || '{}'))
+      content = `<section class="section detail">${bread(breadcrumbs)}<div class="detail-grid"><div class="detail-picture"${/^studio-\d\d-[1-7]$/.test(p.image)?` data-model="${p.image.slice(0,-2)}" data-finish="${p.image.slice(-1)}"><button hidden type="button" data-load>View in 3D</button><button hidden type="button" data-turn>Rotate 45°</button>`:'>'}<img src="/images/${escape(p.image)}.jpg" alt="${escape(p.name)}" width="880" height="880" fetchpriority="high"></div><div class="detail-copy"><p class="eyebrow">${escape(p.seller)} / ${escape(p.category)}</p><h1>${escape(p.name.split(' · ')[0])}<span class="brand-dot">.</span>${p.name.includes(' · ')?`<small>${escape(p.name.split(' · ').slice(1).join(' · '))}</small>`:''}</h1><div class="detail-price" aria-live="polite">${money(p.price)}</div>${variants(store,p)}<p class="detail-description">${escape(p.description)}</p><div class="stock-line"><div class="availability"><span class="${p.stock ? 'accent-dot' : 'out-dot'}"></span>${p.stock ? `${p.stock} available` : 'Sold out'}</div><p data-viewing="${escape(p.id)}" hidden></p></div><div class="detail-actions"><button class="button" data-add="${escape(p.id)}" disabled ${p.stock ? 'data-in-stock' : ''}>Add to bag ${icon('bag')}</button><button class="outline-button" data-save="${escape(p.id)}" aria-pressed="false">${icon('heart')}<span data-save-label>Save</span></button></div><button class="compare-link" data-compare="${escape(p.id)}" aria-pressed="false">Compare product</button><details class="product-facts"><summary>Product details &amp; shipping</summary><dl class="details-list">${Object.entries(JSON.parse(p.attributes_json || '{}'))
         .map(([k, v]) => `<div><dt>${escape(k)}</dt><dd>${escape(v)}</dd></div>`)
         .join(
           '',
-        )}<div><dt>Seller</dt><dd>${escape(p.seller)}</dd></div><div><dt>Product code</dt><dd>${escape(p.short_code)}</dd></div><div><dt>Shipping</dt><dd>Free on orders $100+</dd></div></dl><p><a class="text-link" href="/returns">Returns</a> · <a class="text-link" href="/warranty">Warranty</a></p></div></div></section><section class="section review-section"><div class="section-heading"><h2>Customer reviews.</h2><span>${reviews.length} ${reviews.length===realReviews.length?'verified ':''}${reviews.length === 1 ? 'review' : 'reviews'}</span></div>${reviews.length ? reviews.map((r) => `<article class="review"><p aria-label="${r.rating} out of 5 stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</p><strong>${escape(r.name)}</strong> <small class="review-source">${r.is_demo?'Sample review · Sandbox purchase':'Verified purchase'}</small><p>${escape(r.body)}</p></article>`).join('') : '<p class="muted">No verified reviews yet.</p>'}</section><section class="section catalog-section"><div class="section-heading"><h2>More to discover.</h2><a class="text-link" href="/shop?category=${p.category}">Explore ${p.category} ${icon('arrow')}</a></div>${grid(
+        )}<div><dt>Seller</dt><dd>${escape(p.seller)}</dd></div><div><dt>Product code</dt><dd>${escape(p.short_code)}</dd></div><div><dt>Shipping</dt><dd>Free on orders $100+</dd></div></dl></details>${productCare}</div></div></section><section class="section review-section"><div class="section-heading"><h2>Customer reviews.</h2><span>${reviews.length} ${reviews.length===realReviews.length?'verified ':''}${reviews.length === 1 ? 'review' : 'reviews'}</span></div>${reviews.length ? reviews.map((r) => `<article class="review"><p aria-label="${r.rating} out of 5 stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</p><strong>${escape(r.name)}</strong> <small class="review-source">${r.is_demo?'Sample review · Sandbox purchase':'Verified purchase'}</small><p>${escape(r.body)}</p></article>`).join('') : '<p class="muted">No verified reviews yet.</p>'}</section><section class="section catalog-section"><div class="section-heading"><h2>More to discover.</h2><a class="text-link" href="/shop?category=${p.category}">Explore ${p.category} ${icon('arrow')}</a></div>${grid(
         store
           .catalog({ grouped:true, category: p.category })
           .filter((x) => x.id !== p.id && (!p.variant_group || x.variant_group!==p.variant_group))
@@ -333,7 +346,7 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
   } else {
     const pages = {
       '/tracking':['Track an order.', 'Follow simulated shipments by seller. Each parcel has its own timeline.', 'tracking-panel'],
-      '/returns':['Returns.', 'Choose a delivered item, quantity and reason. Support reviews each request before a sandbox refund.', 'returns-panel'],
+      '/returns':['Returns.', 'Send back all or part of a delivered order. Returns and refunds are simulated.', 'returns-panel'],
       '/vendor':['Vendor studio.', 'Manage your listings, stock and shipments from one workspace.', 'operations-panel'],
       ...Object.fromEntries(['','/team','/vendors','/support','/catalog','/fulfillment','/trash','/security','/operations'].map(section=>['/admin'+section,
         [section?section[1].toUpperCase()+section.slice(2)+' management':'Administration','Marketplace operations · Access depends on your assigned permissions.', 'team-panel']])),
@@ -370,9 +383,9 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
         title = guest ? 'Staff sign-in' : 'Access restricted';
         description = guest ? 'Use your staff account and email verification code to continue.'
           : 'Your account does not have permission to open this workspace.';
-        content = `<section class="section private-section"><div class="page-heading">
+        content = `<section class="section private-section"><div class="staff-entry"><div class="page-heading">
           <h1>${title}</h1><p>${description}</p></div>
-          <a class="button" href="/account${guest ? '?next=' + encodeURIComponent(path) : ''}">${guest ? 'Sign in for staff access' : 'Back to account'}</a></section>`;
+          <a class="button" href="/account${guest ? '?next=' + encodeURIComponent(path) : ''}">${guest ? 'Sign in for staff access' : 'Back to account'}</a></div></section>`;
       }
     } else if (/^\/orders\/[a-f0-9-]{36}$/.test(path)) {
       privatePage = true;
@@ -432,7 +445,7 @@ export function renderPage({ store, url, nonce, canonical, assetVersion, adminAc
     </div>
     <dialog id="desk-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message"></dialog>
     <dialog id="admin-finder" aria-label="Search workspace"></dialog>` : '';
-  const html = `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><script nonce="${nonce}">if(document.referrer.startsWith(location.origin+'/')&&performance.getEntriesByType('navigation')[0]?.type==='navigate')document.documentElement.classList.add('store-arrival');try{if(localStorage.getItem('cartfletch-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f9fc"><title>${escape(heading)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${privatePage ? 'noindex, nofollow' : 'index, follow'}"><link rel="canonical" href="${escape(canonical + canonicalPath)}"><meta property="og:type" content="${path.startsWith('/product/') && status === 200 ? 'product' : 'website'}"><meta property="og:site_name" content="Cartfletch"><meta property="og:title" content="${escape(heading)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical + canonicalPath)}"><meta property="og:image" content="${escape(socialImage)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico?v=${assetVersion('favicon.ico')}" type="image/x-icon" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg?v=${assetVersion('favicon.svg')}" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=${assetVersion('images/apple-touch-icon.png')}" sizes="180x180"><link rel="stylesheet" href="/style.css?v=${assetVersion('style.css')}"><link rel="stylesheet" href="/gallery.css?v=${assetVersion('gallery.css')}">${path==='/' || content.includes('data-model=') ? `<script type="importmap" nonce="${nonce}">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/addons/"}}</script><script type="module" nonce="${nonce}" src="/viewer.js?v=${assetVersion('viewer.js')}"></script>` : ''}<script nonce="${nonce}" src="/vendor/purify.min.js" defer></script><script nonce="${nonce}" src="/workspace.js?v=${assetVersion('workspace.js')}" defer></script>${isAdmin ? `<link rel="stylesheet" href="/admin.css?v=${assetVersion('admin.css')}"><script nonce="${nonce}" src="/admin.js?v=${assetVersion('admin.js')}" defer></script>` : ''}<script nonce="${nonce}" src="/app.js?v=${assetVersion('app.js')}" defer></script>${path === '/' || status === 404 ? `<script nonce="${nonce}" type="module" src="/glacier.js?v=${assetVersion('glacier.js')}"></script>` : ''}${schema.length ? `<script nonce="${nonce}" type="application/ld+json">${safeJson({ '@context': 'https://schema.org', '@graph': schema })}</script>` : ''}</head><body class="${isAdmin ? 'admin-mode' : ''}" id="top" tabindex="-1"><a class="skip" href="#main">Skip to content</a>${isAdmin ? adminLayout : storefront()}<div id="toast" role="status" aria-live="polite"></div></body></html>`;
+  const html = `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><script nonce="${nonce}">if(document.referrer.startsWith(location.origin+'/')&&performance.getEntriesByType('navigation')[0]?.type==='navigate')document.documentElement.classList.add('store-arrival');try{if(localStorage.getItem('cartfletch-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f9fc"><title>${escape(heading)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${privatePage ? 'noindex, nofollow' : 'index, follow'}"><link rel="canonical" href="${escape(canonical + canonicalPath)}"><meta property="og:type" content="${path.startsWith('/product/') && status === 200 ? 'product' : 'website'}"><meta property="og:site_name" content="Cartfletch"><meta property="og:title" content="${escape(heading)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical + canonicalPath)}"><meta property="og:image" content="${escape(socialImage)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico?v=${assetVersion('favicon.ico')}" type="image/x-icon" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg?v=${assetVersion('favicon.svg')}" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=${assetVersion('images/apple-touch-icon.png')}" sizes="180x180"><link rel="stylesheet" href="/style.css?v=${assetVersion('style.css')}"><link rel="stylesheet" href="/gallery.css?v=${assetVersion('gallery.css')}"><link rel="stylesheet" href="/atelier.css?v=${assetVersion('atelier.css')}">${path==='/' || content.includes('data-model=') ? `<script type="importmap" nonce="${nonce}">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/addons/"}}</script><script type="module" nonce="${nonce}" src="/viewer.js?v=${assetVersion('viewer.js')}"></script>` : ''}<script nonce="${nonce}" src="/vendor/purify.min.js" defer></script><script nonce="${nonce}" src="/workspace.js?v=${assetVersion('workspace.js')}" defer></script>${isAdmin ? `<link rel="stylesheet" href="/admin.css?v=${assetVersion('admin.css')}"><script nonce="${nonce}" src="/admin.js?v=${assetVersion('admin.js')}" defer></script>` : ''}<script nonce="${nonce}" src="/app.js?v=${assetVersion('app.js')}" defer></script>${path === '/' || status === 404 ? `<script nonce="${nonce}" type="module" src="/glacier.js?v=${assetVersion('glacier.js')}"></script>` : ''}${schema.length ? `<script nonce="${nonce}" type="application/ld+json">${safeJson({ '@context': 'https://schema.org', '@graph': schema })}</script>` : ''}</head><body class="${isAdmin ? 'admin-mode' : ''}" id="top" tabindex="-1"><a class="skip" href="#main">Skip to content</a>${isAdmin ? adminLayout : storefront()}<div id="toast" role="status" aria-live="polite"></div></body></html>`;
   return { status, html, productView: path.startsWith('/product/') && status===200 ?
     {content, heading, description, socialImage, url:canonical+canonicalPath, schema} : null };
 }
