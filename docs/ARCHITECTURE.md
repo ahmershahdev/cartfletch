@@ -14,28 +14,25 @@ flowchart LR
   Mobile --> PublicCache[Public catalog/image cache]
 ```
 
+## Accounts and purchases
+
+The `users` table connects account settings, access grants and purchases.
+The session and order links are optional to support guest checkout.
+
 ```mermaid
 erDiagram
-  USERS ||--O| PROFILES : CUSTOMIZES
-  USERS ||--O{ CONTACTS : VERIFIES
-  USERS ||--O{ ADDRESSES : SAVES
-  USERS ||--O{ GRANTS : RECEIVES
-  USERS ||--O{ WALLET : OWNS
-  PROMOTIONS ||--O{ WALLET : REFERENCES_CODE
-  PRODUCTS ||--O| PUBLICATION_QUEUE : AWAITS_REVIEW
-  USER |o--o{ SESSION : authenticates
-  USER ||--o{ INVITATION : receives
-  USER |o--o{ ORDER : owns
-  PRODUCT ||--o{ CART : contains
-  PRODUCT ||--o{ WISHLIST : contains
-  ORDER ||--o{ ORDER_LINE : contains
-  PRODUCT ||--o{ ORDER_LINE : snapshots
-  PRODUCT ||--o{ STOCK_MOVE : receives
-  ORDER_LINE ||--o| RETURN : requests
-  ORDER ||--o{ REFUND : records
-  USER ||--o{ REVIEW : writes
-  PRODUCT ||--o{ REVIEW : receives
-  USER ||--o{ MFA_RECOVERY : secures
+  users ||--o| profiles : customizes
+  users ||--o{ contacts : verifies
+  users ||--o{ addresses : saves
+  users ||--o{ grants : receives
+  users ||--o{ wallet : owns
+  promotions ||--o{ wallet : supplies
+  users |o--o{ sessions : authenticates
+  users |o--o{ orders : places
+  orders ||--|{ order_lines : contains
+  products ||--o{ order_lines : identifies
+  users ||--o{ reviews : writes
+  products ||--o{ reviews : receives
 ```
 
 ## Application boundaries
@@ -79,24 +76,35 @@ The migration in `src/workspace-schema.js` preserves existing vendors as approve
 
 The API now stores SKU variant groups and attributes, media quarantine records, stock locations, per-location levels, checkout reservations, shipment events, payment attempts, promotion redemptions, preferences, notifications, background jobs, appeals, disputes and payouts. The service uses the same single-writer transaction boundary for orders, stock allocation, promotions and payouts.
 
+### Stock and allocation
+
 ```mermaid
 erDiagram
-  PRODUCT ||--o{ STOCK_LEVEL : occupies
-  STOCK_LOCATION ||--o{ STOCK_LEVEL : contains
-  RESERVATION ||--o{ RESERVATION_LINE : allocates
-  STOCK_LOCATION ||--o{ RESERVATION_LINE : reserves
-  PRODUCT ||--o{ RESERVATION_LINE : holds
-  ORDER ||--o{ ORDER_ALLOCATION : consumes
-  ORDER ||--o{ SHIPMENT : splits
-  SHIPMENT ||--o{ SHIPMENT_EVENT : tracks
-  ORDER ||--o| REDEMPTION : applies
-  PROMOTION ||--o{ REDEMPTION : limits
-  ORDER |o--o{ PAYMENT_ATTEMPT : references
-  ORDER ||--o{ DISPUTE : concerns
-  USER |o--o{ SESSION : controls
-  USER ||--o{ APPEAL : submits
-  USER |o--o{ NOTIFICATION : receives
-  CAMPAIGN ||--o{ JOB : queues
+  products ||--o| publication_queue : awaits
+  products ||--o{ stock_levels : holds
+  stock_locations ||--o{ stock_levels : contains
+  reservations ||--o{ reservation_lines : allocates
+  stock_locations ||--o{ reservation_lines : supplies
+  products ||--o{ reservation_lines : reserves
+  orders ||--o{ order_allocations : consumes
+  products ||--o{ order_allocations : identifies
+  stock_locations ||--o{ order_allocations : fulfills
+```
+
+### Fulfillment and refunds
+
+```mermaid
+erDiagram
+  orders ||--o{ shipments : splits
+  shipments ||--o{ shipment_events : tracks
+  orders ||--o| redemptions : applies
+  promotions ||--o{ redemptions : discounts
+  orders |o--o{ payment_attempts : references
+  orders ||--o{ disputes : concerns
+  orders ||--o{ returns : receives
+  products ||--o{ returns : identifies
+  orders ||--o{ refunds : records
+  returns |o--o| refunds : settles
 ```
 
 Reservations expire after ten minutes and are released when the bag changes. Checkout rechecks the current quote and atomically consumes the reservation. Physical stock and allocation-level inventory stay consistent through transfers, fulfillment, cancellation and return. A duplicate barcode event cannot add stock twice or advance a line twice. Declines are durable sandbox payment attempts and release the hold. A paid checkout stores per-line allocated tax and discount, preserving cent-level accounting for partial return refunds.
