@@ -14,6 +14,7 @@ import {
 } from 'node:crypto';
 import { promisify } from 'node:util';
 import { products, categories } from './catalog.js';
+import { migrateWorkspace } from './workspace-schema.js';
 import { seedStudio } from './studio.js';
 import { migrateEnterprise } from './enterprise-schema.js';
 import { inventoryService } from './inventory.js';
@@ -227,7 +228,17 @@ export function openStore(path) {
       run('INSERT INTO metadata VALUES(?,?)', 'seed', '1');
     });
   migrateEnterprise(db, all, run, tx);
+  if (!all('PRAGMA table_info(reviews)').some(column=>column.name==='is_demo')) {
+    db.exec('ALTER TABLE reviews ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0 CHECK(is_demo IN (0,1))');
+  }
   seedStudio({ get, run, tx });
+  tx(()=>migrateWorkspace(db));
+  const staffLifetime = 60 * 60 * 1000;
+  const staffIds = "SELECT id FROM users WHERE role='admin' UNION SELECT user_id FROM grants";
+  run(
+    `UPDATE sessions SET expires=created_at+? WHERE expires>created_at+? AND user_id IN (${staffIds})`,
+    staffLifetime, staffLifetime,
+  );
   const inventory = inventoryService({ get, all, run, tx, audit }),
     market = marketplaceService({ get, all, run, tx, audit });
   if (!get('SELECT value FROM metadata WHERE key=?', 'security-migration-v1'))
@@ -316,21 +327,23 @@ export function openStore(path) {
         market.mergeOwner(prior.owner, userId);
       }
       if (prior) run('DELETE FROM sessions WHERE id=?', prior.id);
-      run('DELETE FROM sessions WHERE expires<=?', Date.now());
+      const privileged = userId && get(`SELECT 1 WHERE ? IN (${staffIds})`, userId);
+      const now = Date.now();
+      run('DELETE FROM sessions WHERE expires<=?', now);
       run(
         'INSERT INTO sessions(id,csrf,user_id,expires,cart_key,created_at,device) VALUES(?,?,?,?,?,?,?)',
         hash(raw),
         csrf,
         userId || null,
-        Date.now() + 1000 * 60 * 60 * 24 * 30,
+        now + (privileged ? staffLifetime : 30 * 86400000),
         owner,
-        Date.now(),
+        now,
         device,
       );
     });
     return { raw, ...session(raw) };
   }
-  function catalog(query = {}) {
+  function catalog(query = {}, { lookAhead = false } = {}) {
     const q = String(query.q || '')
       .slice(0, 120)
       .trim()
@@ -345,15 +358,39 @@ export function openStore(path) {
     const limit = Math.min(200, Math.max(1, Number.parseInt(query.limit, 10) || 200));
     const page = Math.min(9999, Math.max(1, Number.parseInt(query.page, 10) || 1));
     const offset = (page - 1) * limit;
-    return all(
-      `SELECT * FROM products WHERE active=1 AND (?='' OR category=?) AND (?='' OR instr(lower(name||' '||description||' '||seller||' '||barcode||' '||short_code),?)>0) ORDER BY ${order} LIMIT ? OFFSET ?`,
+    const grouped = query.grouped === true;
+    const ranked = grouped ? "row_number() OVER (PARTITION BY seller,variant_group,CASE WHEN variant_group IS NULL THEN id END ORDER BY stock=0,rowid) AS rank" : '1 AS rank';
+    const rows = all(
+      `SELECT * FROM (SELECT *,rowid AS position,${ranked} FROM products WHERE active=1 AND (?='' OR category=?) AND (?='' OR instr(lower(name||' '||category||' '||description||' '||seller||' '||barcode||' '||short_code||' '||attributes_json),?)>0)) WHERE rank=1 ORDER BY ${order==='rowid'?'position':order} LIMIT ? OFFSET ?`,
       category,
       category,
       q,
       q,
-      limit,
+      lookAhead ? limit + 1 : limit,
       offset,
     );
+    if(grouped && rows.length){
+      const variants=all(`SELECT seller,variant_group,id,name,image,stock,price,attributes_json,short_code,barcode FROM products
+        WHERE active=1 AND variant_group IS NOT NULL AND (seller,variant_group) IN
+        (${rows.map(()=>'(?,?)').join(',')}) ORDER BY rowid`,...rows.flatMap(p=>[p.seller,p.variant_group]));
+      const key = ({ seller, variant_group }) => JSON.stringify([seller, variant_group]);
+      const options = new Map();
+      for (const variant of variants) {
+        const group = key(variant);
+        if (!options.has(group)) options.set(group, []);
+        options.get(group).push(variant);
+      }
+      for (const row of rows) row.options = options.get(key(row)) ?? [];
+    }
+    return rows.map(({rank,position,...p})=>{
+      if(grouped && !q && !query.sort && p.options.length && /^studio-/.test(p.image)){
+        const palette=[1,4,2,5,3,6,7];
+        const color=palette[(Number(p.image.slice(7,9))*3)%palette.length];
+        const option=p.options.find(v=>v.image.endsWith('-'+color)&&v.stock>0);
+        if(option)return {...p,...option,short_code:option.short_code,barcode:option.barcode};
+      }
+      return p;
+    });
   }
   const product = (id) => get('SELECT * FROM products WHERE id=? AND active=1', id);
   function cart(owner, coupon = '') {
@@ -607,7 +644,7 @@ export function openStore(path) {
   function fulfillLine(s, id, productId, status) {
     const line = get('SELECT * FROM order_lines WHERE order_id=? AND product=?', id, productId);
     requireThat(
-      line && (s.role === 'admin' || line.seller === s.seller),
+      line && (s.role === 'admin' || line.seller === s.seller || get("SELECT 1 FROM grants WHERE user_id=? AND permission='fulfillment'",s.user_id)),
       404,
       'Order line not found.',
     );
@@ -679,6 +716,29 @@ export function openStore(path) {
       return result;
     });
   }
+  function submitReview(s, data, demo = false) {
+    const id = str(data.product, 'product ID', 100),
+      rating = integer(data.rating, 'rating', 1, 5),
+      review = str(data.body, 'review', 1000, 5);
+    requireThat(
+      get(
+        'SELECT 1 FROM order_lines l JOIN orders o ON o.id=l.order_id WHERE o.user_id=? AND l.product=? AND l.status=?',
+        s.user_id,
+        id,
+        'delivered',
+      ),
+      403,
+      'Only verified buyers can review delivered products.',
+    );
+    run(
+      'INSERT INTO reviews(product,user_id,rating,body,is_demo) VALUES(?,?,?,?,?) ON CONFLICT(product,user_id) DO UPDATE SET rating=excluded.rating,body=excluded.body,published=1,is_demo=excluded.is_demo',
+      id,
+      s.user_id,
+      rating,
+      review,
+      Number(demo),
+    );
+  }
   function stock(s, id, delta, version, location, reason = 'adjustment') {
     return tx(() => inventory.adjust(s, id, delta, version, location, reason));
   }
@@ -695,6 +755,7 @@ export function openStore(path) {
     product,
     cart,
     setCart,
+    submitReview,
     order,
     checkout,
     cancel,

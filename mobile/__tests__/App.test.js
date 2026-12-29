@@ -1,18 +1,25 @@
 ﻿import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { AppState, Linking } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   addNotificationResponseReceivedListener: () => ({ remove: jest.fn() }),
   getPermissionsAsync: async () => ({ granted: false }),
+  requestPermissionsAsync: async () => ({ granted: false }),
+  setNotificationChannelAsync: async () => {},
+  AndroidImportance: { DEFAULT: 3 },
   dismissAllNotificationsAsync: async () => {},
 }));
 jest.mock('expo-font', () => ({ useFonts: () => [true] }));
 jest.mock('expo-camera', () => ({
-  CameraView: () => null,
-  useCameraPermissions: () => [{ granted: false }, async () => ({ granted: false })],
+  CameraView: (props) =>
+    require('react').createElement(require('react-native').View, {
+      ...props,
+      testID: 'catalog-camera',
+    }),
+  useCameraPermissions: () => [{ granted: false }, mockRequestCamera],
 }));
 jest.mock('expo-image', () => ({ Image: require('react-native').View }));
 jest.mock('expo-secure-store', () => ({
@@ -30,6 +37,7 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: require('react-native').View,
 }));
 process.env.EXPO_PUBLIC_API_ORIGIN = 'https://localhost.test';
+const mockRequestCamera = jest.fn(async () => ({ granted: false }));
 const App = require('../App').default;
 const product = {
   id: 'studio-headphones',
@@ -55,9 +63,11 @@ const quote = {
   count: 0,
   revision: 'empty',
 };
+let history;
 let cart;
 let identity;
 beforeEach(() => {
+  history = [];
   cart = { ...quote };
   identity = {
     user: null,
@@ -134,7 +144,10 @@ beforeEach(() => {
     } else if (path === '/api/logout') {
       identity = { ...identity, user: null, token: 'guest-session' };
       result = identity;
-    } else if (path === '/api/orders') result = [];
+    } else if (path === '/api/orders') result = history;
+    else if (path.startsWith('/api/orders/'))
+      result = history.find((row) => row.id === path.split('/').pop());
+    else if (path === '/api/reviews') result = { published: true };
     else if (path === '/api/appeals') result = { id: 'appeal-1' };
     else if (path === '/api/operations')
       result = {
@@ -237,6 +250,43 @@ test('account view supports sign-in and registration presentation', async () => 
   await screen.findByText('Welcome back.');
 });
 
+test('catalog image failure keeps the product link usable and detail retries the image', async () => {
+  await render(<App />);
+  const card = await screen.findByLabelText('View Studio Wireless Headphones');
+  const image = screen.getByLabelText(product.name);
+  expect(image.props.cachePolicy).toBe('disk');
+  await fireEvent(image, 'error', { error: 'Invalid image' });
+  expect(screen.getByLabelText(product.name + ' · Image unavailable')).toBeTruthy();
+  await fireEvent.press(card);
+  await screen.findByText('Synthetic headphone description');
+  expect(screen.getByLabelText(product.name).props.source.uri).toContain('?rev=');
+});
+
+test('resuming refreshes the catalog and saved drafts require confirmation', async () => {
+  const listener = AppState.addEventListener;
+  const start = listener.mock.calls.length;
+  await render(<App />);
+  await fireEvent.press(await screen.findByLabelText('View Studio Wireless Headphones'));
+  await screen.findByText('Synthetic headphone description');
+  global.fetch.mockRejectedValueOnce(Error('offline'));
+  await fireEvent.press(screen.getByText('Save product'));
+  await screen.findByText('Saved as an offline interest draft.');
+  const change = listener.mock.calls.slice(start).find(([name]) => name === 'change')[1];
+  global.fetch.mockClear();
+  await act(async () => change('background'));
+  expect(global.fetch).not.toHaveBeenCalled();
+  await act(async () => change('active'));
+  await waitFor(() =>
+    expect(global.fetch.mock.calls.some(([url]) => url.endsWith('/catalog'))).toBe(true),
+  );
+  await waitFor(() => expect(screen.queryByText(/Offline ·/)).toBeNull());
+  expect(identity.wishlist).toEqual([]);
+  await fireEvent.press(screen.getByText('Saved'));
+  await fireEvent.press(await screen.findByText('Confirm offline saved finds'));
+  await screen.findByText('Saved finds synchronized.');
+  expect(identity.wishlist).toEqual([product.id]);
+});
+
 test('offline quantity draft is explicitly confirmed after reconnecting', async () => {
   await render(<App />);
   await screen.findByLabelText('View Studio Wireless Headphones');
@@ -300,4 +350,96 @@ test('seller operations allow barcode receiving through authenticated native API
     expect.stringContaining('/api/operations/scan'),
     expect.objectContaining({ method: 'POST' }),
   );
+});
+
+async function openShopperAccount() {
+  identity.user = {
+    id: 'buyer',
+    name: 'Test Shopper',
+    email: 'buyer@example.test',
+    role: 'shopper',
+  };
+  await render(<App />);
+  await screen.findByText('Find your kind of good.');
+  await fireEvent.press(screen.getByText('Account'));
+  await screen.findByText('Hello, Test Shopper.');
+}
+test('denying notifications keeps push disabled and explains that in-app updates still work', async () => {
+  await openShopperAccount();
+  await fireEvent.press(screen.getByText('Preferences'));
+  await screen.findByText('Device notifications');
+  await fireEvent(screen.getByLabelText('Device notifications'), 'valueChange', true);
+  await fireEvent.press(screen.getByText('Save preferences'));
+  await screen.findByText(/permission was denied/);
+  expect(identity.preferences.push).toBe(false);
+  expect(screen.getByLabelText('Device notifications').props.value).toBe(false);
+});
+
+test('order history shows both shipments and limits verified reviews to delivered items', async () => {
+  history = [
+    {
+      id: 'a1b2c3d4-1234-1234-1234-123456789abc',
+      status: 'shipped',
+      payment: 'sandbox-paid',
+      total: 12300,
+      returns: [],
+      disputes: [],
+      shipments: ['Studio', 'Workshop'].map((seller, i) => ({
+        id: 'shipment-' + i,
+        seller,
+        tracking: 'TRACK-' + i,
+        events: [{ status: i ? 'shipped' : 'delivered', created: 1750000000000 }],
+      })),
+      items: [
+        { product: product.id, name: product.name, price: 10000, qty: 1, status: 'delivered' },
+        { product: 'case', name: 'Case', price: 2300, qty: 1, status: 'shipped' },
+      ],
+    },
+  ];
+  await openShopperAccount();
+  await fireEvent.press(screen.getByText('Your orders'));
+  await fireEvent.press(await screen.findByText('Order A1B2C3D4'));
+  await screen.findByText('Studio · TRACK-0');
+  expect(screen.getByText('Workshop · TRACK-1')).toBeTruthy();
+  expect(screen.getAllByText('Publish verified review')).toHaveLength(1);
+  await fireEvent.changeText(screen.getByLabelText('Review'), 'Comfortable on long train rides.');
+  await fireEvent.press(screen.getByText('Publish verified review'));
+  await screen.findByText('Review published.');
+  expect(global.fetch).toHaveBeenCalledWith(
+    expect.stringContaining('/api/reviews'),
+    expect.objectContaining({
+      method: 'POST',
+      body: JSON.stringify({
+        product: product.id,
+        rating: 5,
+        body: 'Comfortable on long train rides.',
+      }),
+    }),
+  );
+});
+test('typed barcode narrows the native catalog after camera denial', async () => {
+  await render(<App />);
+  await screen.findByLabelText('View Studio Wireless Headphones');
+  await fireEvent.press(screen.getByText('Scan'));
+  await screen.findByText(/Camera access denied/);
+  const search = screen.getByPlaceholderText('Search products or barcode');
+  await fireEvent.changeText(search, '999999999999');
+  await screen.findByText('No products match your search.');
+  await fireEvent.changeText(search, product.barcode);
+  await screen.findByLabelText('View Studio Wireless Headphones');
+});
+
+test('a product QR scan resets category filters and searches by product ID', async () => {
+  mockRequestCamera.mockResolvedValueOnce({ granted: true });
+  await render(<App />);
+  await screen.findByLabelText('View Studio Wireless Headphones');
+  await fireEvent.press(screen.getByRole('button', { name: 'Living' }));
+  await screen.findByText('No products match your search.');
+  await fireEvent.press(screen.getByText('Scan'));
+  await fireEvent(await screen.findByTestId('catalog-camera'), 'barcodeScanned', {
+    data: 'cartfletch://product/' + product.id,
+  });
+  await screen.findByLabelText('View Studio Wireless Headphones');
+  expect(screen.getByPlaceholderText('Search products or barcode').props.value).toBe(product.id);
+  expect(screen.queryByTestId('catalog-camera')).toBeNull();
 });

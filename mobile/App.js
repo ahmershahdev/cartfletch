@@ -32,6 +32,30 @@ import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { parseLink, restoreDraft } from './session-data';
 import NativeInput from './components/NativeInput';
+import { requestJson } from './request';
+
+function CatalogImage({ source, accessibilityLabel, ...props }) {
+  const [failedUri, setFailedUri] = useState(null);
+  if (failedUri === source.uri) {
+    return (
+      <Image
+        {...props}
+        source={require('./assets/icon.png')}
+        contentFit="contain"
+        accessibilityLabel={accessibilityLabel + ' · Image unavailable'}
+      />
+    );
+  }
+  return (
+    <Image
+      {...props}
+      source={source}
+      cachePolicy="disk"
+      accessibilityLabel={accessibilityLabel}
+      onError={() => setFailedUri(source.uri)}
+    />
+  );
+}
 
 const API = (process.env.EXPO_PUBLIC_API_ORIGIN || '').replace(/\/$/, '');
 const categories = ['All', 'Technology', 'Living', 'Style', 'Everyday'];
@@ -134,24 +158,19 @@ function Marketplace() {
       headers['Content-Type'] = 'application/json';
       headers['X-CSRF-Token'] = session.current.csrf || '';
     }
-    let response;
+    let response, result;
     try {
-      response = await fetch(API + '/api' + path, {
+      ({ response, result } = await requestJson(API + '/api' + path, {
         method: data === undefined ? 'GET' : 'POST',
         headers,
         body: data === undefined ? undefined : JSON.stringify(data),
-      });
-    } catch {
+      }));
+    } catch (error) {
+      if (error instanceof SyntaxError) throw Error('Unable to read the server response.');
       setOffline(true);
       throw Error('Connection unavailable. Your confirmed bag is preserved.');
     }
     setOffline(false);
-    let result;
-    try {
-      result = await response.json();
-    } catch {
-      throw Error('Unable to read the server response.');
-    }
     if (!response.ok) {
       const error = Error(result.error || 'Request failed.');
       error.status = response.status;
@@ -233,6 +252,7 @@ function Marketplace() {
   async function savePreferences() {
     await run(async () => {
       const next = Object.fromEntries(Object.entries(preferences).map(([k, v]) => [k, Boolean(v)]));
+      let denied = false;
       if (next.push) {
         if (Platform.OS === 'android')
           await Notifications.setNotificationChannelAsync('default', {
@@ -242,19 +262,26 @@ function Marketplace() {
         const permission = await Notifications.requestPermissionsAsync();
         if (!permission.granted) {
           next.push = false;
-          setMessage('Notifications permission was denied. In-app updates remain available.');
+          denied = true;
         }
       }
       setPreferences(await call('/preferences', next));
       await connect();
       if (!next.push) await Notifications.dismissAllNotificationsAsync();
-      setMessage('Preferences saved.');
+      setMessage(denied
+        ? 'Device notifications are off because permission was denied. In-app updates remain available.'
+        : 'Preferences saved.');
     });
   }
   const loadCatalog = useCallback(async () => {
     const epoch = ++searchEpoch.current;
     try {
       const result = await call('/catalog');
+      for (let page = 2; result.length === (page - 1) * 200; page++) {
+        const more = await call('/catalog?limit=200&page=' + page);
+        if (!more.length || more[0].id === result[0].id) break;
+        result.push(...more);
+      }
       if (epoch !== searchEpoch.current) return;
       setCatalog(result);
       await AsyncStorage.setItem('cartfletch.public.catalog', JSON.stringify(result));
@@ -638,11 +665,10 @@ function Marketplace() {
             setScreen('Detail');
           }}
         >
-          <Image
+          <CatalogImage
             source={{ uri: API + '/images/' + p.image + '.jpg?rev=' + mediaRevision }}
             style={s.productImage}
             contentFit="cover"
-            cachePolicy="disk"
             accessibilityLabel={p.name}
           />
           <Text style={s.small}>{p.seller}</Text>
@@ -729,8 +755,9 @@ function Marketplace() {
             .filter((p) => compared.includes(p.id))
             .map((p) => (
               <View style={s.panel} key={p.id}>
-                <Image
-                  source={{ uri: API + '/images/' + p.image + '.jpg' }}
+                <CatalogImage
+                  source={{ uri: API + '/images/' + p.image + '.jpg?rev=' + mediaRevision }}
+                  accessibilityLabel={p.name}
                   style={s.productImage}
                   contentFit="cover"
                 />
@@ -874,11 +901,10 @@ function Marketplace() {
               {screen === 'Shop' && (
                 <>
                   <Text style={s.paragraph}>Thoughtful essentials for everyday life.</Text>
-                  <Image
+                  <CatalogImage
                     source={{ uri: API + '/images/hero.jpg?rev=' + mediaRevision }}
                     style={s.heroImage}
                     contentFit="cover"
-                    cachePolicy="disk"
                     accessibilityLabel="Glacier-blue studio product collection"
                   />
                   <View style={s.searchRow}>
@@ -940,11 +966,10 @@ function Marketplace() {
       return (
         <ScrollView contentContainerStyle={s.scroll}>
           <Back />
-          <Image
+          <CatalogImage
             source={{ uri: API + '/images/' + selected.image + '.jpg?rev=' + mediaRevision }}
             style={s.detailImage}
             contentFit="cover"
-            cachePolicy="disk"
             accessibilityLabel={selected.name}
           />
           <Text style={s.eyebrow}>
@@ -969,7 +994,7 @@ function Marketplace() {
           {selected.reviews?.map((r, i) => (
             <View style={s.panel} key={i}>
               <Text style={s.productName}>
-                {r.name} · {r.rating}/5
+                {r.name} · {r.rating}/5{r.is_demo ? ' · Sample review' : ''}
               </Text>
               <Text style={s.paragraph}>{r.body}</Text>
             </View>
@@ -1007,9 +1032,10 @@ function Marketplace() {
           {cart?.items?.length ? (
             cart.items.map((p) => (
               <View key={p.id} style={s.cartRow}>
-                <Image
+                <CatalogImage
                   source={{ uri: API + '/images/' + p.image + '.jpg?rev=' + mediaRevision }}
                   style={s.thumb}
+                  accessibilityLabel={p.name}
                   contentFit="cover"
                 />
                 <View style={s.grow}>

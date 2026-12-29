@@ -1,7 +1,9 @@
-﻿import { productPresence } from './presence.js';
+﻿import { accountService } from './accounts.js';
+import { staffService } from './staff.js';
+import { productPresence } from './presence.js';
 import { createServer } from 'node:http';
 import { randomBytes, randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from 'node:zlib';
 import {
@@ -40,6 +42,9 @@ const allowedOrigins = new Set([
 const store = openStore(process.env.DATABASE_PATH || 'runtime/cartfletch.sqlite');
 const challenges = emailChallenges(store);
 const media = mediaService(store);
+const accounts=accountService(store,challenges,limit,consumeMfa);
+const staff=staffService(store);
+const avatarScope=s=>({role:'shopper',user_id:s.user_id,seller:'@avatar/'+s.user_id});
 let jobBusy = false;
 const worker = setInterval(async () => {
   if (jobBusy) return;
@@ -56,6 +61,17 @@ const worker = setInterval(async () => {
 worker.unref();
 const captchaHosts = new Set([...allowedOrigins].map((value) => new URL(value).hostname));
 const root = resolve('public');
+const assetVersions = new Map();
+function assetVersion(name) {
+  const file = resolve(root, name);
+  const { size, mtimeMs, ctimeMs } = statSync(file);
+  const stamp = `${size}:${mtimeMs}:${ctimeMs}`;
+  const cached = assetVersions.get(name);
+  if (cached?.stamp === stamp) return cached.version;
+  const version = hash(readFileSync(file)).slice(0, 16);
+  assetVersions.set(name, { stamp, version });
+  return version;
+}
 const imageNames = new Set([
   'headphones',
   'bag',
@@ -99,6 +115,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.glb': 'model/gltf-binary',
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
@@ -116,8 +133,12 @@ function limit(key, max, windowMs) {
     entry = { count: 0, until: now + windowMs };
     rate.set(key, entry);
   }
-  if (++entry.count > max)
-    throw new Problem(429, 'Too many requests. Please try again in a minute.');
+  if (++entry.count > max) {
+    const wait = Math.max(1,Math.ceil((entry.until-now)/1000));
+    const error = new Problem(429, `Too many requests. Try again in ${wait} seconds.`);
+    error.retryAfter=wait;
+    throw error;
+  }
 }
 const viewers = productPresence();
 const GC = setInterval(() => {
@@ -149,7 +170,7 @@ function headers(res, nonce) {
       : 'frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/;';
   res.setHeader(
     'Content-Security-Policy',
-    `default-src 'none'; script-src 'nonce-${nonce}' 'strict-dynamic'${captchaOrigins}; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'${captchaOrigins}; ${frames} manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'`,
+    `default-src 'none'; script-src 'nonce-${nonce}' 'strict-dynamic'${captchaOrigins}; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self'${captchaOrigins}; ${frames} manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'`,
   );
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -196,7 +217,7 @@ function json(req, res, value, status = 200, cache = 'no-store') {
 function cookie(res, session) {
   res.setHeader(
     'Set-Cookie',
-    `${cookieName}=${session.raw}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${production ? '; Secure' : ''}`,
+    `${cookieName}=${session.raw}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.max(0, Math.ceil((session.expires - Date.now()) / 1000))}${production ? '; Secure' : ''}`,
   );
 }
 function getSession(req) {
@@ -220,6 +241,7 @@ function identity(s) {
           role: s.role,
           seller: s.seller,
           emailVerified: Boolean(s.email_verified),
+          sessionRemainingMs: Math.max(0, s.expires - Date.now()),
           restricted: Boolean(s.restricted),
           restrictionReason: s.restriction_reason ?? null,
           mfa: Boolean(
@@ -347,7 +369,7 @@ function operations(s) {
   const scope = sellerScope(s);
   const commerce = ['seller', 'staff', 'stock', 'fulfillment', 'admin'].includes(s.role);
   const items = commerce
-    ? store.all("SELECT * FROM products WHERE (?='' OR seller=?) ORDER BY name", scope, scope)
+    ? store.all("SELECT *,EXISTS (SELECT 1 FROM publication_queue WHERE product=products.id) AS queued FROM products WHERE (?='' OR seller=?) AND NOT EXISTS(SELECT 1 FROM listing_trash WHERE product=products.id) ORDER BY name", scope, scope)
     : [];
   const lines = commerce
     ? store.all(
@@ -376,6 +398,7 @@ function operations(s) {
       ? store.all('SELECT id,action,target,created FROM audit ORDER BY created DESC LIMIT 100')
       : [];
   return {
+    vendorStatus:s.seller?store.get('SELECT status FROM vendors WHERE seller=?',s.seller)?.status:null,
     items,
     lines,
     tickets,
@@ -389,17 +412,21 @@ function operations(s) {
     metrics: {
       products: items.length,
       units: items.reduce((a, p) => a + p.stock, 0),
-      orders: new Set(lines.map((x) => x.order_id)).size,
-      revenue: lines
-        .filter((l) => l.status !== 'canceled')
-        .reduce((a, l) => a + l.qty * l.price, 0),
+      ...(commerce ? store.get(`SELECT count(DISTINCT order_id) AS orders,
+        coalesce(sum(CASE WHEN status!='canceled' THEN qty*price ELSE 0 END),0) AS revenue
+        FROM order_lines WHERE (?='' OR seller=?)`,scope,scope) : { orders:0, revenue:0 }),
     },
   };
 }
 async function api(req, res, url) {
   const path = url.pathname,
-    method = req.method,
-    s = getSession(req);
+    method = req.method;
+  let s = getSession(req);
+  if (method === 'GET' && path === '/api/suggest') {
+    const q=(url.searchParams.get('q')||'').trim().slice(0,120);
+    const rows=q ? store.catalog({q,grouped:true,limit:6}).map(({id,name,price,image,seller,category})=>({id,name,price,image,seller,category})) : [];
+    return json(req,res,rows);
+  }
   if (method === 'GET' && path === '/api/catalog')
     return json(
       req,
@@ -434,7 +461,7 @@ async function api(req, res, url) {
             )
           : [],
         reviews: store.all(
-          'SELECT r.rating,r.body,r.created,u.name FROM reviews r JOIN users u ON u.id=r.user_id WHERE product=? AND published=1 ORDER BY r.created DESC',
+          'SELECT r.rating,r.body,r.created,r.is_demo,u.name FROM reviews r JOIN users u ON u.id=r.user_id WHERE product=? AND published=1 ORDER BY r.created DESC',
           item.id,
         ),
       },
@@ -519,10 +546,27 @@ async function api(req, res, url) {
           .map((row) => ({ ...row, current: row.id === s.id })),
       );
     }
+    if (path === '/api/team/access' || path === '/api/team') {
+      requireThat(s.user_id, 401, 'Sign in first.');
+      const section = url.searchParams.get('section');
+      const result = path === '/api/team/access'
+        ? staff.scope(s, section)
+        : staff.dashboard(s, section, url.searchParams.get('days') ?? '30');
+      return json(req, res, result);
+    }
+    if(path==='/api/account/profile'||path==='/api/account/avatar'){
+      requireThat(s.user_id,401,'Sign in first.');
+      if(path==='/api/account/avatar'){
+        const id=store.get('SELECT avatar FROM profiles WHERE user_id=?',s.user_id)?.avatar;
+        requireThat(id,404,'No avatar.');
+        return send(req,res,200,media.readPrivate(avatarScope(s),id),'image/jpeg');
+      }
+      return json(req, res, accounts.profile(s));
+    }
     if (path === '/api/account/export') {
       requireThat(s.user_id, 401, 'Sign in to continue.');
       return json(req, res, {
-        profile: { name: s.name, email: s.email, role: s.role },
+        profile: { name: s.name, email: s.email, role: s.role, ...accounts.profile(s) },
         orders: store
           .all('SELECT id FROM orders WHERE owner=? ORDER BY created', s.owner)
           .map((row) => store.order(row.id, s.owner)),
@@ -585,8 +629,10 @@ async function api(req, res, url) {
   }
   csrf(req, s);
   limit(`mutation:${s.owner}`, 80, 60000);
-  if (path === '/api/operations/media') {
-    role(s, 'seller', 'admin');
+  if (path === '/api/operations/media'||path==='/api/account/avatar') {
+    const avatar=path==='/api/account/avatar';
+    if(avatar)requireThat(s.user_id,401,'Sign in first.');
+    else role(s, 'seller', 'admin');
     limit('media:' + s.owner, 20, 3600000);
     requireThat(activeUploads < 6, 503, 'Upload capacity is busy. Please retry shortly.');
     activeUploads++;
@@ -605,6 +651,11 @@ async function api(req, res, url) {
         requireThat(total <= MAX_MEDIA_BYTES, 413, 'Image exceeds the 3 MB limit.');
         chunks.push(chunk);
       }
+      if(avatar){
+        const result=media.receive(avatarScope(s),Buffer.concat(chunks),mime,'avatar');
+        store.run('INSERT INTO profiles(user_id,avatar) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET avatar=excluded.avatar',s.user_id,result.id);
+        return json(req,res,result,202);
+      }
       return json(
         req,
         res,
@@ -622,6 +673,31 @@ async function api(req, res, url) {
     }
   }
   const data = await body(req);
+  if (path === '/api/team' || path.startsWith('/api/operations/')) {
+    const current = getSession(req);
+    requireThat(current?.user_id && current.id === s.id, 401, 'Sign in again to continue.');
+    requireThat(!current.restricted && current.email_verified, 403, 'Verified access required.');
+    s = current;
+  }
+  if (path === '/api/team' && data.action === 'grant') {
+    role(s, 'admin');
+    limit('team-permissions:' + s.user_id, 8, 60000);
+    const { password } = store.get('SELECT password FROM users WHERE id=?', s.user_id);
+    const valid = typeof data.password === 'string' && data.password.length <= 128 &&
+      await verifyPassword(data.password, password);
+    const current = getSession(req);
+    role(current, 'admin');
+    requireThat(current.id === s.id && current.email_verified &&
+      store.get('SELECT 1 FROM users WHERE id=? AND password=?', s.user_id, password),
+      403, 'Your account changed. Sign in again.');
+    if (!valid) store.audit(s.user_id, 'team-verification-failed', 'permissions');
+    requireThat(valid, 403, 'Confirm your current password to change access.');
+    s = current;
+  }
+  if(path.startsWith('/api/account/manage/')||path==='/api/team'){
+    requireThat(s.user_id,401,'Sign in first.');
+    return json(req,res,path==='/api/team'?staff.update(s,data):await accounts.change(s,path.split('/').pop(),data));
+  }
   if (path === '/api/presence') {
     requireThat(typeof data.product === 'string' && store.product(data.product), 404, 'Product not found.');
     return json(req, res, { count: viewers.visit(data.product, s.owner) });
@@ -708,7 +784,7 @@ async function api(req, res, url) {
     return json(req, res, store.market.processPayout(s, data));
   }
   if (path === '/api/operations/dispute') {
-    role(s, 'admin', 'support');
+    if(!staff.can(s,'support'))role(s, 'admin', 'support');
     return json(req, res, store.market.resolveDispute(s, data));
   }
   if (['/api/register', '/api/login', '/api/password/reset'].includes(path)) {
@@ -767,75 +843,29 @@ async function api(req, res, url) {
         error.code = 'MFA_REQUIRED';
         throw error;
       }
-      if (!user.email_verified) {
-        limit(`email-send:${hash(mail)}`, 5, 600000);
-        return json(
-          req,
-          res,
-          await challenges.create(s, {
-            email: mail,
-            purpose: 'login',
-            user_id: user.id,
-            password: user.password,
-          }),
-          202,
-        );
-      }
-      return json(
-        req,
-        res,
-        issue(req, res, store.newSession(s, user.id, isNative(req) ? 'Mobile' : 'Browser')),
-      );
+      // An unauthenticated reset request must not exhaust the sign-in mail budget.
+      limit(`login-send:${hash(mail)}`, 5, 600000);
+      return json(req,res,await challenges.create(s,{
+        email:mail,purpose:'login',user_id:user.id,password:user.password,
+      }),202);
     } finally {
       activeAuth--;
     }
   }
   if (path === '/api/email/resend') {
     requireThat(!s.user_id, 409, 'This account is already signed in.');
+    limit(`resend-ip:${req.socket.remoteAddress}`,12,600000);
     const challenge = challenges.get(s, data.challengeId);
-    limit(`email-send:${hash(challenge.email)}`, 5, 600000);
+    const budget = challenge.purpose==='login' ? 'login-send:' : 'email-send:';
+    limit(budget+hash(challenge.email),5,600000);
     await protectForm(data, 'email_resend', captchaHosts);
     return json(req, res, await challenges.resend(s, data.challengeId), 202);
   }
   if (path === '/api/email/verify') {
     requireThat(!s.user_id, 409, 'This account is already signed in.');
     limit(`email-verify:${s.id}`, 12, 60000);
-    const userId = challenges.consume(s, data.challengeId, data.code, (challenge) => {
-      if (challenge.purpose === 'register') {
-        const id = randomUUID();
-        const inserted = store.run(
-          'INSERT OR IGNORE INTO users(id,email,name,password,role,email_verified) VALUES(?,?,?,?,?,?)',
-          id,
-          challenge.email,
-          challenge.name,
-          challenge.password,
-          'shopper',
-          Date.now(),
-        );
-        if (inserted.changes !== 1) return null;
-        store.audit(id, 'register-verified', id);
-        return id;
-      }
-      requireThat(
-        challenge.purpose === 'login',
-        400,
-        'Verification request does not match this action.',
-      );
-      requireThat(
-        store.run(
-          'UPDATE users SET email_verified=? WHERE id=? AND email=? AND password=?',
-          Date.now(),
-          challenge.user_id,
-          challenge.email,
-          challenge.password,
-        ).changes === 1,
-        409,
-        'Account credentials changed. Sign in again.',
-      );
-      store.audit(challenge.user_id, 'email-verified', challenge.user_id);
-      return challenge.user_id;
-    });
-    requireThat(userId, 409, 'An account already exists. Please sign in or reset your password.');
+    limit(`confirm-ip:${req.socket.remoteAddress}`,40,60000);
+    const userId = challenges.verifyAccount(s, data.challengeId, data.code);
     return json(
       req,
       res,
@@ -845,6 +875,7 @@ async function api(req, res, url) {
   if (path === '/api/password/confirm') {
     requireThat(!s.user_id, 409, 'Sign out before resetting a password.');
     limit(`email-verify:${s.id}`, 12, 60000);
+    limit(`confirm-ip:${req.socket.remoteAddress}`,40,60000);
     const pending = challenges.get(s, data.challengeId);
     requireThat(
       pending.purpose === 'reset',
@@ -1031,26 +1062,7 @@ async function api(req, res, url) {
   }
   if (path === '/api/reviews') {
     role(s, 'shopper', 'seller', 'staff', 'stock', 'fulfillment', 'support', 'moderator', 'admin');
-    const id = productId(data),
-      rating = integer(data.rating, 'rating', 1, 5),
-      review = str(data.body, 'review', 1000, 5);
-    requireThat(
-      store.get(
-        'SELECT 1 FROM order_lines l JOIN orders o ON o.id=l.order_id WHERE o.user_id=? AND l.product=? AND l.status=?',
-        s.user_id,
-        id,
-        'delivered',
-      ),
-      403,
-      'Only verified buyers can review delivered products.',
-    );
-    store.run(
-      'INSERT INTO reviews(product,user_id,rating,body) VALUES(?,?,?,?) ON CONFLICT(product,user_id) DO UPDATE SET rating=excluded.rating,body=excluded.body,published=1',
-      id,
-      s.user_id,
-      rating,
-      review,
-    );
+    store.submitReview(s, data);
     return json(req, res, { saved: true });
   }
   if (path === '/api/tickets') {
@@ -1067,6 +1079,7 @@ async function api(req, res, url) {
   if (path === '/api/seller/apply') {
     role(s, 'shopper');
     const name = str(data.name, 'shop name', 60, 3);
+    requireThat(!name.toLowerCase().startsWith('@avatar/'),400,'Reserved shop name.');
     return json(
       req,
       res,
@@ -1084,6 +1097,7 @@ async function api(req, res, url) {
           s.user_id,
           'shopper',
         );
+        store.run("INSERT INTO vendors VALUES(?,'pending')",name);
         store.audit(s.user_id, 'seller-onboarding', name);
         return { seller: name };
       }),
@@ -1104,7 +1118,8 @@ async function api(req, res, url) {
     );
   }
   if (path === '/api/operations/fulfillment') {
-    role(s, 'seller', 'staff', 'fulfillment', 'admin');
+    const delegate=staff.can(s,'fulfillment');
+    if(!delegate)role(s, 'seller', 'staff', 'fulfillment', 'admin');
     return json(
       req,
       res,
@@ -1139,27 +1154,37 @@ async function api(req, res, url) {
     for (const key of ['color', 'size', 'material'])
       if (data[key]) attributes[key] = str(data[key], key, 60);
     const attributeJson = JSON.stringify(attributes);
+    requireThat(!seller.toLowerCase().startsWith('@avatar/'),400,'Reserved shop name.');
+    const approved = store.get('SELECT status FROM vendors WHERE seller=?',seller)?.status==='approved';
+    const visible = data.active !== false && approved ? 1 : 0;
+    function queue(id) {
+      if(!approved && data.active!==false)store.run('INSERT OR IGNORE INTO publication_queue VALUES(?)',id);
+      else store.run('DELETE FROM publication_queue WHERE product=?',id);
+    }
     return json(
       req,
       res,
       store.tx(() => {
+        if(s.role==='admin') store.run("INSERT OR IGNORE INTO vendors VALUES(?,'pending')",seller);
         if (data.id) {
           const id = str(data.id, 'product ID');
           const result = store.run(
-            'UPDATE products SET name=?,category=?,price=?,description=?,image=?,active=?,variant_group=?,attributes_json=?,version=version+1 WHERE id=? AND seller=? AND version=?',
+            'UPDATE products SET name=?,category=?,price=?,description=?,image=?,active=?,variant_group=?,attributes_json=?,version=version+1 WHERE id=? AND seller=? AND version=? AND NOT EXISTS(SELECT 1 FROM listing_trash WHERE product=products.id) AND NOT EXISTS(SELECT 1 FROM listing_locks WHERE product=products.id AND expires>?)',
             name,
             cat,
             price,
             description,
             image,
-            data.active === false ? 0 : 1,
+            visible,
             group,
             attributeJson,
             id,
             seller,
             integer(data.version, 'version', 0, Number.MAX_SAFE_INTEGER),
+            Date.now(),
           );
-          requireThat(result.changes === 1, 409, 'Product is unavailable or has changed.');
+          requireThat(result.changes === 1, 409, 'Product is unavailable, locked or has changed.');
+          queue(id);
           store.audit(s.user_id, 'product-update', id);
           return { id };
         }
@@ -1182,7 +1207,7 @@ async function api(req, res, url) {
             image,
             description,
             barcode,
-            data.active === false ? 0 : 1,
+            visible,
             group,
             attributeJson,
           ).changes === 1,
@@ -1190,6 +1215,7 @@ async function api(req, res, url) {
           'Barcode is already used.',
         );
         store.inventory.initialize(store.get('SELECT * FROM products WHERE id=?', id));
+        queue(id);
         store.audit(s.user_id, 'product-create', id);
         return { id };
       }),
@@ -1210,6 +1236,7 @@ async function api(req, res, url) {
           Date.now(),
         );
         requireThat(invite, 404, 'Invitation not found or expired.');
+        if(invite.role==='seller')store.run("INSERT OR IGNORE INTO vendors(seller,status) VALUES(?,'pending')",invite.seller);
         requireThat(
           store.run(
             'UPDATE users SET role=?,seller=? WHERE id=? AND role=?',
@@ -1237,6 +1264,7 @@ async function api(req, res, url) {
         : ['staff', 'stock', 'fulfillment'];
     requireThat(roles.includes(assigned), 400, 'Invalid role.');
     const seller = s.role === 'admin' ? str(data.seller || 'Platform', 'seller', 60) : s.seller;
+    requireThat(!seller.toLowerCase().startsWith('@avatar/'),400,'Reserved shop name.');
     const target = store.get(
       'SELECT id FROM users WHERE email=? AND role=? AND seller IS NULL',
       mail,
@@ -1278,7 +1306,7 @@ async function api(req, res, url) {
     );
   }
   if (path === '/api/operations/ticket') {
-    role(s, 'support', 'admin');
+    if(!staff.can(s,'support'))role(s,'support','admin');
     const id = str(data.id, 'ticket ID');
     requireThat(
       store.run(
@@ -1307,7 +1335,7 @@ async function api(req, res, url) {
     return json(req, res, { updated: true });
   }
   if (path === '/api/operations/return') {
-    role(s, 'support', 'admin');
+    if(!staff.can(s,'support'))role(s,'support','admin');
     const id = str(data.id, 'return ID');
     return json(
       req,
@@ -1383,8 +1411,9 @@ const server = createServer(
       requireThat(req.url.length <= 2048, 414, 'Request URL is too long.');
       const url = new URL(req.url, origin);
       requireThat(url.origin === origin, 400, 'Invalid request URL.');
-      limit(`ip:${req.socket.remoteAddress}`, 360, 60000);
       const path = url.pathname;
+      const asset = /^\/(?:images\/[a-z0-9-]+\.(?:jpg|png|webp)|models\/studio-\d\d\.glb|fonts\/[a-z0-9-]+\.woff2)$/.test(path);
+      limit((asset?'asset:':'ip:')+req.socket.remoteAddress,asset?900:360,60000);
       if (path.startsWith('/api/')) return await api(req, res, url);
       requireThat(['GET', 'HEAD'].includes(req.method), 405, 'Method not allowed.');
       if (path === '/robots.txt')
@@ -1392,7 +1421,7 @@ const server = createServer(
           req,
           res,
           200,
-          `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /account\nDisallow: /orders\nDisallow: /saved\nDisallow: /operations\nDisallow: /support\nDisallow: /notifications\nDisallow: /compare\nSitemap: ${canonical}/sitemap.xml\n`,
+          `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /account\nDisallow: /orders\nDisallow: /saved\nDisallow: /operations\nDisallow: /admin\nDisallow: /vendor\nDisallow: /returns\nDisallow: /tracking\nDisallow: /support\nDisallow: /notifications\nDisallow: /compare\nSitemap: ${canonical}/sitemap.xml\n`,
           'text/plain; charset=utf-8',
           'public, max-age=3600',
         );
@@ -1401,7 +1430,7 @@ const server = createServer(
           req,
           res,
           200,
-          `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/shop', '/offers', ...categories.map((c) => '/shop?category=' + encodeURIComponent(c)), ...store.all('SELECT id FROM products WHERE active=1 ORDER BY id LIMIT 49994').map((p) => '/product/' + p.id)].map((p) => `<url><loc>${xml(canonical + p)}</loc></url>`).join('')}</urlset>`,
+          `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/shop', '/offers', '/collections','/faq','/terms','/privacy','/warranty', ...categories.map((c) => '/shop?category=' + encodeURIComponent(c)), ...store.all('SELECT id FROM products WHERE active=1 ORDER BY id LIMIT 49988').map((p) => '/product/' + p.id)].map((p) => `<url><loc>${xml(canonical + p)}</loc></url>`).join('')}</urlset>`,
           'application/xml; charset=utf-8',
           'public, max-age=0, must-revalidate',
         );
@@ -1430,6 +1459,13 @@ const server = createServer(
           'public, max-age=0, must-revalidate',
         );
       }
+      if (path==='/vendor/leaflet.js'||path==='/vendor/leaflet.css') {
+        return send(req,res,200,readFileSync(resolve('node_modules/leaflet/dist',path.slice(8))),MIME[extname(path)],'public, max-age=0, must-revalidate');
+      }
+      const addon = path.slice('/vendor/addons/'.length);
+      if(path.startsWith('/vendor/addons/') && ['environments/RoomEnvironment.js','loaders/GLTFLoader.js','utils/BufferGeometryUtils.js','utils/SkeletonUtils.js'].includes(addon)) {
+        return send(req,res,200,readFileSync(resolve('node_modules/three/examples/jsm',addon)),MIME['.js'],'public, max-age=0, must-revalidate');
+      }
       if (path === '/vendor/three.module.js' || path === '/vendor/three.core.js') {
         const moduleName = path.slice('/vendor/'.length);
         return send(
@@ -1442,7 +1478,7 @@ const server = createServer(
         );
       }
       if (
-        /^\/(?:images\/[a-z0-9-]+\.(?:jpg|png|webp)|fonts\/[a-z0-9-]+\.woff2|(?:style\.css|app\.js|glacier\.js|logo\.svg|favicon\.svg|favicon\.ico|manifest\.json))$/.test(
+        /^\/(?:models\/studio-[0-9]{2}\.glb|images\/[a-z0-9-]+\.(?:jpg|png|webp)|fonts\/[a-z0-9-]+\.woff2|(?:style\.css|admin\.css|admin\.js|app\.js|glacier\.js|viewer\.js|workspace\.js|gallery\.css|atelier\.css|logo\.svg|favicon\.svg|favicon\.ico|manifest\.json))$/.test(
           path,
         )
       ) {
@@ -1451,14 +1487,18 @@ const server = createServer(
           const contents = readFileSync(file);
           const fingerprint = url.searchParams.get('v');
           const cache =
-            fingerprint === hash(contents).slice(0, 16)
+            fingerprint && fingerprint === hash(contents).slice(0, 16)
               ? 'public, max-age=31536000, immutable'
-              : 'public, max-age=0, must-revalidate';
+              : asset ? 'public, max-age=300' : 'public, max-age=0, must-revalidate';
           return send(req, res, 200, contents, MIME[extname(file)] || 'application/json', cache);
         }
       }
-      const assetVersion = (name) => hash(readFileSync(resolve(root, name))).slice(0, 16);
-      const page = renderPage({ store, url, nonce, canonical, assetVersion });
+      const page = renderPage({
+        store, url, nonce, canonical, assetVersion,
+        adminAccess: (section) => staff.access(getSession(req), section),
+      });
+      if (page.productView && req.headers.accept === 'application/vnd.cartfletch.variant+json')
+        return json(req,res,page.productView);
       return send(req, res, page.status, page.html);
     } catch (error) {
       if (res.headersSent) {
@@ -1467,7 +1507,7 @@ const server = createServer(
       }
       const status = error instanceof Problem ? error.status : 500;
       if (status === 500) console.error('Request failed', error.message);
-      if (status === 429) res.setHeader('Retry-After', '60');
+      if (status === 429) res.setHeader('Retry-After',String(error.retryAfter||60));
       const message = status === 500 ? 'Something went wrong. Try again shortly.' : error.message;
       if (req.url.startsWith('/api/'))
         return json(

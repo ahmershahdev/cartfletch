@@ -17,8 +17,9 @@ test('shop, save, add, checkout and order details', async ({ page }, testInfo) =
     });
   await page.getByRole('link', { name: 'Explore the collection' }).click();
   await expect(page.getByRole('heading', { name: 'Shop the collection.' })).toBeVisible();
-  await page.getByRole('searchbox', { name: 'Search products' }).last().fill('headphones');
-  await page.getByRole('button', { name: 'Apply' }).click();
+  const search = page.getByRole('combobox', { name: 'Search catalog' });
+  await search.fill('headphones');
+  await search.press('Enter');
   await page.waitForURL((url) => url.pathname === '/shop' && url.searchParams.get('q') === 'headphones');
   await expect(page.getByRole('heading', { name: 'Studio Wireless Headphones' })).toBeVisible();
   await page.getByRole('button', { name: 'Save Studio Wireless Headphones' }).click();
@@ -178,7 +179,7 @@ test('account, seller operations, product publishing and stock adjustment', asyn
   const edit = page.locator('#edit-product form');
   await edit.getByLabel('Visibility').selectOption('false');
   await edit.getByRole('button', { name: 'Save product' }).click();
-  await expect(page.getByText('Hidden', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-section=inventory] td').getByText('Hidden', {exact:true})).toBeVisible();
   await page.goto('/shop?q=' + encodeURIComponent('SKU-' + suffix));
   await expect(page.getByText('No matches yet.')).toBeVisible();
 });

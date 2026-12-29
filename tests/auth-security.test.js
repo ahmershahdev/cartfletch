@@ -170,8 +170,14 @@ test('registration code is session-bound, random, ten-minute, single-use, and ra
 });
 test('password reset revokes existing sessions, cannot be replayed, and preserves login requirements', async () => {
   const signedIn = await new Guest().init();
-  assert.equal((await signedIn.request('/api/login', account)).status, 200);
+  const login=await signedIn.request('/api/login',account);
+  assert.equal(login.status,202);
+  assert.equal(login.value.purpose,'login');
+  assert.equal((await signedIn.request('/api/session')).value.user,null);
+  const proof={challengeId:login.value.challengeId,code:login.value.testCode};
+  assert.equal((await signedIn.request('/api/email/verify',proof)).status,200);
   const guest = await new Guest().init();
+  assert.notEqual((await guest.request('/api/email/verify',proof)).status,200);
   const issued = await guest.request('/api/password/reset', { email: account.email });
   assert.equal(issued.status, 202);
   const newPassword = 'Changed-password-2026!';
@@ -209,7 +215,7 @@ test('password reset revokes existing sessions, cannot be replayed, and preserve
   assert.equal((await guest.request('/api/login', account)).status, 401);
   assert.equal(
     (await guest.request('/api/login', { ...account, password: newPassword })).status,
-    200,
+    202,
   );
 });
 test('Google v2/v3 validation checks score, action, hostname and honeypot', async () => {
