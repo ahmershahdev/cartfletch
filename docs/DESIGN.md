@@ -12,6 +12,9 @@ The glacier hero and all 12 matching cool-toned catalog images were generated fo
 
 ## Visual references and decisions
 
+- The [Awwwards commerce gallery](https://www.awwwards.com/websites/e-commerce/) informed the use of one focal object with room around its silhouette. [Muuto](https://www.muuto.com/) informed the emphasis on material, finish and clear product information. Cartfletch pairs a lit plinth with a finish selector and a single link showing the selected finish and price. On small screens the title moves above the lamp and the controls sit within thumb reach below it.
+- The catalog keeps product names and buying controls aligned. Empty bags and lists pair a product image with a way back to shopping. Customer care pages share a section index, numbered questions and a visible current location. Account forms and staff tables retain denser layouts so people can compare values without scrolling past promotional artwork.
+
 - [Awwwards e-commerce gallery](https://www.awwwards.com/websites/e-commerce/) informed the grouped discovery menu. The opening composition takes cues from [VONDER](https://www.awwwards.com/sites/vonder) for the scale of the lettering, [MODE.](https://www.awwwards.com/sites/mode-2) for the connection between variant and background, and [drape tokyo](https://www.awwwards.com/sites/drape-tokyo) for motion tied to the identity. The parametric Three.js models in `scripts/designs.js` use distinct profiles, details and materials. Run `node scripts/render-gallery.mjs --proof` to inspect the silhouettes with Playwright Chromium, then omit `--proof` to rebuild the GLBs, product images and hero posters.
 
 - [The Ecom Awards furniture and home design examples](https://www.theecomawards.com/journal/furniture-website-design-examples) informed the editorial typography, whitespace, and product imagery.

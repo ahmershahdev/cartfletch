@@ -1,18 +1,94 @@
 {
-  "createdAt": "2026-12-22T21:56:41.171Z",
-  "scope": "Local synthetic sandbox",
+  "createdAt": "2026-12-28T22:46:01.350Z",
+  "scope": "Local synthetic sandbox · gallery and mobile reliability review",
+  "sandboxReview": {
+    "date": "2026-12-29",
+    "source": "Local working tree based on ddf67a7",
+    "cleanInstall": {
+      "profilesVerified": 48,
+      "deliveredOrders": 506,
+      "sampleReviews": 1226,
+      "reviewedProducts": 407
+    },
+    "tests": {
+      "backendPassed": 31,
+      "browserPassed": 36,
+      "browserProjects": [
+        "Chromium desktop",
+        "Chromium Pixel 7 emulation"
+      ],
+      "nativeComponentsPassed": 26
+    },
+    "coverage": {
+      "backend": {
+        "total": 1485,
+        "covered": 1298,
+        "skipped": 0,
+        "pct": 87.4
+      },
+      "browser": {
+        "total": 1680,
+        "covered": 876,
+        "skipped": 0,
+        "pct": 52.14
+      },
+      "native": {
+        "total": 531,
+        "covered": 405,
+        "skipped": 0,
+        "pct": 76.27
+      }
+    },
+    "checkout": {
+      "environment": "Loopback Node and SQLite",
+      "races": [
+        {
+          "clients": 5,
+          "sales": 1,
+          "conflicts": 4
+        },
+        {
+          "clients": 10,
+          "sales": 1,
+          "conflicts": 9
+        }
+      ],
+      "replayPreservedOrder": true,
+      "cancellationRestoredStock": true,
+      "splitShipmentPassed": true
+    },
+    "npmAuditFindings": {
+      "server": 0,
+      "mobile": 0
+    },
+    "dockerRerun": "Unavailable",
+    "deviceTests": "Not run",
+    "releaseGatePassed": false
+  },
   "tests": {
+    "cleanClone": {
+      "revision": "a49fa07",
+      "install": "passed",
+      "syntheticProfilesVerified": 48,
+      "serverTestsPassed": 30
+    },
+    "concurrentRefundRegression": {
+      "revision": "25806fb",
+      "approvals": 1,
+      "conflicts": 2,
+      "unitsRestored": 1
+    },
     "backend": {
-      "passed": 21,
+      "passed": 30,
       "failed": 0
     },
     "browser": {
-      "passed": 24,
+      "passed": 8,
       "failed": 0,
-      "execution": "Split final runs across Chromium desktop, Pixel 7, Firefox and WebKit; Chromium runs instrumented for coverage"
+      "execution": "Focused Chromium desktop and Pixel 7 scenarios without tracing. Instrumented suite stopped after an admin timeout."
     },
     "nativeComponents": {
-      "passed": 12,
+      "passed": 25,
       "failed": 0
     },
     "androidBundle": "passed",
@@ -23,27 +99,35 @@
       5,
       10
     ],
-    "persistentVolumeRecovery": "passed",
-    "mermaidChartsRendered": 3
+    "persistentVolumeRecovery": "Order and session checked across container restart. Volume replacement not tested.",
+    "accessibility": {
+      "rules": [
+        "wcag2a",
+        "wcag2aa",
+        "wcag21aa"
+      ],
+      "routes": 22,
+      "authenticatedAdminStates": 8,
+      "violations": 0,
+      "screenReader": "not executed"
+    }
   },
   "coverage": {
     "backend": {
-      "total": 1041,
-      "covered": 906,
+      "total": 1482,
+      "covered": 1295,
       "skipped": 0,
-      "pct": 87.03
+      "pct": 87.38
     },
     "browser": {
-      "total": 796,
-      "covered": 535,
-      "skipped": 0,
-      "pct": 67.21
+      "status": "incomplete",
+      "reason": "Administrator workflow timed out during instrumentation"
     },
     "native": {
-      "total": 490,
-      "covered": 320,
+      "total": 530,
+      "covered": 404,
       "skipped": 0,
-      "pct": 65.3
+      "pct": 76.22
     }
   },
   "releaseGatePassed": false,
@@ -53,23 +137,23 @@
       "unexpectedResponseRate": 0,
       "rateLimited": 0,
       "rateLimitedFraction": 0,
-      "p95Milliseconds": 4.735739099999999,
+      "p95Milliseconds": 68,
       "thresholdsPassed": true
     },
     "stress": {
-      "requests": 5106,
+      "requests": 4992,
       "unexpectedResponseRate": 0,
-      "rateLimited": 4747,
-      "rateLimitedFraction": 0.9296905601253427,
-      "p95Milliseconds": 3.29390975,
+      "rateLimited": 4632,
+      "rateLimitedFraction": 0.9278846153846154,
+      "p95Milliseconds": 38.93,
       "thresholdsPassed": true
     },
     "spike": {
-      "requests": 3386,
+      "requests": 2968,
       "unexpectedResponseRate": 0,
-      "rateLimited": 3027,
-      "rateLimitedFraction": 0.8939751919669227,
-      "p95Milliseconds": 12.491661500000001,
+      "rateLimited": 2599,
+      "rateLimitedFraction": 0.8756738544474394,
+      "p95Milliseconds": 281.47,
       "thresholdsPassed": true
     },
     "soak": {
@@ -77,16 +161,21 @@
       "unexpectedResponseRate": 0,
       "rateLimited": 0,
       "rateLimitedFraction": 0,
-      "p95Milliseconds": 7.44412205,
+      "p95Milliseconds": 50.37,
       "thresholdsPassed": true
     }
   },
   "dependencies": {
-    "serverNpmAuditKnownVulnerabilities": 0,
-    "mobileNpmAuditKnownVulnerabilities": 0,
     "runtimeScanner": "Docker Scout",
-    "runtimePackagesIndexed": 34,
-    "runtimeScannerFindings": 0
+    "runtimePackagesIndexed": 37,
+    "runtimeScannerFindings": 0,
+    "secretScan": {
+      "revision": "4eeaace",
+      "sourceArchiveFindings": 0,
+      "historyPatchFindings": 0
+    },
+    "serverNpmAuditKnownVulnerabilities": 0,
+    "mobileNpmAuditKnownVulnerabilities": 0
   },
   "containerRuntime": "Node.js 22.24.0, pinned distroless Debian 13",
   "release": {
@@ -94,5 +183,14 @@
     "gitRelease": "withheld",
     "distributedStack": "open",
     "deviceVerification": "open"
+  },
+  "k6Network": "Application container network namespace, restart between profiles",
+  "hostNetwork": {
+    "load": "p95 2.29 s exceeded threshold",
+    "spike": "162 unexpected responses out of 188 requests",
+    "status": "latest load and spike profiles passed, earlier timeouts retained",
+    "firstLoadRetry": { "requests": 195, "unexpected": 1, "p95Milliseconds": 1260 },
+    "isolatedLoad": { "requests": 211, "unexpected": 0, "rateLimited": 0, "p95Milliseconds": 415.01 },
+    "spikeRetry": { "requests": 2179, "unexpected": 0, "rateLimited": 1819, "p95Milliseconds": 582.33 }
   }
 }

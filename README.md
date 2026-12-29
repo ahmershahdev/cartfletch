@@ -2,17 +2,91 @@
 <h1 align="center">Cartfletch</h1>
 <p align="center">A marketplace sandbox for shoppers, independent sellers and fulfillment teams</p>
 
-**Preview status** · Checkout, payments and refunds are simulated. The coverage gate and native device validation remain open. See [release validation](docs/RELEASE-VALIDATION.md) for the remaining work.
+[Run locally](#run-locally) · [Tech stack](#tech-stack) · [Architecture](#architecture) · [Commerce ERD](#commerce-erd) · [Wiki](https://github.com/ahmershahdev/cartfletch/wiki)
 
-![Halo Dome lamp with seven interactive finishes](docs/screenshots/preview.jpg)
+**Local preview** · Checkout, payments, shipping and refunds are simulated. You can explore the seeded marketplace without external services. [Release requirements](#sandbox-scope-and-release-requirements) remain open.
 
-| Mobile collection | Missing page | Shopping tools | Footer |
-| --- | --- | --- | --- |
-| ![Mobile lamp finish selector](docs/screenshots/home390.jpg) | ![3D parcel and search](docs/screenshots/lost390.jpg) | ![Catalog search and sorting](docs/screenshots/shop390.jpg) | ![Mobile footer and floating scroll control](docs/screenshots/footer390.jpg) |
+## Storefront tour
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/gallery.jpg"><img src="docs/screenshots/gallery.jpg" alt="Halo Dome lamp in cobalt with seven finish selectors"></a><br><strong>Choose a finish</strong> · Halo Dome</td>
+    <td width="50%"><a href="docs/screenshots/catalog.jpg"><img src="docs/screenshots/catalog.jpg" alt="Four products with category filters, prices and comparison controls"></a><br><strong>Browse the catalog</strong> · Light theme</td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/headphones.jpg"><img src="docs/screenshots/headphones.jpg" alt="Studio Wireless Headphones with stock, price and Add to bag"></a><br><strong>Inspect a product</strong> · Dark theme</td>
+    <td width="50%"><a href="docs/screenshots/warranty.jpg"><img src="docs/screenshots/warranty.jpg" alt="Warranty guide with order lookup and fault reporting steps"></a><br><strong>Get help</strong> · Warranty guide</td>
+  </tr>
+</table>
+
+## Website and mobile app
+
+Cartfletch has two clients. Open the website to shop, manage a store or use the full admin dashboard. Run the Expo app for native Android and iOS shopping, saved items, order tracking and barcode workflows. Both clients use the same marketplace API.
+
+## Tech stack
+
+| Layer | Implementation |
+| --- | --- |
+| Website | Server-rendered HTML, CSS, browser JavaScript, Three.js product models and optional Leaflet maps |
+| Android and iOS | Expo SDK 58, React Native 0.88, React 19, SecureStore for credentials and drafts, AsyncStorage for public catalog data |
+| Shared API | Node.js 22, JavaScript modules, built-in HTTP server and Sharp for images |
+| Persistence | SQLite in WAL mode, a SQL job queue and local media storage |
+| Validation | Node test runner, Playwright, Jest, React Native Testing Library, c8, Docker Compose and k6 |
+
+## Architecture
+
+The website and Expo app share one marketplace service. The server checks access,
+recalculates prices and writes orders and stock changes in one SQLite transaction.
+
+```mermaid
+flowchart TD
+  Web["Storefront and admin"] -->|HTML and JSON| HTTP["Node.js HTTP server"]
+  App["Expo app"] -->|JSON| HTTP
+  HTTP --> Access["Session, ownership and role checks"]
+  Access --> Commerce["Catalog, checkout and fulfillment"]
+  Access --> Files["Quarantine and Sharp"]
+  Access --> Mail["Local outbox or Resend"]
+  Commerce --> SQL[("SQLite WAL")]
+  Files --> Media["Local media"]
+```
+
+## Commerce ERD
+
+Guest orders have no linked user. Each order line records the price in cents at
+checkout. An order can split into shipments by seller and use at most one coupon.
+
+```mermaid
+erDiagram
+  users |o--o{ orders : places
+  orders ||--|{ order_lines : contains
+  products ||--o{ order_lines : identifies
+  orders ||--o{ shipments : splits
+  orders ||--o| redemptions : applies
+  promotions ||--o{ redemptions : discounts
+  orders {
+    TEXT id PK
+    TEXT user_id FK
+    INTEGER total
+  }
+  order_lines {
+    TEXT order_id PK,FK
+    TEXT product PK,FK
+    INTEGER qty
+    INTEGER price
+  }
+  products {
+    TEXT id PK
+    TEXT name
+    INTEGER stock
+  }
+```
+
+See the [full architecture and data relationships](docs/ARCHITECTURE.md) for
+identity, inventory reservations, refunds and shipment tracking.
 
 ## Run locally
 
-Use Node.js 22.24.0 LTS or a newer patched Node 22 release and npm. The local Docker image includes Node 22.24.0. The backend uses a persistent SQLite database created automatically on first start, with 12 original synthetic products in four categories. No service account, external API key or payment provider is required for local checkout.
+Use Node.js 22.24.0 LTS or a newer patched Node 22 release and npm. The local Docker image includes Node 22.24.0. The backend uses a persistent SQLite database created automatically on first start, with 46 designs and 407 SKUs on a fresh database. No service account, external API key or payment provider is required for local checkout.
 
 ```sh
 npm ci
@@ -59,63 +133,11 @@ npm --prefix mobile start
 
 Expo Go or an Expo development build is needed to run on a device. The native app supports catalog discovery, camera barcode search, cached public catalog, shopping bag and explicit offline drafts, secure session storage, account authentication, checkout, orders, and basic inventory/fulfillment operations.
 
-## How Cartfletch works
-
-| Layer | Implementation |
-| --- | --- |
-| Storefront | Server-rendered HTML, CSS, browser JavaScript, Three.js and optional Leaflet maps |
-| Mobile | Expo, React Native and SecureStore |
-| Server | Node.js HTTP, JavaScript modules and Sharp |
-| Storage | SQLite in WAL mode, local media and a development mail outbox |
-| Verification | Node test runner, c8, Playwright, Jest and Docker Compose |
-
-```mermaid
-flowchart LR
-  Web["Browser"] -->|HTML and JSON| Server["Node.js HTTP"]
-  Native["Expo mobile app"] -->|JSON| Server
-  Server --> Auth["Session and role checks"]
-  Auth --> Service["Catalog, inventory and checkout"]
-  Service --> DB[(SQLite)]
-  Server --> Media["Media quarantine and Sharp"]
-  Server --> Mail["Local outbox or Resend"]
-```
-
-## Commerce data model
-
-The diagram shows a subset of foreign keys from `src/store.js` and `src/workspace-schema.js`. Guest orders can have no user. Each order line keeps the price and quantity at purchase time.
-
-```mermaid
-erDiagram
-  users ||--o| profiles : customizes
-  users ||--o{ contacts : verifies
-  users ||--o{ addresses : saves
-  users ||--o{ grants : receives
-  users ||--o{ wallet : owns
-  promotions ||--o{ wallet : references_code
-  products ||--o| publication_queue : awaits_review
-  users |o--o{ sessions : authenticates
-  users |o--o{ orders : places
-  orders ||--|{ order_lines : contains
-  products ||--o{ order_lines : identifies
-  orders ||--o{ returns : receives
-  products ||--o{ returns : identifies
-  orders ||--o{ refunds : records
-  returns |o--o| refunds : settles
-  users ||--o{ reviews : writes
-  products ||--o{ reviews : receives
-  order_lines {
-    TEXT order_id PK,FK
-    TEXT product PK,FK
-    INTEGER qty
-    INTEGER price
-  }
-```
-
 ## Commerce and operations
 
 - 46 catalog designs and 407 SKUs on a fresh database. The 30 original studio designs and four garments each have seven finishes. Apparel ranges from S through XXL. Each variant has its own opening inventory and searchable short code. Active product viewers expire after 30 seconds.
 - Public offers and private codes with usage limits checked again in the order transaction. Admins can create or pause codes in the Promotions tab.
-- Responsive glacier identity, a shoppable hero and a Three.js parcel, locally hosted fonts and generated product imagery, light and dark themes, accessible keyboard controls, custom selection and thin scrollbar.
+- An interactive Halo Dome lamp and a Three.js parcel, locally hosted fonts and generated product imagery, light and dark themes, accessible keyboard controls, custom selection and thin scrollbar.
 - Search by product, seller or barcode, category filters, sort, product details, saved finds, verified buyer reviews, guest and account shopping.
 - Server-owned integer-cent pricing, promotion, shipping calculation, idempotency keys, quote revisions, atomic stock deduction, orders, cancellation and return refunds.
 - Profile photos, verified contact emails, optional address pins, primary email promotion, coupon wallets and order tracking. See [the shopping guide](docs/wiki/Shopping.md) for the sandbox workflow.
@@ -153,6 +175,27 @@ The integration suite starts a temporary isolated server and verifies public met
 The app is designed for one persistent instance behind an HTTPS reverse proxy. Use a durable database volume and configure the public HTTPS origin. `CANONICAL_ORIGIN` defaults to `https://cartfletch.ahmershah.dev`. A container image and compose setup are provided. Production secrets belong in the runtime environment, not in source or frontend bundles. Domain provisioning, real payments, account email delivery and app-store releases require external service configuration. See the architecture and security documentation for remaining enterprise roadmap work.
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+## Sandbox scope and release requirements
+
+**All ten sandbox milestones are closed. Production release is blocked.** The
+[quality review](https://github.com/ahmershahdev/cartfletch/issues/9) and
+[release review](https://github.com/ahmershahdev/cartfletch/issues/10) separate
+the verified demo from the original enterprise requirements. A production release still requires passing CI on the exact candidate. Both npm
+manifests are private. No package or version tag is required to run the sandbox.
+
+The sandbox runs on one Node.js instance with SQLite. This keeps sign-up, order processing and stock reservations reproducible on a developer machine. The Expo client shares the same API. PostgreSQL, Redis, background workers and a TypeScript migration remain outside this single-instance build. Validate cross-instance locking, shared rate limits and recovery before scaling it horizontally.
+
+| Milestones | What you can try | What still needs verification |
+| --- | --- | --- |
+| 1–2 · Foundation and identity | Start a seeded store, verify a local email code, sign in and manage sessions. | Configure and validate external mail, bot protection and production secrets in the target environment. |
+| 3–6 · Marketplace | Browse finishes, compare products, apply coupons, check out, fulfill orders and review delivered items. | Payment, shipping, seller payouts and refunds remain simulations. |
+| 7 · Native reliability | Run the Expo client and component tests with simulated platform capabilities. | Exercise camera permissions, secure storage, deep links, offline recovery and resume on Android and iOS. |
+| 8 · Experience and resilience | Try the light and dark themes, keyboard navigation and reduced motion. Reproduce local contention and restart tests. | Complete assistive technology, operational security and sustained load validation on the release build. |
+| 9 · Quality | Run the [verification commands](#verification) and inspect the [test results](docs/QUALITY.md). The five- and ten-client races each produced one successful sale. | Reach 100% branch coverage for each server, browser and native module. Run Android and iOS device tests, assistive technology checks and sustained load tests. |
+| 10 · Release review | Review the seeded demo, architecture diagrams, screenshots, [dependency inventories](docs/sbom) and [wiki](https://github.com/ahmershahdev/cartfletch/wiki). | Reproduce the final clean build, refresh the release image scan and inventories, pass CI and device checks, and obtain approval before tagging or publishing. |
+
+Closing a sandbox tracking issue records the scope reviewed for the local demo. It does not waive a release check. The [release checklist](docs/RELEASE-VALIDATION.md) and [original milestone criteria](docs/ROADMAP.md) retain the outstanding requirements.
 
 ## Enterprise milestone evidence
 

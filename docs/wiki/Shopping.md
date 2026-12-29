@@ -2,7 +2,9 @@
 
 ## Find a finish
 
-Choose a color below the Halo Dome lamp or beside it on a wider screen. The image and price link both open the selected finish. With a color focused, use the left and right arrow keys to compare finishes. Open **Shop** to browse departments. Use the search field for suggested products and shops. Each finish has its own price record, stock balance and shopping code.
+Choose a color below the Halo Dome lamp or beside it on a wider screen. The image and price link both open the selected finish. With a color focused, use the left and right arrow keys to compare finishes. Each finish has its own price record, stock balance and shopping code.
+
+Open **Shop** to browse departments. Use the search field in the header to search by name, shop or product code. Press Enter to see matching products or select a suggestion to open a product. Choose a category to narrow the results. Select a sort order and press **Apply** to keep your search while changing the order.
 
 The demo groups 407 SKUs under 46 designs. The studio collection includes 30 objects and four garments in Cobalt, Clay, Jade, Sand, Graphite, Burgundy and Porcelain. A finish and size identify a specific SKU. Change a finish on a studio detail page to rotate the model without leaving the page. Choose **View in 3D** to inspect it before changing colors. Use Back to revisit the previous finish. Search by name, seller or the short product code in the details panel. Stockroom scanners still use the full barcode.
 
